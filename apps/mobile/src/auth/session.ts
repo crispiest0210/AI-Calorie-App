@@ -68,12 +68,21 @@ export async function refreshSession(session: Session): Promise<Session | null> 
   }).catch(() => null);
 
   if (response === null || !response.ok) return null;
-  const body = (await response.json()) as {
-    access_token: string;
-    refresh_token: string;
-    expires_in: number;
+  const body = (await response.json().catch(() => null)) as {
+    access_token?: unknown;
+    refresh_token?: unknown;
+    expires_in?: unknown;
     user?: { id: string; email?: string | null };
-  };
+  } | null;
+  // A 200 with an unreadable or incomplete body must not become a saved session.
+  if (
+    body === null ||
+    typeof body.access_token !== 'string' ||
+    typeof body.refresh_token !== 'string' ||
+    typeof body.expires_in !== 'number'
+  ) {
+    return null;
+  }
   const next: Session = {
     accessToken: body.access_token,
     refreshToken: body.refresh_token,

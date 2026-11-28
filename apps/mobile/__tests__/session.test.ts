@@ -90,6 +90,20 @@ describe('refreshSession', () => {
     expect(store.setItemAsync).not.toHaveBeenCalled();
   });
 
+  it('returns null without saving when a successful response has an unreadable or incomplete body', async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => {
+        throw new Error('not json');
+      },
+    });
+    expect(await refreshSession(session)).toBeNull();
+
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ access_token: 'a2' }) });
+    expect(await refreshSession(session)).toBeNull();
+    expect(store.setItemAsync).not.toHaveBeenCalled();
+  });
+
   it('saves and returns the rotated session, keeping identity when the body omits the user', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
     globalThis.fetch = jest.fn().mockResolvedValue({
