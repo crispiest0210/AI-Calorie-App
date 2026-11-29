@@ -16,6 +16,9 @@ import { LabelledTextInput } from '@/components/LabelledTextInput';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
+/** Cheap shape check (text, one '@', a dotted domain) so an obvious typo never costs a round trip. */
+const looksLikeEmail = (value: string) => /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(value.trim());
+
 export default function SignInScreen() {
   const router = useRouter();
   const { signIn } = useSession();
@@ -72,7 +75,7 @@ export default function SignInScreen() {
             />
             <Button
               label={busy ? 'Sending…' : 'Email me a code'}
-              disabled={busy || !email.includes('@')}
+              disabled={busy || !looksLikeEmail(email)}
               onPress={() => run(async () => {
                 await requestEmailCode(email.trim());
                 setStage('code');

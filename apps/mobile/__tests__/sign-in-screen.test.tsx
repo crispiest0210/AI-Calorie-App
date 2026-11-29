@@ -1,5 +1,5 @@
 /**
- * Sign-in screen: the email stage needs an '@', the code stage strips non-digits
+ * Sign-in screen: the email stage needs a plausible address, the code stage strips non-digits
  * and needs six, a successful verify signs in and goes back, and failures surface
  * as an AuthError message or a generic fallback.
  */
@@ -66,10 +66,14 @@ describe('SignInScreen', () => {
     expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
-  it('keeps the send button disabled until the email has an @', () => {
+  it('keeps the send button disabled until the email looks complete', () => {
     render();
     const button = () => screen.getByRole('button', { name: 'Email me a code' });
     expect(button().props.accessibilityState?.disabled).toBe(true);
+    for (const partial of ['@', 'me@', '@example.com', 'me@example', 'me@example.', 'me@@example.com', 'me @example.com']) {
+      fireEvent.changeText(screen.getByLabelText('Email'), partial);
+      expect(button().props.accessibilityState?.disabled).toBe(true);
+    }
     fireEvent.changeText(screen.getByLabelText('Email'), 'me@example.com');
     expect(button().props.accessibilityState?.disabled).toBeFalsy();
   });
