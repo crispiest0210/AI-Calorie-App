@@ -97,6 +97,14 @@ describe('verifyEmailCode', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('rejects a 200 with an unreadable or incomplete body without saving anything', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: () => Promise.reject(new Error('not json')) });
+    await expect(verifyEmailCode('a@b.co', '111111')).rejects.toBeInstanceOf(AuthError);
+    fetchMock.mockResolvedValueOnce(reply(true, { access_token: 'access' }));
+    await expect(verifyEmailCode('a@b.co', '111111')).rejects.toBeInstanceOf(AuthError);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('reports a dropped connection without saving anything', async () => {
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
     await expect(verifyEmailCode('a@b.co', '111111')).rejects.toBeInstanceOf(AuthError);

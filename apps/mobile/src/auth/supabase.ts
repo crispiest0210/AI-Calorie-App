@@ -38,13 +38,23 @@ export async function verifyEmailCode(email: string, token: string): Promise<Ses
   const response = await authFetch('/verify', { email, token, type: 'email' });
   if (!response.ok) throw new AuthError('That code did not match. Check it and try again.');
 
-  const body = (await response.json()) as OtpVerifyResponse;
+  const body = (await response.json().catch(() => null)) as Partial<OtpVerifyResponse> | null;
+  // A 200 with an unreadable or incomplete body must not become a saved session.
+  if (
+    body === null ||
+    typeof body.access_token !== 'string' ||
+    typeof body.refresh_token !== 'string' ||
+    typeof body.expires_in !== 'number' ||
+    typeof body.user?.id !== 'string'
+  ) {
+    throw new AuthError('Sign-in failed. Please try again.');
+  }
   const session: Session = {
     accessToken: body.access_token,
     refreshToken: body.refresh_token,
     expiresAt: Math.floor(Date.now() / 1000) + body.expires_in,
     userId: body.user.id,
-    email: body.user.email,
+    email: body.user.email ?? null,
   };
   await saveSession(session);
   return session;
