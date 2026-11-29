@@ -126,6 +126,17 @@ describe('SignInScreen', () => {
     expect(screen.queryByLabelText('Code')).toBeNull();
   });
 
+  it('drops a code-stage error when returning to the email stage', async () => {
+    mockVerifyCode.mockRejectedValue(new AuthError('That code has expired.'));
+    render();
+    await reachCodeStage();
+    fireEvent.changeText(screen.getByLabelText('Code'), '123456');
+    fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+    await screen.findByText('That code has expired.');
+    fireEvent.press(screen.getByRole('button', { name: 'Use a different email' }));
+    expect(screen.queryByText('That code has expired.')).toBeNull();
+  });
+
   it('lets the user back out without an account', () => {
     render();
     fireEvent.press(screen.getByRole('button', { name: 'Keep using it without an account' }));

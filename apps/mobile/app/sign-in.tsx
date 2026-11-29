@@ -103,7 +103,12 @@ export default function SignInScreen() {
                 router.back();
               })}
             />
-            <Button label="Use a different email" variant="ghost" onPress={() => { setStage('email'); setCode(''); }} />
+            <Button
+              label="Use a different email"
+              variant="ghost"
+              disabled={busy}
+              onPress={() => { setStage('email'); setCode(''); setError(null); }}
+            />
           </>
         )}
 
