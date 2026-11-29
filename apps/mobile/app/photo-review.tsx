@@ -33,7 +33,15 @@ export default function PhotoReviewScreen() {
   const params = useLocalSearchParams<{ analysisId: string; draft?: string; mealSlot?: string; date?: string }>();
 
   const serverDraft = useMemo<ServerDraft | null>(
-    () => (params.draft === undefined ? null : (JSON.parse(params.draft) as ServerDraft)),
+    () => {
+      if (params.draft === undefined) return null;
+      try {
+        return JSON.parse(params.draft) as ServerDraft;
+      } catch {
+        // A garbled route param reads the same as a missing one.
+        return null;
+      }
+    },
     [params.draft],
   );
 

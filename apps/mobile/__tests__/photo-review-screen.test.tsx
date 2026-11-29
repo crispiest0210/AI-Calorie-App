@@ -92,6 +92,12 @@ describe('PhotoReviewScreen', () => {
     expect(screen.queryByText('Confirm and log')).toBeNull();
   });
 
+  it('says the draft is gone when the draft param is not valid JSON', () => {
+    mockParams = { analysisId: 'a1', mealSlot: 'dinner', draft: '{"items":[' };
+    render();
+    expect(screen.getByText('This draft is no longer available. Take the photo again.')).toBeTruthy();
+  });
+
   it('pre-selects a confident match and shows a calorie range until the amount is touched', () => {
     setDraft([draftItem('i1', 'rice')]);
     render();
