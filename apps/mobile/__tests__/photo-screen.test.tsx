@@ -126,7 +126,7 @@ describe('PhotoScreen', () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
       .mockResolvedValueOnce({ blob: async () => 'blob' })
-      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ ok: true })
       .mockResolvedValueOnce({ ok: false, json: async () => ({ code: 'not_food' }) });
     render();
     await analyse();
@@ -135,10 +135,22 @@ describe('PhotoScreen', () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a2', uploadUrl: 'https://up.test/a2' }) })
       .mockResolvedValueOnce({ blob: async () => 'blob' })
-      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ ok: true })
       .mockResolvedValueOnce({ ok: false, json: async () => { throw new Error('not json'); } });
     await analyse();
     expect(screen.getByText(/That did not work/)).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('stops with an error when the photo upload is rejected, without running the analysis', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
+      .mockResolvedValueOnce({ blob: async () => 'blob' })
+      .mockResolvedValueOnce({ ok: false });
+    render();
+    await analyse();
+    expect(screen.getByText(/analysis service is unreachable/)).toBeTruthy();
+    expect(mockFetch).toHaveBeenCalledTimes(3);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -146,7 +158,7 @@ describe('PhotoScreen', () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
       .mockResolvedValueOnce({ blob: async () => 'blob' })
-      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ ok: true })
       .mockResolvedValueOnce({ ok: true, text: async () => '{"items":[]}' });
     render();
     await analyse();

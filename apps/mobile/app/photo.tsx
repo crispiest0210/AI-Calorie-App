@@ -75,7 +75,12 @@ export default function PhotoScreen() {
       const { analysisId, uploadUrl } = (await urlResponse.json()) as { analysisId: string; uploadUrl: string };
 
       const blob = await (await fetch(prepared.uri)).blob();
-      await fetch(uploadUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg' } });
+      const uploadResponse = await fetch(uploadUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg' } });
+      if (!uploadResponse.ok) {
+        // Don't ask the server to analyse a photo it never received.
+        setStatus(FAILURE_COPY.upstream_unavailable!);
+        return;
+      }
 
       setStatus('Looking at your meal…');
       const runResponse = await fetch(`${config.apiBaseUrl}/v1/photo-analyses/${analysisId}/run`, { method: 'POST', headers: auth });
