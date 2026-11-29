@@ -104,6 +104,15 @@ export default function SignInScreen() {
               })}
             />
             <Button
+              label="Resend code"
+              variant="secondary"
+              disabled={busy}
+              onPress={() => run(async () => {
+                await requestEmailCode(email.trim());
+                setCode('');
+              })}
+            />
+            <Button
               label="Use a different email"
               variant="ghost"
               disabled={busy}

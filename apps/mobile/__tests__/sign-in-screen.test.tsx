@@ -142,4 +142,23 @@ describe('SignInScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Keep using it without an account' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
+
+  it('resends the code to the same address and clears the typed digits', async () => {
+    render();
+    await reachCodeStage();
+    fireEvent.changeText(screen.getByLabelText('Code'), '123');
+    fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+    await waitFor(() => expect(mockRequestCode).toHaveBeenCalledTimes(2));
+    expect(mockRequestCode).toHaveBeenLastCalledWith('me@example.com');
+    await waitFor(() => expect(screen.getByLabelText('Code').props.value).toBe(''));
+  });
+
+  it('shows the error when resending fails and stays on the code stage', async () => {
+    render();
+    await reachCodeStage();
+    mockRequestCode.mockRejectedValueOnce(new AuthError('Too many requests'));
+    fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
+    expect(await screen.findByText('Too many requests')).toBeTruthy();
+    expect(screen.getByLabelText('Code')).toBeTruthy();
+  });
 });
