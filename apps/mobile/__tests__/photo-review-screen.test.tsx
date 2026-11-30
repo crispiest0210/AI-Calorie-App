@@ -175,6 +175,15 @@ describe('PhotoReviewScreen', () => {
     expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ grams: '150', gramsProvenance: 'ai_adjusted' });
   });
 
+  it('stamps entries at a valid time when the date param is not a real date', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    mockParams = { ...mockParams, date: '2020-13-45' };
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm and log' }));
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    expect(Number.isNaN((mockLogFood.mock.calls[0]![1].at as Date).getTime())).toBe(false);
+  });
+
   it('still dismisses when fetching the access token throws after logging', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockGetAccessToken.mockRejectedValue(new Error('keychain locked'));
