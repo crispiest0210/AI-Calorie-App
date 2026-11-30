@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MEAL_SLOTS, MEAL_SLOT_LABELS, NUTRIENT_DEFS, instantForLogging, isPositive, localDateOf, parseUserNumber, type MealSlot, type NutrientMap } from '@nt/core';
+import { MEAL_SLOTS, MEAL_SLOT_LABELS, NUTRIENT_DEFS, instantForLogging, isLocalDate, isPositive, localDateOf, parseUserNumber, type MealSlot, type NutrientMap } from '@nt/core';
 import { entries as entriesRepo } from '@nt/db';
 import { useDb } from '@/db/provider';
 import { spacing } from '@/theme';
@@ -26,7 +26,7 @@ export default function QuickAddScreen() {
   const db = useDb();
   const router = useRouter();
   const params = useLocalSearchParams<{ mealSlot?: string; date?: string }>();
-  const date = params.date ?? localDateOf();
+  const date = typeof params.date === 'string' && isLocalDate(params.date) ? params.date : localDateOf();
 
   const [mealSlot, setMealSlot] = useState<MealSlot>(
     MEAL_SLOTS.includes(params.mealSlot as MealSlot) ? (params.mealSlot as MealSlot) : 'snack',

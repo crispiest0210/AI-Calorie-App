@@ -7,7 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MEAL_SLOTS, MEAL_SLOT_LABELS, instantForLogging, localDateOf, pluralize, type MealSlot } from '@nt/core';
+import { MEAL_SLOTS, MEAL_SLOT_LABELS, instantForLogging, isLocalDate, localDateOf, pluralize, type MealSlot } from '@nt/core';
 import { foods as foodsRepo, entries as entriesRepo, recipes as recipesRepo, type FoodSummary } from '@nt/db';
 import { useDb, useDbQuery } from '@/db/provider';
 import { useUiStore } from '@/state/ui';
@@ -39,7 +39,7 @@ export default function LogSheet() {
   const params = useLocalSearchParams<{ date?: string; mealSlot?: string; pickFor?: string; itemId?: string }>();
   /** When set, this sheet is picking an ingredient for a recipe, not logging. */
   const pickForRecipe = params.pickFor ?? null;
-  const date = params.date ?? localDateOf();
+  const date = typeof params.date === 'string' && isLocalDate(params.date) ? params.date : localDateOf();
   const [mealSlot, setMealSlot] = useState<MealSlot>(
     MEAL_SLOTS.includes(params.mealSlot as MealSlot) ? (params.mealSlot as MealSlot) : 'breakfast',
   );

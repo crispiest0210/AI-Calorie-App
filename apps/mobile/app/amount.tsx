@@ -17,6 +17,7 @@ import {
   formatWithUnit,
   gramsToUnit,
   instantForLogging,
+  isLocalDate,
   localDateOf,
   parseUserNumber,
   resolveGrams,
@@ -52,7 +53,7 @@ export default function AmountScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ foodId: string; mealSlot?: string; date?: string; entryId?: string }>();
-  const date = params.date ?? localDateOf();
+  const date = typeof params.date === 'string' && isLocalDate(params.date) ? params.date : localDateOf();
 
   const food = useDbQuery((database) => foodsRepo.foodDetail(database, params.foodId), [params.foodId]);
   const lastAmount = useDbQuery((database) => foodsRepo.lastAmountFor(database, params.foodId), [params.foodId]);

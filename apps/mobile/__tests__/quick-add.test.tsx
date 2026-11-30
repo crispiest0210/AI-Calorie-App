@@ -68,6 +68,15 @@ describe('QuickAddScreen', () => {
     expect((mockLogQuickAdd.mock.calls[0]![1] as { mealSlot: string }).mealSlot).toBe('dinner');
   });
 
+  it('stamps the entry at a valid time when the date param is not a real date', () => {
+    mockParams = { date: 'not-a-date' };
+    render(<QuickAddScreen />);
+    typeInto('Energy', '600');
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    const at = (mockLogQuickAdd.mock.calls[0]![1] as { at: Date }).at;
+    expect(Number.isNaN(at.getTime())).toBe(false);
+  });
+
   it('falls back to snack for an unknown meal slot', () => {
     mockParams = { mealSlot: 'brunch' };
     render(<QuickAddScreen />);
