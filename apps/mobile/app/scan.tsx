@@ -32,6 +32,7 @@ export default function ScanScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [manual, setManual] = useState('');
   const busy = useRef(false);
+  const unknownCode = useRef<string | null>(null);
 
   const userRelease = useDbQuery((database) => foodsRepo.activeSourceRelease(database, 'user'), []);
 
@@ -50,6 +51,7 @@ export default function ScanScreen() {
           headers: { authorization: `Bearer ${token}` },
         });
         if (response.status === 404) {
+          unknownCode.current = gtin;
           setStatus('No product for that barcode. Add it from the label instead.');
           return;
         }
@@ -135,7 +137,12 @@ export default function ScanScreen() {
       <CameraView
         style={{ flex: 1 }}
         barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
-        onBarcodeScanned={({ data }) => void lookup(data)}
+        onBarcodeScanned={({ data }) => {
+          // The camera re-reports a code every frame it stays in view; a code the catalog doesn't
+          // know would otherwise hit the API again and again until it leaves the frame.
+          if (data === unknownCode.current) return;
+          void lookup(data);
+        }}
       />
       <View style={{ padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface }}>
         <StatusLine status={status} />

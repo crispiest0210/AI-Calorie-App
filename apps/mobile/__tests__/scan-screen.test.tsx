@@ -146,7 +146,7 @@ describe('ScanScreen', () => {
     expect(screen.getByText(/No product for that barcode/)).toBeTruthy();
 
     mockFetch.mockResolvedValueOnce({ status: 500, ok: false });
-    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    await act(async () => mockOnScanned?.({ data: '87654321' }));
     expect(screen.getByText(/Lookup failed/)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
   });
@@ -212,5 +212,15 @@ describe('ScanScreen', () => {
     });
     expect(mockFetch).toHaveBeenCalledTimes(1);
     await act(async () => finish({ status: 404, ok: false }));
+  });
+
+  it('does not look an unknown camera code up again, but does for a different one', async () => {
+    mockFetch.mockResolvedValue({ status: 404, ok: false });
+    render();
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    await act(async () => mockOnScanned?.({ data: '87654321' }));
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 });
