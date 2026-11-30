@@ -136,6 +136,22 @@ describe('LogSheet', () => {
     });
   });
 
+  it('re-logs at a valid time and forwards a real date when the date param is malformed', () => {
+    mockParams = { date: 'not-a-date', mealSlot: 'dinner' };
+    mockLast = { amountValue: '50', amountUnit: 'g', portionId: null, grams: '50' };
+    mockDetail = { name: 'Oats', sourceReleaseId: 'rel-1', nutrientsPer100g: { energy_kcal: '380' } };
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('button', { name: /^Oats/ }));
+    const at = (mockLogFood.mock.calls[0]![1] as { at: Date }).at;
+    expect(Number.isNaN(at.getTime())).toBe(false);
+
+    mockLogFood.mockClear();
+    mockLast = null;
+    fireEvent.press(screen.getByRole('button', { name: /^Oats/ }));
+    const forwarded = (mockPush.mock.calls[0]![0] as { params: { date: string } }).params.date;
+    expect(forwarded).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
   it('opens the amount screen on long press even when a last amount exists', () => {
     mockLast = { amountValue: '50', amountUnit: 'g', portionId: null, grams: '50' };
     render(<LogSheet />);
