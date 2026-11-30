@@ -134,4 +134,11 @@ describe('AmountScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
     expect((mockLogFood.mock.calls[0]![1].at as Date).getTime()).toBe(new Date('2020-03-04T12:00:00').getTime());
   });
+
+  it('stamps the entry at a valid time when the date param is not a real date', () => {
+    mockParams = { foodId: 'food-1', date: '2020-13-45' };
+    render(<AmountScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    expect(Number.isNaN((mockLogFood.mock.calls[0]![1].at as Date).getTime())).toBe(false);
+  });
 });
