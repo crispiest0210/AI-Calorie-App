@@ -53,6 +53,16 @@ describe('WaterScreen', () => {
     expect(screen.getByText('No water logged yet.')).toBeTruthy();
   });
 
+  it('falls back to today when the date param is not a real date', () => {
+    mockParams = { date: 'not-a-date' };
+    mockTotal = 200;
+    render(<WaterScreen />);
+    expect(screen.getByText('200 mL today')).toBeTruthy();
+    fireEvent.press(screen.getByText('Add 300 mL'));
+    const stamp = mockAddWater.mock.calls[0]![2] as Date;
+    expect(Number.isNaN(stamp.getTime())).toBe(false);
+  });
+
   it('labels the total with the viewed day instead of today', () => {
     mockParams = { date: '2020-01-05' };
     mockTotal = 400;

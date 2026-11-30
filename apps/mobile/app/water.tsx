@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { dec, formatDayLabel, formatTimeOfDay, instantForLogging, localDateOf, parseUserNumber } from '@nt/core';
+import { dec, formatDayLabel, formatTimeOfDay, instantForLogging, isLocalDate, localDateOf, parseUserNumber } from '@nt/core';
 import { WATER_ML_MAX, WATER_ML_MIN, water as waterRepo } from '@nt/db';
 import { useDb, useDbQuery } from '@/db/provider';
 import { spacing, useTheme } from '@/theme';
@@ -18,7 +18,8 @@ export default function WaterScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ date?: string }>();
   const today = localDateOf();
-  const date = params.date ?? today;
+  // A malformed date param falls back to today rather than stamping entries at an Invalid Date.
+  const date = typeof params.date === 'string' && isLocalDate(params.date) ? params.date : today;
   const [custom, setCustom] = useState('300');
 
   const entries = useDbQuery((database) => waterRepo.waterForDate(database, date), [date]);
