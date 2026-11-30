@@ -387,12 +387,9 @@ live vision model, and CI has never passed on `main`.
   configuration in `apps/api/src/server.ts`, touch-target and screen-reader
   fixes, and extra tests. Many came from automated `claude/*` branches merged
   on 2026-11-04.
-- **Open branches.** On 2026-11-30 the 23 fully merged
-  `origin/claude/hopeful-thompson-*` branches were deleted. Nine remain, each
-  with one commit that is not on `main` patch-for-patch. `rzp9ak` (stricter
-  `gtin` and portion label checks) and `ug2sob` (zero-pad years in
-  `localDateOf`) have the same changes on `main` already; the other seven look
-  superseded or add only tests.
+- **Open branches.** None. On 2026-11-30 all `origin/claude/hopeful-thompson-*`
+  branches were deleted: 23 were fully merged, and the other 9 were superseded
+  by commits already on `main` or added only tests.
 - **Audit.** `docs/CODEBASE_AUDIT_AND_MVP_PLAN.md` is a detailed audit from
   2026-10-20 (findings AUD-001 to AUD-036, work packages WP-1 to WP-12, a
   go/no-go checklist). It predates about 300 commits, so some findings are
@@ -409,9 +406,6 @@ Next steps, in priority order:
       clash is fixed, and fix whatever the now-reachable steps report.
 - [ ] Re-check each AUD finding in `docs/CODEBASE_AUDIT_AND_MVP_PLAN.md`
       (now committed) against `main` and mark it fixed or open.
-- [ ] Review the nine remaining `claude/hopeful-thompson-*` branches (merged
-      ones deleted 2026-11-30; `rzp9ak` and `ug2sob` are already on `main`) and
-      delete those that add nothing.
 - [ ] Run the app on a real device: two weeks of daily use, the speed targets,
       and the VoiceOver/TalkBack checklist (spec Phase 1 exit criteria).
 - [ ] Stand up a hosted Supabase project and deploy the API; deployment target
