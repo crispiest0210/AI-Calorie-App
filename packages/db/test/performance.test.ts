@@ -27,9 +27,19 @@ const CATALOG = path.resolve(import.meta.dirname, '..', '..', '..', 'apps', 'mob
  * thumb used here; the assertions leave that much room under the spec.
  */
 const PHONE_SLOWDOWN = 10;
-const SEARCH_BUDGET_MS = 100 / PHONE_SLOWDOWN;
-const SAVE_BUDGET_MS = 50 / PHONE_SLOWDOWN;
-const COLD_READ_BUDGET_MS = 2000 / PHONE_SLOWDOWN;
+
+/**
+ * Shared CI runners (2 vCPU, every package's suite running at once) measure
+ * about 1.5x slower than a developer laptop: search p95 is ~7.5ms locally and
+ * ~11.5ms on GitHub Actions. The budgets stay tight locally, where a
+ * regression is caught first, and get 2x headroom on CI so runner noise does
+ * not fail the build. Structural regressions (a dropped index) are caught by
+ * the query-plan assertion below regardless of timing.
+ */
+const RUNNER_SLOWDOWN = process.env.CI ? 2 : 1;
+const SEARCH_BUDGET_MS = (100 / PHONE_SLOWDOWN) * RUNNER_SLOWDOWN;
+const SAVE_BUDGET_MS = (50 / PHONE_SLOWDOWN) * RUNNER_SLOWDOWN;
+const COLD_READ_BUDGET_MS = (2000 / PHONE_SLOWDOWN) * RUNNER_SLOWDOWN;
 
 function openCatalog(): Db {
   // Read-only: the bundled catalog is a checked-in asset, and a writable
