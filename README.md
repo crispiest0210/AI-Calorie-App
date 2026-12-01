@@ -369,18 +369,17 @@ and:
 
 ## Status & next steps
 
-*Last reviewed 2026-11-24, at commit `8d5b0e9`.*
+*Last reviewed 2026-12-01, at commit `71f0cda`.*
 
 **Current state: feature-complete through Phase 4, not yet releasable.** All
 the spec's features are implemented and the local suite is green, but nothing
 has been run on a real device, against a hosted Supabase project, or against a
-live vision model, and CI has never passed on `main`.
+live vision model. CI on `main` is green as of 2026-12-01.
 
-- **CI config is fixed but unverified.** The `version: 12` that clashed with
-  `packageManager: pnpm@12.5.1` is gone from the workflow, so `pnpm/action-setup@v4`
-  reads the version from `package.json`. No run on `main` has been checked since,
-  so the typecheck, lint, test, coverage, catalog and bundle steps may still
-  report problems.
+- **CI is green on `main`.** The `version: 12` clash with `packageManager`
+  is gone, `allowBuilds` approves the `@embedded-postgres` platform binaries
+  so the frozen-lockfile install passes on Linux runners, and the search
+  latency budget has 2x headroom for shared runners.
 - **Recent work (Oct 21 – Nov 24)** has been a long run of small hardening
   commits: locale-safe number entry and a retry screen on database failure,
   stricter shared Zod schemas for sync and the API, safer `PORT`/storage
@@ -402,8 +401,6 @@ live vision model, and CI has never passed on `main`.
 
 Next steps, in priority order:
 
-- [ ] Confirm CI is green on `main` now that the `pnpm/action-setup` version
-      clash is fixed, and fix whatever the now-reachable steps report.
 - [ ] Re-check each AUD finding in `docs/CODEBASE_AUDIT_AND_MVP_PLAN.md`
       (now committed) against `main` and mark it fixed or open.
 - [ ] Run the app on a real device: two weeks of daily use, the speed targets,
