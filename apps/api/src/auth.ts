@@ -20,9 +20,13 @@ export interface AuthenticatedUser {
 }
 
 export async function verifyToken(token: string, config: AuthConfig): Promise<AuthenticatedUser> {
+  // An empty secret would let anyone forge a token, so refuse to verify at all.
+  if (config.jwtSecret === '') throw new ApiError('unauthorized', 'token is invalid or expired');
   const key = new TextEncoder().encode(config.jwtSecret);
   try {
     const { payload } = await jwtVerify(token, key, {
+      // A token that never expires is not one Supabase issues.
+      requiredClaims: ['exp'],
       ...(config.issuer === undefined ? {} : { issuer: config.issuer }),
       ...(config.audience === undefined ? {} : { audience: config.audience }),
     });

@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { bearerToken, signTestToken, verifyToken, type AuthConfig } from '../src/auth';
@@ -38,7 +39,7 @@ describe('verifyToken', () => {
 
   it('rejects a token without a subject', async () => {
     const key = new TextEncoder().encode(CONFIG.jwtSecret);
-    const token = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).sign(key);
+    const token = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h').sign(key);
     const error = await rejection(verifyToken(token, CONFIG));
     expect(error.code).toBe('unauthorized');
     expect(error.message).toBe('token has no subject');
@@ -50,6 +51,7 @@ describe('verifyToken', () => {
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuer('project-a')
       .setAudience('authenticated')
+      .setExpirationTime('1h')
       .sign(key);
     await expect(verifyToken(token, { ...CONFIG, issuer: 'project-a', audience: 'authenticated' })).resolves.toMatchObject({ id: 'user-1' });
     expect((await rejection(verifyToken(token, { ...CONFIG, issuer: 'project-b' }))).code).toBe('unauthorized');
@@ -58,6 +60,20 @@ describe('verifyToken', () => {
 
   it('rejects garbage', async () => {
     expect((await rejection(verifyToken('not-a-jwt', CONFIG))).code).toBe('unauthorized');
+  });
+
+  it('rejects a token with no expiry', async () => {
+    const token = await new SignJWT({ sub: 'user-1' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .sign(new TextEncoder().encode(CONFIG.jwtSecret));
+    expect((await rejection(verifyToken(token, CONFIG))).code).toBe('unauthorized');
+  });
+
+  it('rejects a token forged with an empty HMAC key when the configured secret is empty', async () => {
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: 'user-1', exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+    const signature = createHmac('sha256', '').update(body).digest('base64url');
+    expect((await rejection(verifyToken(`${body}.${signature}`, { jwtSecret: '' }))).code).toBe('unauthorized');
   });
 
   it('rejects an unsigned alg:none token carrying a valid-looking payload', async () => {
