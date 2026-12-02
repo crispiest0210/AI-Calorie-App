@@ -9,6 +9,12 @@ import type { ImageStore } from '../storage';
 /** Deleting an account is irreversible, so the token must be freshly issued. */
 export const REAUTH_WINDOW_SECONDS = 300;
 
+/** Every table keyed by user_id; deleteAccount clears each. A test fails if a migration adds one that is missing here. */
+export const USER_DATA_TABLES = [
+  'log_entry', 'water_entry', 'water_preset', 'goal_profile', 'user_settings', 'idempotency_key', 'sync_watermark',
+  'photo_analysis', 'photo_analysis_quota',
+] as const;
+
 export interface ExportDocument {
   version: 1;
   exportedAt: string;
@@ -112,10 +118,7 @@ export async function deleteAccount(
 
   // Custom foods cascade to their nutrients and portions; analyses to their items.
   await sql.query('delete from food where owner_user_id = $1', [userId]);
-  for (const table of [
-    'log_entry', 'water_entry', 'water_preset', 'goal_profile', 'user_settings', 'idempotency_key', 'sync_watermark',
-    'photo_analysis', 'photo_analysis_quota',
-  ]) {
+  for (const table of USER_DATA_TABLES) {
     await sql.query(`delete from ${table} where user_id = $1`, [userId]);
   }
 }

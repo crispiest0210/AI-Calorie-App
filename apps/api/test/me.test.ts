@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { withUser } from '../src/db';
-import { REAUTH_WINDOW_SECONDS } from '../src/routes/me';
+import { REAUTH_WINDOW_SECONDS, USER_DATA_TABLES } from '../src/routes/me';
 import { insertCatalogFood, json, startHarness, USER_A, USER_B, type Harness } from './harness';
 
 import { MemoryImageStore } from '../src/storage';
@@ -133,6 +133,15 @@ describe('DELETE /v1/me', () => {
 
     const remaining = await h.pool.query('select user_id from user_settings');
     expect(remaining.rows.map((row) => row.user_id)).toEqual([USER_B]);
+  });
+
+  it('clears every table that has a user_id column, so a new migration cannot leave account data behind', async () => {
+    const { rows } = await h.pool.query<{ table_name: string }>(
+      `select c.table_name from information_schema.columns c
+       join information_schema.tables t using (table_schema, table_name)
+       where c.table_schema = 'public' and c.column_name = 'user_id' and t.table_type = 'BASE TABLE'`,
+    );
+    expect(rows.map((row) => row.table_name).sort()).toEqual([...USER_DATA_TABLES].sort());
   });
 
   it('removes stored images, analyses and quota when deleting the account', async () => {
