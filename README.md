@@ -170,7 +170,8 @@ phone. The server copy lives in a private bucket at `user_id/analysis_id.jpg`.
 Resolving a draft starts a 24-hour clock; a draft nobody resolves is
 abandoned after 24 hours. The retention sweeper (`apps/api/src/retention.ts`)
 removes due images from the bucket and only *then* marks the rows deleted, so
-a storage outage leaves them due for the next run instead of forgotten.
+a storage outage leaves them due for the next run instead of forgotten. The same
+sweep deletes idempotency keys past their 24-hour replay window.
 "Delete image now" and account deletion go through the same store; account
 deletion removes the images before the rows, inside one transaction, so a
 failure rolls everything back and a retry is safe. A person can opt into

@@ -56,7 +56,7 @@ const app = createApp({
 const stopSweeper = images
   ? startRetentionSweeper(pool, images, {
       onReport: (report) => {
-        if (report.abandoned + report.deleted + report.failed > 0) console.info('retention sweep', report);
+        if (report.abandoned + report.deleted + report.failed + report.idempotencyPurged > 0) console.info('retention sweep', report);
       },
       onError: () => console.error('retention sweep failed'),
     })
