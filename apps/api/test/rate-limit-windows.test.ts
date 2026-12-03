@@ -29,6 +29,7 @@ describe('RateLimiter', () => {
     expect(err.code).toBe('rate_limited');
     expect(err.status).toBe(429);
     expect(err.headers['retry-after']).toBe('50');
+    expect(err.detail).toBe('limit of 30 per minute reached');
   });
 
   it('never advertises a retry-after below one second', () => {

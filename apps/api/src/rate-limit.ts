@@ -14,6 +14,11 @@ export const LIMITS = {
 
 const SWEEP_THRESHOLD = 1000;
 
+/** "minute" for a 60s window, otherwise "<n> seconds", so the message tracks LIMITS. */
+function describeWindow(windowMs: number): string {
+  return windowMs === 60_000 ? 'minute' : `${windowMs / 1000} seconds`;
+}
+
 export class RateLimiter {
   private readonly windows = new Map<string, { count: number; resetAt: number }>();
 
@@ -32,7 +37,7 @@ export class RateLimiter {
     }
     if (current.count >= limit) {
       const retryAfter = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-      throw new ApiError('rate_limited', `limit of ${limit} per minute reached`, { 'retry-after': String(retryAfter) });
+      throw new ApiError('rate_limited', `limit of ${limit} per ${describeWindow(windowMs)} reached`, { 'retry-after': String(retryAfter) });
     }
     current.count += 1;
   }
