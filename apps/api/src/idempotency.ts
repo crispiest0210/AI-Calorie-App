@@ -24,3 +24,11 @@ export async function remember(sql: Sql, userId: string, key: string | undefined
     [key, userId, JSON.stringify(response)],
   );
 }
+
+/** Drop keys past the replay window; replay() ignores them, so they only take space. */
+export async function purgeExpired(sql: Sql): Promise<number> {
+  const { rowCount } = await sql.query(
+    `delete from idempotency_key where created_at <= now() - interval '${WINDOW_HOURS} hours'`,
+  );
+  return rowCount ?? 0;
+}

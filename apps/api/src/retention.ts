@@ -7,6 +7,7 @@
  */
 import type { Pool } from 'pg';
 import { withService } from './db';
+import { purgeExpired } from './idempotency';
 import { markImagesDeleted, sweepExpiredImages } from './routes/photos';
 import type { ImageStore } from './storage';
 
@@ -21,6 +22,8 @@ export interface RetentionReport {
   deleted: number;
   /** Images still due because the store refused or was unreachable. */
   failed: number;
+  /** Idempotency keys past their 24 h replay window, now removed. */
+  idempotencyPurged: number;
 }
 
 export async function runRetentionSweep(pool: Pool, store: ImageStore, now = new Date()): Promise<RetentionReport> {
@@ -40,7 +43,9 @@ export async function runRetentionSweep(pool: Pool, store: ImageStore, now = new
     deleted += batch.length;
   }
 
-  return { abandoned: sweep.abandoned.length, deleted, failed };
+  const idempotencyPurged = await withService(pool, purgeExpired);
+
+  return { abandoned: sweep.abandoned.length, deleted, failed, idempotencyPurged };
 }
 
 /**
