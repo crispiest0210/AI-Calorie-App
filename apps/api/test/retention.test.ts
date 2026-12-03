@@ -131,6 +131,20 @@ describe('the scheduled sweep', () => {
     expect(store.objects.size).toBe(0);
   });
 
+  it('purges idempotency keys past their replay window and reports the count', async () => {
+    await withService(h.pool, async (sql) => {
+      await sql.query(
+        `insert into idempotency_key (user_id, key, response, created_at) values
+           ($1, 'old', '{}', now() - interval '25 hours'),
+           ($1, 'fresh', '{}', now())`,
+        [USER_A],
+      );
+    });
+    expect(await runRetentionSweep(h.pool, store)).toMatchObject({ idempotencyPurged: 1 });
+    const { rows } = await h.pool.query('select key from idempotency_key');
+    expect(rows).toEqual([{ key: 'fresh' }]);
+  });
+
   it('runs on start and on its interval until stopped', async () => {
     const { analysisId, path } = await analyzedPhoto();
     await withService(h.pool, (sql) =>
