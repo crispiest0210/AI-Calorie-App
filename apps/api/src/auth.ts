@@ -44,7 +44,9 @@ export function bearerToken(header: string | undefined): string {
   if (header === undefined || !header.toLowerCase().startsWith('bearer ')) {
     throw new ApiError('unauthorized', 'expected an Authorization: Bearer header');
   }
-  return header.slice(7).trim();
+  const token = header.slice(7).trim();
+  if (token === '') throw new ApiError('unauthorized', 'expected an Authorization: Bearer header');
+  return token;
 }
 
 /** Test and local-development helper; production tokens come from Supabase. */

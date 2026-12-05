@@ -94,5 +94,6 @@ describe('bearerToken', () => {
     expect(() => bearerToken(undefined)).toThrow(ApiError);
     expect(() => bearerToken('Basic abc')).toThrow(ApiError);
     expect(() => bearerToken('')).toThrow(ApiError);
+    expect(() => bearerToken('Bearer   ')).toThrow(ApiError);
   });
 });
