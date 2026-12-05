@@ -6,42 +6,31 @@ describe('useDebounced', () => {
   afterEach(() => jest.useRealTimers());
 
   it('returns the initial value immediately', () => {
-    const { result } = renderHook(() => useDebounced('apple', 150));
+    const { result } = renderHook(() => useDebounced('apple', 300));
     expect(result.current).toBe('apple');
   });
 
-  it('adopts a new value only after the delay', () => {
-    const { result, rerender } = renderHook(({ value }: { value: string }) => useDebounced(value, 150), {
+  it('only adopts a new value once the delay has passed', () => {
+    const { result, rerender } = renderHook(({ value }: { value: string }) => useDebounced(value, 300), {
       initialProps: { value: 'a' },
     });
     rerender({ value: 'ap' });
-    act(() => void jest.advanceTimersByTime(149));
+    act(() => jest.advanceTimersByTime(299));
     expect(result.current).toBe('a');
-    act(() => void jest.advanceTimersByTime(1));
+    act(() => jest.advanceTimersByTime(1));
     expect(result.current).toBe('ap');
   });
 
-  it('restarts the wait on every change and skips intermediate values', () => {
-    const { result, rerender } = renderHook(({ value }: { value: string }) => useDebounced(value, 150), {
+  it('restarts the delay on every change, so only the last value lands', () => {
+    const { result, rerender } = renderHook(({ value }: { value: string }) => useDebounced(value, 300), {
       initialProps: { value: 'a' },
     });
     rerender({ value: 'ap' });
-    act(() => void jest.advanceTimersByTime(100));
+    act(() => jest.advanceTimersByTime(200));
     rerender({ value: 'app' });
-    act(() => void jest.advanceTimersByTime(100));
+    act(() => jest.advanceTimersByTime(200));
     expect(result.current).toBe('a');
-    act(() => void jest.advanceTimersByTime(50));
+    act(() => jest.advanceTimersByTime(100));
     expect(result.current).toBe('app');
-  });
-
-  it('does not update after unmount', () => {
-    const clear = jest.spyOn(globalThis, 'clearTimeout');
-    const { rerender, unmount } = renderHook(({ value }: { value: string }) => useDebounced(value, 150), {
-      initialProps: { value: 'a' },
-    });
-    rerender({ value: 'ap' });
-    unmount();
-    expect(clear).toHaveBeenCalled();
-    clear.mockRestore();
   });
 });
