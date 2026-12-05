@@ -93,8 +93,8 @@ pnpm --filter @nt/core test:coverage   # 100% lines/branches/functions — the P
 pnpm lint
 ```
 
-All four were run on 2026-12-03 (Linux, pnpm 12.5.1, `CI=1`) and
-pass: 1,177 tests (core 300, db 192, mobile 461 in 62 suites, api 179,
+All four were run on 2026-12-05 (Linux, pnpm 12.5.1, `CI=1`) and
+pass: 1,176 tests (core 300, db 192, mobile 460 in 62 suites, api 179,
 fdc-import 21, photo-eval 24), lint clean, coverage 100%. The Metro bundle
 step from CI (`pnpm --filter @nt/mobile exec expo export --platform ios
 --output-dir /tmp/export`), `catalog:fetch`/`catalog:build` and starting the
