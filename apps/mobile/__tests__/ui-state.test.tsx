@@ -29,6 +29,14 @@ describe('useUiStore', () => {
     expect(useUiStore.getState().selectedDate).toBe('2026-01-02');
     expect(useUiStore.getState().pendingMealSlot).toBe('dinner');
   });
+
+  it('holds a photo-review pick until it is cleared', () => {
+    expect(useUiStore.getState().photoPick).toBeNull();
+    act(() => useUiStore.getState().setPhotoPick({ itemId: 'item-1', foodId: 'food-1' }));
+    expect(useUiStore.getState().photoPick).toEqual({ itemId: 'item-1', foodId: 'food-1' });
+    act(() => useUiStore.getState().setPhotoPick(null));
+    expect(useUiStore.getState().photoPick).toBeNull();
+  });
 });
 
 describe('useDebounced', () => {
