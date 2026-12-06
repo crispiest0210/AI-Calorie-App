@@ -592,6 +592,24 @@ describe('water', () => {
     expect(water.waterTotalsForRange(db, '2000-01-01', '2999-01-01')[today]).toBe(250);
   });
 
+  it('totals a date range inclusively per day, skipping deleted entries and days outside it', () => {
+    const { db } = freshDb();
+    const noon = (date: string) => new Date(`${date}T12:00:00`);
+    water.addWater(db, 250, noon('2024-03-01'));
+    water.addWater(db, 300, noon('2024-03-02'));
+    water.addWater(db, 200, noon('2024-03-02'));
+    const removed = water.addWater(db, 500, noon('2024-03-03'));
+    water.addWater(db, 750, noon('2024-03-04'));
+    water.deleteWater(db, removed);
+
+    expect(water.waterTotalsForRange(db, '2024-03-02', '2024-03-03')).toEqual({ '2024-03-02': 500 });
+    expect(water.waterTotalsForRange(db, '2024-03-01', '2024-03-04')).toEqual({
+      '2024-03-01': 250,
+      '2024-03-02': 500,
+      '2024-03-04': 750,
+    });
+  });
+
   it('ignores deleting an unknown or already-deleted water entry instead of queueing a tombstone', () => {
     const { db } = freshDb();
     const id = water.addWater(db, 250);
