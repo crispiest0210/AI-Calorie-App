@@ -3,8 +3,8 @@ import { eq } from 'drizzle-orm';
 import type { SyncRow } from '@nt/core';
 import * as outbox from '../src/repositories/outbox';
 import { applyRow } from '../src/sync/apply';
-import { foodNutrient, foodPortion, goalProfile, goalTarget, waterEntry, waterPreset } from '../src/schema';
-import { RELEASE_ID, freshDb } from './helpers';
+import { foodNutrient, foodPortion, goalProfile, goalTarget, logEntry, recipeIngredient, recipeMeta, waterEntry, waterPreset } from '../src/schema';
+import { RELEASE_ID, catalogFood, freshDb } from './helpers';
 
 const context = { userSourceReleaseId: RELEASE_ID };
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -57,5 +57,41 @@ describe('applyRow', () => {
     expect(nutrients[0]).toMatchObject({ nutrientCode: 'energy_kcal', amountPer100g: '370' });
     expect(db.select().from(foodPortion).where(eq(foodPortion.foodId, ID)).all()).toHaveLength(0);
     expect(outbox.pendingCount(db)).toBe(0);
+  });
+
+  it('upserts a log entry with serialized nutrient maps, the server revision, and no outbox row', () => {
+    const { db } = freshDb();
+    const entry = {
+      id: ID, updatedAt: 5, deletedAt: null, localDate: '2026-03-01', loggedAt: 1000, tzOffsetMin: -480, mealSlot: 'lunch',
+      entryKind: 'quick_add', foodId: null, amountValue: '300', amountUnit: 'kcal', portionId: null, grams: null,
+      gramsProvenance: 'user', foodNameSnapshot: 'Soup', sourceReleaseId: null,
+      nutrientsPer100g: null, nutrientsAbsolute: { energy_kcal: '300' }, note: null,
+    };
+    apply(db, { table: 'log_entry', row: entry } as never, 3);
+    apply(db, { table: 'log_entry', row: { ...entry, updatedAt: 9, note: 'late', nutrientsAbsolute: { energy_kcal: '350' } } } as never, 4);
+
+    const rows = db.select().from(logEntry).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ note: 'late', serverRev: 4, updatedAt: 9, nutrientsPer100g: null });
+    expect(JSON.parse(rows[0]!.nutrientsAbsolute!)).toEqual({ energy_kcal: '350' });
+    expect(outbox.pendingCount(db)).toBe(0);
+  });
+
+  it('replaces a recipe’s ingredients wholesale and updates its meta', () => {
+    const { db } = freshDb();
+    const base = catalogFood(db, 'Carrot', { energy_kcal: '41' });
+    const ingredient = (id: string, grams: string, position: number) => ({ id, ingredientFoodId: base, grams, position });
+    const food = (recipe: unknown) =>
+      ({
+        id: ID, updatedAt: 1, deletedAt: null, kind: 'recipe', name: 'Stew', brand: null, gtin: null, qualityTier: 'label',
+        sourceRef: null, densityGPerMl: null, nutrients: [], portions: [], recipe,
+      }) as never;
+    apply(db, { table: 'food', row: food({ servings: '4', totalCookedGrams: '1000', ingredients: [ingredient('33333333-3333-4333-8333-333333333333', '200', 0), ingredient('44444444-4444-4444-8444-444444444444', '300', 1)] }) }, 1);
+    apply(db, { table: 'food', row: food({ servings: '2', totalCookedGrams: '800', ingredients: [ingredient('44444444-4444-4444-8444-444444444444', '250', 0)] }) }, 2);
+
+    expect(db.select().from(recipeMeta).where(eq(recipeMeta.foodId, ID)).get()).toMatchObject({ servings: '2', totalCookedGrams: '800' });
+    const rows = db.select().from(recipeIngredient).where(eq(recipeIngredient.recipeFoodId, ID)).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ grams: '250', position: 0, serverRev: 2 });
   });
 });
