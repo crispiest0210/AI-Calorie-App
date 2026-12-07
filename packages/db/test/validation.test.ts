@@ -125,6 +125,16 @@ describe('goal writes', () => {
     expect(goalsRepo.allGoalProfiles(db)).toEqual([]);
   });
 
+  it('rejects an unknown nutrient, goal kind or basis without writing anything', () => {
+    const { db } = seeded();
+    const good = energy('2000');
+    const save = (target: object) => goalsRepo.saveGoals(db, { waterTargetMl: null, targets: [target as never] });
+    expect(() => save({ ...good, nutrientCode: 'magic_g' })).toThrow(/not a nutrient code/);
+    expect(() => save({ ...good, kind: 'exactly' })).toThrow(/not a goal kind/);
+    expect(() => save({ ...good, basis: 'per_meal' })).toThrow(/not a goal basis/);
+    expect(goalsRepo.allGoalProfiles(db)).toEqual([]);
+  });
+
   it('saves only the targets given, canonicalized', () => {
     const { db } = seeded();
     goalsRepo.saveGoals(db, { waterTargetMl: 2500, targets: [energy('2100.0')] }, AT);
