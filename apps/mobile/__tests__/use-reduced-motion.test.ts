@@ -49,4 +49,13 @@ describe('useReducedMotion', () => {
     await act(async () => resolve(true));
     expect(result.current).toBe(false);
   });
+
+  it('stays false when the platform cannot report the setting', async () => {
+    const system = mockSystem(Promise.reject(new Error('unavailable')));
+    const { result } = renderHook(() => useReducedMotion());
+    await act(async () => undefined);
+    expect(result.current).toBe(false);
+    act(() => system.emit(true));
+    expect(result.current).toBe(true);
+  });
 });
