@@ -74,8 +74,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         setMessage(error instanceof Error ? error.message : 'Sync failed');
       }
     } finally {
-      setPending(outboxRepo.pendingCount(db));
+      // Release the lock first: a failing outbox read must not wedge sync
+      // (or reject out of a fire-and-forget call).
       running.current = false;
+      try {
+        setPending(outboxRepo.pendingCount(db));
+      } catch {
+        // Keep the last known count; the next tick re-reads it.
+      }
     }
   }, [db, session, getAccessToken, signOut]);
 

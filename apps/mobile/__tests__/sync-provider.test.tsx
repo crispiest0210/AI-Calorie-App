@@ -9,12 +9,13 @@ const mockSync = jest.fn();
 const mockSignOut = jest.fn().mockResolvedValue(undefined);
 const mockActiveSourceRelease = jest.fn();
 const mockDb = { marker: 'db' };
+const mockPendingCount = jest.fn(() => 3);
 const mockGetAccessToken = jest.fn();
 let mockSession: { userId: string } | null = { userId: 'u1' };
 
 jest.mock('@nt/db', () => ({
   foods: { activeSourceRelease: (...args: unknown[]) => mockActiveSourceRelease(...args) },
-  outboxRepo: { pendingCount: () => 3 },
+  outboxRepo: { pendingCount: () => mockPendingCount() },
   sync: {
     SyncError: class SyncError extends Error {
       kind: string;
@@ -122,6 +123,27 @@ describe('SyncProvider', () => {
     expect(mockSync).toHaveBeenCalledTimes(1);
     act(() => onChange('active'));
     await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(2));
+    spy.mockRestore();
+  });
+
+  it('can sync again after the outbox depth cannot be read', async () => {
+    let onChange: (next: string) => void = () => {};
+    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, handler: (next: string) => void) => {
+      onChange = handler;
+      return { remove: jest.fn() };
+    }) as never);
+    mockSync.mockResolvedValue({ pushed: 0, pulled: 0, cursor: 1, reset: false });
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('idle||3'));
+
+    mockPendingCount.mockImplementation(() => {
+      throw new Error('db closed');
+    });
+    act(() => onChange('active'));
+    await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(2));
+    act(() => onChange('active'));
+    await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(3));
+    mockPendingCount.mockImplementation(() => 3);
     spy.mockRestore();
   });
 });
