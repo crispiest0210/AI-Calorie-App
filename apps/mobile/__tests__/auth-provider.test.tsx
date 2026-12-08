@@ -73,6 +73,14 @@ describe('SessionProvider', () => {
     expect(result.current.session).toBeNull();
   });
 
+  it('still signs out when the keychain cannot be cleared', async () => {
+    const { result } = await renderSession(session);
+    store.clearSession.mockRejectedValue(new Error('keychain unavailable'));
+
+    await act(() => result.current.signOut());
+    expect(result.current.session).toBeNull();
+  });
+
   it('has no access token in local mode', async () => {
     const { result } = await renderSession(null);
     await expect(result.current.getAccessToken()).resolves.toBeNull();

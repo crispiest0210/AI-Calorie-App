@@ -37,7 +37,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await clearSession();
+    // Signing out must always take effect: an unwritable keychain can't be
+    // allowed to leave the user signed in (or reject from a fire-and-forget
+    // button press).
+    try {
+      await clearSession();
+    } catch {
+      // The in-memory session is dropped below regardless.
+    }
     setSession(null);
   }, []);
 
