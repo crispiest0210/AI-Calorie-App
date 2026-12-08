@@ -39,7 +39,11 @@ export async function loadSession(): Promise<Session | null> {
   } catch {
     // Unparseable; discarded below.
   }
-  await SecureStore.deleteItemAsync(KEY);
+  try {
+    await SecureStore.deleteItemAsync(KEY);
+  } catch {
+    // An unclearable bad entry is still just "no session"; it is retried next load.
+  }
   return null;
 }
 

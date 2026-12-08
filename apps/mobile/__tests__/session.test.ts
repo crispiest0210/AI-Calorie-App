@@ -48,6 +48,12 @@ describe('loadSession', () => {
     expect(store.deleteItemAsync).toHaveBeenCalledWith('nt.session');
   });
 
+  it('still returns null when a corrupt entry cannot be deleted', async () => {
+    store.getItemAsync.mockResolvedValue('{not json');
+    store.deleteItemAsync.mockRejectedValue(new Error('keychain locked'));
+    expect(await loadSession()).toBeNull();
+  });
+
   it.each(['null', '{}', '"text"', JSON.stringify({ ...session, expiresAt: 'soon' })])(
     'discards a parseable entry that is not a session: %s',
     async (raw) => {
