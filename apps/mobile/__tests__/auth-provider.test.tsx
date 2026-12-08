@@ -50,6 +50,13 @@ describe('SessionProvider', () => {
     expect(result.current.session).toBeNull();
   });
 
+  it('settles into local mode when the stored session cannot be read', async () => {
+    store.loadSession.mockRejectedValue(new Error('keychain unavailable'));
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.session).toBeNull();
+  });
+
   it('restores a stored session', async () => {
     const { result } = await renderSession(session);
     expect(result.current.session).toEqual(session);

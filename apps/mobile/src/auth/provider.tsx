@@ -21,10 +21,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void loadSession().then((stored) => {
-      setSession(stored);
-      setLoading(false);
-    });
+    // An unreadable keychain must not leave the app loading forever: fall
+    // back to local mode (signed out), as if nothing were stored.
+    void loadSession()
+      .catch(() => null)
+      .then((stored) => {
+        setSession(stored);
+        setLoading(false);
+      });
   }, []);
 
   const signIn = useCallback(async (next: Session) => {
