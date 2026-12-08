@@ -90,6 +90,11 @@ export async function refreshSession(session: Session): Promise<Session | null> 
     userId: body.user?.id ?? session.userId,
     email: body.user?.email ?? session.email,
   };
-  await saveSession(next);
+  try {
+    await saveSession(next);
+  } catch {
+    // The server has already rotated the refresh token, so dropping `next`
+    // would sign the user out over an unwritable keychain. Use it in memory.
+  }
   return next;
 }

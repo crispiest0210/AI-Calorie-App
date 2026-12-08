@@ -123,4 +123,17 @@ describe('refreshSession', () => {
     expect(store.setItemAsync).toHaveBeenCalledWith('nt.session', JSON.stringify(next), expect.any(Object));
     jest.restoreAllMocks();
   });
+
+  it('still returns the rotated session when the keychain cannot be written', async () => {
+    store.setItemAsync.mockRejectedValueOnce(new Error('keychain locked'));
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ access_token: 'a2', refresh_token: 'r2', expires_in: 3600 }),
+    });
+
+    const next = await refreshSession(session);
+
+    expect(next?.accessToken).toBe('a2');
+    expect(next?.refreshToken).toBe('r2');
+  });
 });
