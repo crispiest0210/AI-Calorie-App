@@ -104,7 +104,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (session === null) return undefined;
     const timer = setInterval(() => {
-      const depth = outboxRepo.pendingCount(db);
+      // A throwing read inside a timer callback is an uncaught exception;
+      // skip this tick and let the next one try again.
+      let depth: number;
+      try {
+        depth = outboxRepo.pendingCount(db);
+      } catch {
+        return;
+      }
       setPending(depth);
       if (depth > 0 && !running.current) void syncNow();
     }, WRITE_DEBOUNCE_MS);

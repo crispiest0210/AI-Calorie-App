@@ -146,4 +146,29 @@ describe('SyncProvider', () => {
     mockPendingCount.mockImplementation(() => 3);
     spy.mockRestore();
   });
+
+  it('skips a poll tick when the outbox depth cannot be read', async () => {
+    const ticks: Array<() => void> = [];
+    const appState = jest.spyOn(AppState, 'addEventListener').mockImplementation((() => ({ remove: jest.fn() })) as never);
+    const realSetInterval = global.setInterval;
+    // Capture only the provider's poll; waitFor needs real intervals.
+    const spy = jest.spyOn(global, 'setInterval').mockImplementation(((fn: () => void, ms?: number) => {
+      if (ms === 5_000) {
+        ticks.push(fn);
+        return 0 as unknown as ReturnType<typeof setInterval>;
+      }
+      return realSetInterval(fn, ms);
+    }) as never);
+    mockSync.mockResolvedValue({ pushed: 0, pulled: 0, cursor: 1, reset: false });
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('idle||3'));
+    spy.mockRestore();
+
+    mockPendingCount.mockImplementation(() => {
+      throw new Error('db closed');
+    });
+    appState.mockRestore();
+    expect(() => ticks.forEach((tick) => tick())).not.toThrow();
+    mockPendingCount.mockImplementation(() => 3);
+  });
 });
