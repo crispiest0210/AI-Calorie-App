@@ -32,7 +32,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (next: Session) => {
-    await saveSession(next);
+    try {
+      await saveSession(next);
+    } catch {
+      // The sign-in already succeeded; an unwritable keychain only means the
+      // session won't survive a restart. Keep it in memory.
+    }
     setSession(next);
   }, []);
 

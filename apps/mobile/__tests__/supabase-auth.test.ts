@@ -66,6 +66,13 @@ describe('verifyEmailCode', () => {
     user: { id: 'user-1', email: 'viet@example.com' },
   };
 
+  it('still returns the session when the keychain cannot be written', async () => {
+    fetchMock.mockResolvedValue(reply(true, verified));
+    save.mockRejectedValueOnce(new Error('keychain unavailable'));
+
+    await expect(verifyEmailCode('viet@example.com', '123456')).resolves.toMatchObject({ accessToken: 'access' });
+  });
+
   it('verifies the code, then saves and returns the session with an absolute expiry', async () => {
     jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
     fetchMock.mockResolvedValue(reply(true, verified));

@@ -73,6 +73,14 @@ describe('SessionProvider', () => {
     expect(result.current.session).toBeNull();
   });
 
+  it('still signs in, in memory, when the keychain cannot be written', async () => {
+    const { result } = await renderSession(null);
+    store.saveSession.mockRejectedValue(new Error('keychain unavailable'));
+
+    await act(() => result.current.signIn(session));
+    expect(result.current.session).toEqual(session);
+  });
+
   it('still signs out when the keychain cannot be cleared', async () => {
     const { result } = await renderSession(session);
     store.clearSession.mockRejectedValue(new Error('keychain unavailable'));

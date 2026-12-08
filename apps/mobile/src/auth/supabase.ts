@@ -56,6 +56,11 @@ export async function verifyEmailCode(email: string, token: string): Promise<Ses
     userId: body.user.id,
     email: body.user.email ?? null,
   };
-  await saveSession(session);
+  try {
+    await saveSession(session);
+  } catch {
+    // The one-time code is spent, so failing here would strand a valid sign-in.
+    // The provider retries the save and keeps the session in memory regardless.
+  }
   return session;
 }
