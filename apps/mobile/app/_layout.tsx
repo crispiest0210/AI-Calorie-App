@@ -15,7 +15,9 @@ import { useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
-void SplashScreen.preventAutoHideAsync();
+// The splash calls reject when the native splash is already gone (fast refresh,
+// a restored activity); that must not surface as an unhandled rejection.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function DatabaseError({ error, retry }: { error: Error; retry: () => void }) {
   return (
@@ -48,7 +50,7 @@ export default function RootLayout() {
   const { colors, isDark } = useTheme();
 
   useEffect(() => {
-    void SplashScreen.hideAsync();
+    void SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
   return (

@@ -11,7 +11,7 @@ type ScreenProps = { name: string; options?: { presentation?: string; title?: st
 const mockStack = jest.fn();
 const mockScreens: ScreenProps[] = [];
 const mockStatusBar = jest.fn();
-const mockHideAsync = jest.fn();
+const mockHideAsync = jest.fn(() => Promise.resolve());
 
 jest.mock('@/polyfills', () => ({}));
 jest.mock('react-native-gesture-handler', () => ({
@@ -31,7 +31,7 @@ jest.mock('expo-status-bar', () => ({
 }));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(() => Promise.resolve()),
-  hideAsync: (...args: unknown[]) => mockHideAsync(...args),
+  hideAsync: () => mockHideAsync(),
 }));
 jest.mock('expo-router', () => {
   const Stack = (props: { children: React.ReactNode } & Record<string, unknown>) => {
@@ -86,6 +86,16 @@ describe('root layout', () => {
   it('hides the splash screen once mounted', () => {
     render(<RootLayout />);
     expect(mockHideAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('swallows a rejected hideAsync instead of leaving an unhandled rejection', async () => {
+    const unhandled = jest.fn();
+    process.on('unhandledRejection', unhandled);
+    mockHideAsync.mockReturnValueOnce(Promise.reject(new Error('No native splash screen registered')));
+    render(<RootLayout />);
+    await new Promise((resolve) => setImmediate(resolve));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 
   it.each([
