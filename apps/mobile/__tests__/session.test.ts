@@ -90,8 +90,8 @@ describe('refreshSession', () => {
     expect(store.setItemAsync).not.toHaveBeenCalled();
   });
 
-  it("reports 'unavailable' on a server error or rate limit, which says nothing about the token", async () => {
-    for (const status of [429, 500, 503]) {
+  it("reports 'unavailable' on a server error, timeout or rate limit, which says nothing about the token", async () => {
+    for (const status of [408, 429, 500, 503]) {
       globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status });
       expect(await refreshSession(session)).toBe('unavailable');
     }
