@@ -50,6 +50,13 @@ describe('requestEmailCode', () => {
     await expect(requestEmailCode('a@b.co')).rejects.toThrow('That email was not accepted.');
   });
 
+  it('does not blame the email when the service fails without giving a reason', async () => {
+    for (const status of [408, 429, 500, 503]) {
+      fetchMock.mockResolvedValueOnce({ ok: false, status, json: () => Promise.resolve({}) });
+      await expect(requestEmailCode('a@b.co')).rejects.toThrow('Sign-in is unavailable right now. Please try again in a moment.');
+    }
+  });
+
   it('reports a dropped connection as an AuthError that points to local use', async () => {
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
     const failure = requestEmailCode('a@b.co');
