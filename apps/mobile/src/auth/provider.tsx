@@ -57,6 +57,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (session === null) return null;
     if (!isExpired(session)) return session.accessToken;
     const refreshed = await refreshSession(session);
+    if (refreshed === 'unavailable') return null; // offline: stay signed in, retry next call
     if (refreshed === null) {
       await signOut();
       return null;

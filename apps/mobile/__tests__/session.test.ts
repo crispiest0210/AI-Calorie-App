@@ -84,29 +84,37 @@ describe('refreshSession', () => {
     globalThis.fetch = realFetch;
   });
 
-  it('returns null without saving when the network fails', async () => {
+  it("reports 'unavailable' without saving when the network fails", async () => {
     globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'));
-    expect(await refreshSession(session)).toBeNull();
+    expect(await refreshSession(session)).toBe('unavailable');
+    expect(store.setItemAsync).not.toHaveBeenCalled();
+  });
+
+  it("reports 'unavailable' on a server error or rate limit, which says nothing about the token", async () => {
+    for (const status of [429, 500, 503]) {
+      globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status });
+      expect(await refreshSession(session)).toBe('unavailable');
+    }
     expect(store.setItemAsync).not.toHaveBeenCalled();
   });
 
   it('returns null without saving when the server rejects the refresh token', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false });
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 400 });
     expect(await refreshSession(session)).toBeNull();
     expect(store.setItemAsync).not.toHaveBeenCalled();
   });
 
-  it('returns null without saving when a successful response has an unreadable or incomplete body', async () => {
+  it("reports 'unavailable' without saving when a successful response has an unreadable or incomplete body", async () => {
     globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => {
         throw new Error('not json');
       },
     });
-    expect(await refreshSession(session)).toBeNull();
+    expect(await refreshSession(session)).toBe('unavailable');
 
     globalThis.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ access_token: 'a2' }) });
-    expect(await refreshSession(session)).toBeNull();
+    expect(await refreshSession(session)).toBe('unavailable');
     expect(store.setItemAsync).not.toHaveBeenCalled();
   });
 
@@ -139,7 +147,7 @@ describe('refreshSession', () => {
 
     const next = await refreshSession(session);
 
-    expect(next?.accessToken).toBe('a2');
-    expect(next?.refreshToken).toBe('r2');
+    expect((next as Session).accessToken).toBe('a2');
+    expect((next as Session).refreshToken).toBe('r2');
   });
 });

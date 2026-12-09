@@ -64,14 +64,26 @@ export function isExpired(session: Session, now = Date.now()): boolean {
   return session.expiresAt - REFRESH_MARGIN_SECONDS <= now / 1000;
 }
 
-export async function refreshSession(session: Session): Promise<Session | null> {
+/**
+ * A refreshed Session; `null` when the server rejected the refresh token (the
+ * session is over); `'unavailable'` when it could not be tried or answered
+ * (offline, server error, unreadable reply), so the stored session is still
+ * worth keeping.
+ */
+export type RefreshResult = Session | null | 'unavailable';
+
+export async function refreshSession(session: Session): Promise<RefreshResult> {
   const response = await fetch(`${config.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', apikey: config.supabaseAnonKey },
     body: JSON.stringify({ refresh_token: session.refreshToken }),
   }).catch(() => null);
 
-  if (response === null || !response.ok) return null;
+  if (response === null) return 'unavailable';
+  if (!response.ok) {
+    // 5xx and 429 are the server's trouble, not a verdict on the token.
+    return response.status >= 500 || response.status === 429 ? 'unavailable' : null;
+  }
   const body = (await response.json().catch(() => null)) as {
     access_token?: unknown;
     refresh_token?: unknown;
@@ -85,7 +97,7 @@ export async function refreshSession(session: Session): Promise<Session | null> 
     typeof body.refresh_token !== 'string' ||
     typeof body.expires_in !== 'number'
   ) {
-    return null;
+    return 'unavailable';
   }
   const next: Session = {
     accessToken: body.access_token,

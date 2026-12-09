@@ -115,7 +115,21 @@ describe('SessionProvider', () => {
     expect(result.current.session).toEqual(refreshed);
   });
 
-  it('signs out when the refresh fails', async () => {
+  it('stays signed in when the refresh could not be attempted (offline)', async () => {
+    store.isExpired.mockReturnValue(true);
+    store.refreshSession.mockResolvedValue('unavailable');
+    const { result } = await renderSession(session);
+
+    let token: string | null = 'unset';
+    await act(async () => {
+      token = await result.current.getAccessToken();
+    });
+    expect(token).toBeNull();
+    expect(store.clearSession).not.toHaveBeenCalled();
+    expect(result.current.session).toEqual(session);
+  });
+
+  it('signs out when the server rejects the refresh', async () => {
     store.isExpired.mockReturnValue(true);
     store.refreshSession.mockResolvedValue(null);
     const { result } = await renderSession(session);
