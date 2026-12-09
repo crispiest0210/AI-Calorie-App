@@ -5,6 +5,7 @@
  */
 import * as SecureStore from 'expo-secure-store';
 import { config } from '../config';
+import { isTransientStatus } from './status';
 
 const KEY = 'nt.session';
 
@@ -81,9 +82,7 @@ export async function refreshSession(session: Session): Promise<RefreshResult> {
 
   if (response === null) return 'unavailable';
   if (!response.ok) {
-    // 5xx, 408 and 429 are the server's or network's trouble, not a verdict on the token.
-    const transient = response.status >= 500 || response.status === 408 || response.status === 429;
-    return transient ? 'unavailable' : null;
+    return isTransientStatus(response.status) ? 'unavailable' : null;
   }
   const body = (await response.json().catch(() => null)) as {
     access_token?: unknown;

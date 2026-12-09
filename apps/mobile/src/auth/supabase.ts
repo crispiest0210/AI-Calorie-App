@@ -5,6 +5,7 @@
  */
 import { config } from '../config';
 import { saveSession, type Session } from './session';
+import { isTransientStatus } from './status';
 
 interface OtpVerifyResponse {
   access_token: string;
@@ -27,10 +28,6 @@ async function authFetch(path: string, body: unknown): Promise<Response> {
 
 const UNAVAILABLE = 'Sign-in is unavailable right now. Please try again in a moment.';
 
-function isTransient(status: number): boolean {
-  return status >= 500 || status === 408 || status === 429;
-}
-
 /** Sends the six-digit code. */
 export async function requestEmailCode(email: string): Promise<void> {
   const response = await authFetch('/otp', { email, create_user: true });
@@ -39,7 +36,7 @@ export async function requestEmailCode(email: string): Promise<void> {
     const serverMessage = body?.msg ?? body?.error_description;
     if (serverMessage) throw new AuthError(serverMessage);
     // Without a reason from the server, a 5xx/408/429 is its trouble, not a rejected email.
-    throw new AuthError(isTransient(response.status) ? UNAVAILABLE : 'That email was not accepted.');
+    throw new AuthError(isTransientStatus(response.status) ? UNAVAILABLE : 'That email was not accepted.');
   }
 }
 
@@ -47,7 +44,7 @@ export async function verifyEmailCode(email: string, token: string): Promise<Ses
   const response = await authFetch('/verify', { email, token, type: 'email' });
   if (!response.ok) {
     // The service's trouble; blaming the code would send the user retyping a good one.
-    if (isTransient(response.status)) throw new AuthError(UNAVAILABLE);
+    if (isTransientStatus(response.status)) throw new AuthError(UNAVAILABLE);
     throw new AuthError('That code did not match. Check it and try again.');
   }
 
