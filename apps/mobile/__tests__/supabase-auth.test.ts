@@ -104,6 +104,14 @@ describe('verifyEmailCode', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('does not blame the code when the service is down or rate limiting', async () => {
+    for (const status of [408, 429, 500, 503]) {
+      fetchMock.mockResolvedValueOnce({ ok: false, status, json: () => Promise.resolve({}) });
+      await expect(verifyEmailCode('a@b.co', '111111')).rejects.toThrow('Sign-in is unavailable right now. Please try again in a moment.');
+    }
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('rejects a 200 with an unreadable or incomplete body without saving anything', async () => {
     fetchMock.mockResolvedValueOnce({ ok: true, json: () => Promise.reject(new Error('not json')) });
     await expect(verifyEmailCode('a@b.co', '111111')).rejects.toBeInstanceOf(AuthError);

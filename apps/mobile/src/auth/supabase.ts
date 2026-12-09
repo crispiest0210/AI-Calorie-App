@@ -36,7 +36,13 @@ export async function requestEmailCode(email: string): Promise<void> {
 
 export async function verifyEmailCode(email: string, token: string): Promise<Session> {
   const response = await authFetch('/verify', { email, token, type: 'email' });
-  if (!response.ok) throw new AuthError('That code did not match. Check it and try again.');
+  if (!response.ok) {
+    // 5xx, 408 and 429 are the service's trouble; blaming the code would send the user retyping a good one.
+    if (response.status >= 500 || response.status === 408 || response.status === 429) {
+      throw new AuthError('Sign-in is unavailable right now. Please try again in a moment.');
+    }
+    throw new AuthError('That code did not match. Check it and try again.');
+  }
 
   const body = (await response.json().catch(() => null)) as Partial<OtpVerifyResponse> | null;
   // A 200 with an unreadable or incomplete body must not become a saved session.
