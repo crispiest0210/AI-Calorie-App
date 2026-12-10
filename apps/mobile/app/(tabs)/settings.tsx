@@ -21,6 +21,8 @@ import { SyncBadge } from '@/components/SyncBadge';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
+const DELETE_NEEDS_SIGN_IN_COPY = 'Deleting an account needs a fresh sign-in. Sign out, sign back in, then try again.';
+
 export default function SettingsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -82,7 +84,7 @@ export default function SettingsScreen() {
               try {
                 const token = await getAccessToken();
                 if (token === null) {
-                  Alert.alert('Sign in again', 'Deleting an account needs a fresh sign-in. Sign out, sign back in, then try again.');
+                  Alert.alert('Sign in again', DELETE_NEEDS_SIGN_IN_COPY);
                   return;
                 }
                 const response = await fetch(`${config.apiBaseUrl}/v1/me`, {
@@ -90,7 +92,7 @@ export default function SettingsScreen() {
                   headers: { authorization: `Bearer ${token}` },
                 });
                 if (response.status === 401) {
-                  Alert.alert('Sign in again', 'Deleting an account needs a fresh sign-in. Sign out, sign back in, then try again.');
+                  Alert.alert('Sign in again', DELETE_NEEDS_SIGN_IN_COPY);
                   return;
                 }
                 if (!response.ok) {
