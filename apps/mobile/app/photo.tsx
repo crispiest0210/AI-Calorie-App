@@ -26,6 +26,7 @@ const FAILURE_COPY: Record<string, string> = {
   rate_limited: 'You have used today’s photo analyses. You can still log by searching.',
   upstream_unavailable: 'The analysis service is unreachable. Your photo is still here.',
 };
+const SESSION_EXPIRED_COPY = 'Your session has expired. Sign out and back in, then try again. Your photo is still here.';
 
 export default function PhotoScreen() {
   const router = useRouter();
@@ -69,7 +70,7 @@ export default function PhotoScreen() {
       setStatus('Uploading…');
       const urlResponse = await fetch(`${config.apiBaseUrl}/v1/photos/upload-url`, { method: 'POST', headers: auth });
       if (!urlResponse.ok) {
-        setStatus(FAILURE_COPY.upstream_unavailable!);
+        setStatus(urlResponse.status === 401 ? SESSION_EXPIRED_COPY : FAILURE_COPY.upstream_unavailable!);
         return;
       }
       const { analysisId, uploadUrl } = (await urlResponse.json()) as { analysisId: string; uploadUrl: string };
@@ -85,6 +86,10 @@ export default function PhotoScreen() {
       setStatus('Looking at your meal…');
       const runResponse = await fetch(`${config.apiBaseUrl}/v1/photo-analyses/${analysisId}/run`, { method: 'POST', headers: auth });
       if (!runResponse.ok) {
+        if (runResponse.status === 401) {
+          setStatus(SESSION_EXPIRED_COPY);
+          return;
+        }
         const problem = (await runResponse.json().catch(() => null)) as { code?: string } | null;
         setStatus(FAILURE_COPY[problem?.code ?? ''] ?? 'That did not work. Try again, or add the food by hand.');
         return;

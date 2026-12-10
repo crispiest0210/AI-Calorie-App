@@ -112,6 +112,15 @@ describe('PhotoScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('asks for a fresh sign-in when the upload URL request is rejected with 401', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 401 });
+    render();
+    await analyse();
+    expect(screen.getByText(/session has expired/)).toBeTruthy();
+    expect(screen.queryByText(/analysis service is unreachable/)).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('replaces the progress line with an error when a request throws, e.g. offline', async () => {
     mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));
     render();
