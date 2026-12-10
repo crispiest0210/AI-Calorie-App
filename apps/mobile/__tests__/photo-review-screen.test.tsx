@@ -206,6 +206,17 @@ describe('PhotoReviewScreen', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it('still dismisses when the resolve call fails because the device is offline', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    mockFetch.mockRejectedValue(new TypeError('Network request failed'));
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm and log' }));
+
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    expect(mockLogFood).toHaveBeenCalledTimes(1);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
   it('still logs and dismisses when signed out, without calling the server', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockGetAccessToken.mockResolvedValue(null);
