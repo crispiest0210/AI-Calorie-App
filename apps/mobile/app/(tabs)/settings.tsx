@@ -51,6 +51,10 @@ export default function SettingsScreen() {
         return;
       }
       const response = await fetch(`${config.apiBaseUrl}/v1/me/export`, { headers: { authorization: `Bearer ${token}` } });
+      if (response.status === 401) {
+        Alert.alert('Sign in again', 'Your session has expired. Sign out, sign back in, then try the export again.');
+        return;
+      }
       if (!response.ok) {
         Alert.alert('Export failed', 'Check your connection and try again.');
         return;

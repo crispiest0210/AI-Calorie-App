@@ -179,6 +179,18 @@ describe('SettingsScreen', () => {
     expect(share).not.toHaveBeenCalled();
   });
 
+  it('asks for a fresh sign-in when the export is rejected with 401', async () => {
+    mockSession = signedIn;
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    fetchMock.mockResolvedValue({ ok: false, status: 401 });
+    render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Export everything' }));
+    });
+    expect(alertSpy).toHaveBeenCalledWith('Sign in again', expect.any(String));
+    expect(share).not.toHaveBeenCalled();
+  });
+
   describe('delete account', () => {
     async function confirmDelete() {
       render(<SettingsScreen />);
