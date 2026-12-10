@@ -151,6 +151,19 @@ describe('PhotoScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('asks for a fresh sign-in when the analysis run is rejected with 401', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
+      .mockResolvedValueOnce({ blob: async () => 'blob' })
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, status: 401 });
+    render();
+    await analyse();
+    expect(screen.getByText(/session has expired/)).toBeTruthy();
+    expect(screen.queryByText(/That did not work/)).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('stops with an error when the photo upload is rejected, without running the analysis', async () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
