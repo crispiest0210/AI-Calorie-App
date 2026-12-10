@@ -3,7 +3,7 @@
  * user is actually logging is shown large. Nothing reaches the log until
  * Confirm, and Confirm stays disabled while anything is unresolved.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { formatEnergy, formatGrams, formatRange, instantForLogging, isLocalDate, type MealSlot } from '@nt/core';
@@ -56,6 +56,7 @@ export default function PhotoReviewScreen() {
   const review = items ?? initial;
   const energy = draftEnergy(review);
   const ready = canConfirm(review);
+  const confirming = useRef(false);
 
   const update = useCallback(
     (itemId: string, change: Partial<ReviewItem>) => {
@@ -80,6 +81,9 @@ export default function PhotoReviewScreen() {
   }, [photoPick, choose]);
 
   const confirm = useCallback(async () => {
+    // A second tap before the screen dismisses would log every entry twice.
+    if (confirming.current) return;
+    confirming.current = true;
     const at = typeof params.date !== 'string' || !isLocalDate(params.date) ? new Date() : instantForLogging(params.date);
     for (const entry of toConfirmedEntries(review)) {
       entriesRepo.logFood(db, {

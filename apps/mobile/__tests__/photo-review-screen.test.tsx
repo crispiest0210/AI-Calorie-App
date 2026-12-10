@@ -161,6 +161,17 @@ describe('PhotoReviewScreen', () => {
     );
   });
 
+  it('logs only once when Confirm is tapped twice before the screen dismisses', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    render();
+    const button = screen.getByRole('button', { name: 'Confirm and log' });
+    fireEvent.press(button);
+    fireEvent.press(button);
+
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    expect(mockLogFood).toHaveBeenCalledTimes(1);
+  });
+
   it('records an edited amount as an adjustment and settles on one calorie figure', async () => {
     setDraft([draftItem('i1', 'rice')]);
     render();
