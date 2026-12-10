@@ -214,6 +214,14 @@ describe('SettingsScreen', () => {
       expect(mockSignOut).not.toHaveBeenCalled();
     });
 
+    it('asks for a fresh sign-in when there is no access token, without calling the server', async () => {
+      mockGetAccessToken.mockResolvedValueOnce(null);
+      await confirmDelete();
+      expect(alertSpy).toHaveBeenCalledWith('Sign in again', expect.any(String));
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockSignOut).not.toHaveBeenCalled();
+    });
+
     it('reports other failures without signing out', async () => {
       fetchMock.mockResolvedValue({ ok: false, status: 500 });
       await confirmDelete();

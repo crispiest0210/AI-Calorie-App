@@ -77,7 +77,10 @@ export default function SettingsScreen() {
               setBusy('delete');
               try {
                 const token = await getAccessToken();
-                if (token === null) return;
+                if (token === null) {
+                  Alert.alert('Sign in again', 'Deleting an account needs a fresh sign-in. Sign out, sign back in, then try again.');
+                  return;
+                }
                 const response = await fetch(`${config.apiBaseUrl}/v1/me`, {
                   method: 'DELETE',
                   headers: { authorization: `Bearer ${token}` },
