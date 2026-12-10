@@ -151,6 +151,15 @@ describe('ScanScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('asks for a fresh sign-in when the lookup is rejected with 401', async () => {
+    render();
+    mockFetch.mockResolvedValueOnce({ status: 401, ok: false });
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    expect(screen.getByText(/session has expired/)).toBeTruthy();
+    expect(screen.queryByText(/Lookup failed/)).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('reports a failed lookup when the request itself throws (offline)', async () => {
     render();
     mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));

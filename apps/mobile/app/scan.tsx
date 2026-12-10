@@ -55,6 +55,10 @@ export default function ScanScreen() {
           setStatus('No product for that barcode. Add it from the label instead.');
           return;
         }
+        if (response.status === 401) {
+          setStatus('Your session has expired. Sign out and back in, then scan again. You can still add the food from its label.');
+          return;
+        }
         if (!response.ok) {
           setStatus('Lookup failed. Check your connection, or add it from the label.');
           return;
