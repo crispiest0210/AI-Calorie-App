@@ -249,7 +249,7 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
       derivation: (converted.converted ? 'converted' : perServing ? 'converted' : 'reported') as Derivation,
     };
     if (raw[code] !== undefined) {
-      if (rank >= (ranks[code] ?? 0)) continue;
+      if (rank >= (ranks[code] as number)) continue;
       nutrients[nutrients.findIndex((n) => n.code === code)] = entry;
     } else {
       nutrients.push(entry);
