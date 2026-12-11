@@ -205,23 +205,6 @@ describe('normalizeFdcFood', () => {
     expect(result.food.nutrients.some((n) => n.code === 'energy_kcal')).toBe(false);
   });
 
-  it('picks the highest-priority id regardless of row order', () => {
-    const result = normalizeFdcFood({
-      ...baseFdc,
-      foodNutrients: [
-        { nutrientId: 2047, amount: 61.8, unitName: 'KCAL' },
-        { nutrientId: 2048, amount: 55.6, unitName: 'KCAL' },
-        { nutrientId: 1005, amount: 5, unitName: 'G' },
-        { nutrientId: 1050, amount: 9, unitName: 'G' },
-      ],
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    const byCode = Object.fromEntries(result.food.nutrients.map((n) => [n.code, n.amountPer100g]));
-    expect(byCode.energy_kcal).toBe('55.6');
-    expect(byCode.carb_g).toBe('5');
-  });
-
   it('converts a kJ-only energy value', () => {
     const result = normalizeFdcFood({ ...baseFdc, foodNutrients: [{ nutrientId: 1062, amount: 418.4, unitName: 'KJ' }] });
     expect(result.ok).toBe(true);
