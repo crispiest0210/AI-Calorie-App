@@ -153,6 +153,11 @@ export async function push(sql: Sql, userId: string, request: PushRequest): Prom
   if (request.changes.length > MAX_PUSH_ROWS) {
     throw new ApiError('validation_failed', `at most ${MAX_PUSH_ROWS} rows per push`);
   }
+  // server_rev comes from a global sequence but pull trusts "above the cursor
+  // means seen" (audit AUD-006). One push per user at a time, so a slower
+  // push can never commit revisions below a cursor another device already
+  // pulled past. Held until commit; other users are unaffected.
+  await sql.query('select pg_advisory_xact_lock(hashtextextended($1, 0))', [`sync-push:${userId}`]);
   const assigned: PushResponse['assigned'] = [];
   for (const change of request.changes) {
     const serverRev =

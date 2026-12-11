@@ -450,6 +450,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Dependencies:** none.
 
 #### AUD-006 — `server_rev` from a sequence is not commit-ordered; concurrent pushes can be skipped by pull
+- **Status:** fixed — `push` takes a per-user advisory transaction lock, so a user's pushes commit in revision order (`apps/api/test/sync-push-order.test.ts`).
 - **Category:** sync correctness
 - **Severity:** medium
 - **MVP blocker:** conditional (Track B, multiple devices)
