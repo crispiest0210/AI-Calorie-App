@@ -191,6 +191,19 @@ describe('SettingsScreen', () => {
     expect(share).not.toHaveBeenCalled();
   });
 
+  it('reports a failed export when the request throws, e.g. offline, and re-enables the button', async () => {
+    mockSession = signedIn;
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+    fetchMock.mockRejectedValue(new Error('Network request failed'));
+    render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Export everything' }));
+    });
+    expect(alertSpy).toHaveBeenCalledWith('Export failed', 'Check your connection and try again.');
+    expect(share).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Export everything' })).toBeTruthy();
+  });
+
   describe('delete account', () => {
     async function confirmDelete() {
       render(<SettingsScreen />);
