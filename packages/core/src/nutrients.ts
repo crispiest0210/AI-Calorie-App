@@ -91,6 +91,11 @@ export function codeForFdcNutrientId(fdcId: number): NutrientCode | null {
   return null;
 }
 
+/** Position of an FDC id in its code's priority list; lower wins when a record reports several. */
+export function fdcPriority(code: NutrientCode, fdcId: number): number {
+  return NUTRIENT_DEFS[code].fdcNutrientIds.indexOf(fdcId);
+}
+
 /**
  * Categories surfaced first when browsing for a meal. These are the source's
  * own names — USDA's FNDDS groups foods by what people actually eat, and SR

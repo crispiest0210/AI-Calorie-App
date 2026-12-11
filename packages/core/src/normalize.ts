@@ -4,7 +4,7 @@
  * fails a sanity check is quarantined rather than served.
  */
 import { dec, num, tryDec, type Num } from './decimal';
-import { codeForFdcNutrientId, type Derivation, type NutrientCode } from './nutrients';
+import { codeForFdcNutrientId, fdcPriority, type Derivation, type NutrientCode } from './nutrients';
 import { NUTRIENT_DEFS } from './nutrients';
 import { resolveEnergy } from './energy';
 import type { NutrientMap } from './nutrient-map';
@@ -211,6 +211,8 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
   let energyKcal: Num | null = null;
   let energyKj: Num | null = null;
   let energyDerivation: Derivation = 'reported';
+  let energyRank = 0;
+  const ranks: Partial<Record<NutrientCode, number>> = {};
 
   for (const row of record.foodNutrients) {
     if (row.amount === null || row.amount === undefined) continue;
@@ -233,18 +235,27 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
       continue;
     }
     if (code === 'energy_kcal') {
-      if (energyKcal !== null) continue; // first matching id wins (priority order)
+      const rank = fdcPriority(code, row.nutrientId);
+      if (energyKcal !== null && rank >= energyRank) continue; // lowest priority index wins, not row order
+      energyRank = rank;
       energyKcal = converted.value;
       energyDerivation = converted.converted ? 'converted' : 'reported';
       continue;
     }
-    if (raw[code] !== undefined) continue;
-    raw[code] = converted.value;
-    nutrients.push({
+    const rank = fdcPriority(code, row.nutrientId);
+    const entry = {
       code,
       amountPer100g: converted.value,
-      derivation: converted.converted ? 'converted' : perServing ? 'converted' : 'reported',
-    });
+      derivation: (converted.converted ? 'converted' : perServing ? 'converted' : 'reported') as Derivation,
+    };
+    if (raw[code] !== undefined) {
+      if (rank >= (ranks[code] ?? 0)) continue;
+      nutrients[nutrients.findIndex((n) => n.code === code)] = entry;
+    } else {
+      nutrients.push(entry);
+    }
+    ranks[code] = rank;
+    raw[code] = converted.value;
   }
 
   const energy = resolveEnergy({ kcal: energyKcal, kj: energyKj, macros: raw });
