@@ -3,6 +3,7 @@
  * 100% warning, and the saved payload (absolute vs percentage macros, water).
  */
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
+import { ValidationError } from '@nt/db';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockSaveGoals = jest.fn();
@@ -95,6 +96,26 @@ describe('GoalsScreen', () => {
     fireEvent.changeText(screen.getByLabelText('Energy target'), '.');
     fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
     expect(mockSaveGoals).not.toHaveBeenCalled();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('explains a macro over 100% of energy and stays on the screen', () => {
+    mockSaveGoals.mockImplementationOnce(() => {
+      throw new ValidationError('targets', 'macros exceed 100 percent of energy');
+    });
+    render(<GoalsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    expect(screen.getByText('A macro cannot be more than 100% of energy.')).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('shows a generic message for any other validation failure', () => {
+    mockSaveGoals.mockImplementationOnce(() => {
+      throw new ValidationError('water', 'is out of range');
+    });
+    render(<GoalsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    expect(screen.getByText('Check those numbers.')).toBeTruthy();
     expect(mockBack).not.toHaveBeenCalled();
   });
 });
