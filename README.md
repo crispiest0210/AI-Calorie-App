@@ -398,7 +398,8 @@ live vision model. CI on `main` is green as of 2026-12-01.
   still open: AUD-001 is now fixed (the stored idempotency key is bound to its batch). AUD-008's
   water chip and one-tap re-log now write to the viewed day; the post-midnight
   day advance now moves a viewer sitting on yesterday's "today" to the new day. AUD-033 (tracked `catalog.sqlite-shm`/`-wal`)
-  is now fixed. Other findings have not been re-checked.
+  is now fixed. AUD-006 is fixed (a per-user advisory lock orders sync pushes), and AUD-027 is fixed
+  (the camera permission text now covers barcode scans and uploaded meal photos). Other findings have not been re-checked.
 
 Next steps, in priority order:
 
