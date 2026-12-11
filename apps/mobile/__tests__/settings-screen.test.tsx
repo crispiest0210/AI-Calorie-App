@@ -240,5 +240,12 @@ describe('SettingsScreen', () => {
       expect(alertSpy).toHaveBeenCalledWith('Could not delete', expect.any(String));
       expect(mockSignOut).not.toHaveBeenCalled();
     });
+
+    it('reports a thrown network error without signing out', async () => {
+      fetchMock.mockRejectedValue(new Error('offline'));
+      await confirmDelete();
+      expect(alertSpy).toHaveBeenCalledWith('Could not delete', expect.any(String));
+      expect(mockSignOut).not.toHaveBeenCalled();
+    });
   });
 });
