@@ -171,4 +171,39 @@ describe('SyncProvider', () => {
     expect(() => ticks.forEach((tick) => tick())).not.toThrow();
     mockPendingCount.mockImplementation(() => 3);
   });
+
+  it('syncs on a poll tick only when changes are waiting and no sync is running', async () => {
+    const ticks: Array<() => void> = [];
+    const appState = jest.spyOn(AppState, 'addEventListener').mockImplementation((() => ({ remove: jest.fn() })) as never);
+    const realSetInterval = global.setInterval;
+    const spy = jest.spyOn(global, 'setInterval').mockImplementation(((fn: () => void, ms?: number) => {
+      if (ms === 5_000) {
+        ticks.push(fn);
+        return 0 as unknown as ReturnType<typeof setInterval>;
+      }
+      return realSetInterval(fn, ms);
+    }) as never);
+    mockSync.mockResolvedValue({ pushed: 0, pulled: 0, cursor: 1, reset: false });
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('idle||3'));
+    spy.mockRestore();
+    appState.mockRestore();
+    expect(mockSync).toHaveBeenCalledTimes(1);
+
+    // Nothing waiting: the tick leaves sync alone.
+    mockPendingCount.mockImplementation(() => 0);
+    act(() => ticks.forEach((tick) => tick()));
+    expect(mockSync).toHaveBeenCalledTimes(1);
+
+    // Changes waiting while a sync is in flight: one run, not two.
+    mockPendingCount.mockImplementation(() => 2);
+    let finish: (value: unknown) => void = () => {};
+    mockSync.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    act(() => ticks.forEach((tick) => tick()));
+    await waitFor(() => expect(mockSync).toHaveBeenCalledTimes(2));
+    act(() => ticks.forEach((tick) => tick()));
+    expect(mockSync).toHaveBeenCalledTimes(2);
+    await act(async () => finish({ pushed: 2, pulled: 0, cursor: 2, reset: false }));
+    mockPendingCount.mockImplementation(() => 3);
+  });
 });
