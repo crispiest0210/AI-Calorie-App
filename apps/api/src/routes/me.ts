@@ -25,6 +25,8 @@ export interface ExportDocument {
   goalProfiles: unknown[];
   userSettings: unknown[];
   customFoods: unknown[];
+  /** Photo analyses with their items; the images themselves are not exported. */
+  photoAnalyses: unknown[];
   /** The same log entries as CSV, for anything that reads spreadsheets. */
   csv: { logEntries: string };
 }
@@ -46,6 +48,15 @@ export async function exportAll(sql: Sql, userId: string): Promise<ExportDocumen
   const waterPresets = (await sql.query(`select * from water_preset where user_id = $1 order by position`, [userId])).rows;
   const goalProfiles = (await sql.query(`select * from goal_profile where user_id = $1 order by effective_from`, [userId])).rows;
   const userSettings = (await sql.query(`select * from user_settings where user_id = $1`, [userId])).rows;
+  const photoAnalyses = (
+    await sql.query(
+      `select a.*,
+              coalesce((select json_agg(to_jsonb(i) order by i.position)
+                        from photo_analysis_item i where i.analysis_id = a.id), '[]'::json) as items
+       from photo_analysis a where a.user_id = $1 order by a.created_at`,
+      [userId],
+    )
+  ).rows;
   const customFoods = (
     await sql.query(
       `select f.*,
@@ -83,6 +94,7 @@ export async function exportAll(sql: Sql, userId: string): Promise<ExportDocumen
     goalProfiles,
     userSettings,
     customFoods,
+    photoAnalyses,
     csv: {
       // Deleted entries stay in the JSON as tombstones; a spreadsheet should only show what the user still has.
       logEntries: toCsv(logEntries.filter((row) => row.deleted_at === null || row.deleted_at === undefined), [

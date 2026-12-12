@@ -102,6 +102,32 @@ describe('GET /v1/me/export deleted entries', () => {
   });
 });
 
+describe('GET /v1/me/export photo analyses', () => {
+  const ANALYSIS = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1';
+  const ITEM = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2';
+
+  it('includes the caller’s analyses with their items, and nobody else’s', async () => {
+    await withUser(h.pool, USER_A, async (sql) => {
+      await sql.query(`insert into photo_analysis (id, user_id, status) values ($1,$2,'confirmed')`, [ANALYSIS, USER_A]);
+      await sql.query(
+        `insert into photo_analysis_item (id, analysis_id, position, label, confidence, grams_estimate, grams_low, grams_high, match_status)
+         values ($1,$2,0,'Rice',0.9,150,120,180,'unmatched')`,
+        [ITEM, ANALYSIS],
+      );
+    });
+    await withUser(h.pool, USER_B, (sql) =>
+      sql.query(`insert into photo_analysis (id, user_id, status) values ($1,$2,'failed')`, ['dddddddd-dddd-4ddd-8ddd-ddddddddddd3', USER_B]),
+    );
+
+    const doc = await json<{ photoAnalyses: { id: string; items: { label: string }[] }[] }>(
+      await h.request(USER_A, '/v1/me/export'),
+    );
+
+    expect(doc.photoAnalyses.map((a) => a.id)).toEqual([ANALYSIS]);
+    expect(doc.photoAnalyses[0]?.items.map((i) => i.label)).toEqual(['Rice']);
+  });
+});
+
 describe('GET /v1/me/export CSV formula safety', () => {
   it('prefixes user text that a spreadsheet would run as a formula', async () => {
     await addEntry(USER_A, ENTRY_A, '=HYPERLINK("http://x")', '@SUM(A1)');
