@@ -76,6 +76,14 @@ describe('verifyToken', () => {
     expect((await rejection(verifyToken(`${body}.${signature}`, { jwtSecret: '' }))).code).toBe('unauthorized');
   });
 
+  it('rejects a token signed with an HMAC algorithm other than HS256', async () => {
+    const token = await new SignJWT({ sub: 'user-1' })
+      .setProtectedHeader({ alg: 'HS512' })
+      .setExpirationTime('1h')
+      .sign(new TextEncoder().encode(CONFIG.jwtSecret));
+    expect((await rejection(verifyToken(token, CONFIG))).code).toBe('unauthorized');
+  });
+
   it('rejects an unsigned alg:none token carrying a valid-looking payload', async () => {
     const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 3600;

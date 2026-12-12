@@ -25,6 +25,8 @@ export async function verifyToken(token: string, config: AuthConfig): Promise<Au
   const key = new TextEncoder().encode(config.jwtSecret);
   try {
     const { payload } = await jwtVerify(token, key, {
+      // Supabase signs HS256; pin it so no other HMAC variant is ever accepted.
+      algorithms: ['HS256'],
       // A token that never expires is not one Supabase issues.
       requiredClaims: ['exp'],
       ...(config.issuer === undefined ? {} : { issuer: config.issuer }),
