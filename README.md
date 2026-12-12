@@ -401,7 +401,8 @@ live vision model. CI on `main` is green as of 2026-12-01.
   is now fixed. AUD-006 is fixed (a per-user advisory lock orders sync pushes), and AUD-027 is fixed
   (the camera permission text now covers barcode scans and uploaded meal photos). AUD-010 is fixed (History averages and the
   energy chart skip days that don't report a nutrient instead of counting it as zero), and AUD-034 is fixed (a blank goals
-  field means no goal, not a zero target). Other findings have not been re-checked.
+  field means no goal, not a zero target). AUD-011 is fixed (a food used by a recipe can't be deleted, and a recipe
+  can't contain itself or form an ingredient cycle). Other findings have not been re-checked.
 
 Next steps, in priority order:
 
