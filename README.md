@@ -404,7 +404,8 @@ live vision model. CI on `main` is green as of 2026-12-01.
   field means no goal, not a zero target). AUD-011 is fixed (a food used by a recipe can't be deleted, and a recipe
   can't contain itself or form an ingredient cycle). AUD-021 is fixed (JWT verification accepts only
   HS256). AUD-020 is fixed (the account export includes photo analyses and their items; images
-  are still not exported). Other findings have not been re-checked.
+  are still not exported). AUD-022 is fixed (a user's custom food is never cached under its
+  barcode). Other findings have not been re-checked.
 
 Next steps, in priority order:
 
