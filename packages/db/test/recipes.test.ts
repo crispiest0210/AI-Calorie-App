@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { localDateOf, totalOf } from '@nt/core';
+import { eq } from 'drizzle-orm';
+import { food } from '../src/schema';
 import { readDay } from '../src/day';
 import * as entries from '../src/repositories/entries';
 import * as foods from '../src/repositories/foods';
@@ -218,6 +220,20 @@ describe('recipes', () => {
     expect(outbox.pendingCount(db)).toBe(queued);
   });
 
+  it('refuses to delete a food that a live recipe uses, until the recipe is gone', () => {
+    const { db, rice, id } = kitchen();
+    recipes.addIngredient(db, id, rice, '200');
+    const queued = outbox.pendingCount(db);
+    expect(() => foods.softDeleteFood(db, rice)).toThrow(foods.FoodInUseError);
+    expect(foods.foodDetail(db, rice)).not.toBeNull();
+    expect(recipes.readRecipe(db, id)!.ingredients).toHaveLength(1);
+    expect(outbox.pendingCount(db)).toBe(queued);
+
+    foods.softDeleteFood(db, id);
+    foods.softDeleteFood(db, rice);
+    expect(foods.foodDetail(db, rice)).toBeNull();
+  });
+
   it('lists recipes and ignores a deleted one', () => {
     const { db, rice, id } = kitchen();
     recipes.addIngredient(db, id, rice, '200');
@@ -228,10 +244,11 @@ describe('recipes', () => {
     expect(recipes.readRecipe(db, rice)).toBeNull();
   });
 
-  it('skips an ingredient whose food has gone', () => {
+  it('skips an ingredient whose food was deleted on another device', () => {
     const { db, rice, id } = kitchen();
     recipes.addIngredient(db, id, rice, '200');
-    foods.softDeleteFood(db, rice);
+    // softDeleteFood refuses this, but a pulled tombstone can still arrive.
+    db.update(food).set({ deletedAt: 1 }).where(eq(food.id, rice)).run();
     expect(recipes.readRecipe(db, id)!.ingredients).toEqual([]);
   });
 });

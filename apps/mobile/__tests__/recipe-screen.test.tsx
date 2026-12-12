@@ -3,6 +3,7 @@
  * clearing, ingredient edit/remove, per-serving figures and the incomplete
  * nutrient caveat, and the log/delete actions.
  */
+import { Alert } from 'react-native';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -156,5 +157,17 @@ describe('RecipeScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Delete recipe' }));
     expect(mockSoftDeleteFood).toHaveBeenCalledWith({ marker: 'db' }, 'r1');
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('keeps the recipe and explains why when another recipe uses it', () => {
+    mockSoftDeleteFood.mockImplementationOnce(() => {
+      throw Object.assign(new Error('in use'), { name: 'FoodInUseError' });
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    render(<RecipeScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Delete recipe' }));
+    expect(alert).toHaveBeenCalledWith('Recipe in use', expect.stringContaining('another recipe'));
+    expect(mockBack).not.toHaveBeenCalled();
+    alert.mockRestore();
   });
 });

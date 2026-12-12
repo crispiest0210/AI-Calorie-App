@@ -4,7 +4,7 @@
  * which is what makes a recipe traceable to the same sources as its parts.
  */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   CORE_CODES,
@@ -185,7 +185,13 @@ export default function RecipeScreen() {
           label="Delete recipe"
           variant="ghost"
           onPress={() => {
-            foodsRepo.softDeleteFood(db, recipe.id);
+            try {
+              foodsRepo.softDeleteFood(db, recipe.id);
+            } catch (error) {
+              if (!(error instanceof Error) || error.name !== 'FoodInUseError') throw error;
+              Alert.alert('Recipe in use', 'This recipe is an ingredient of another recipe. Remove it there first.');
+              return;
+            }
             router.back();
           }}
         />

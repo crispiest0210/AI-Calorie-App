@@ -12,7 +12,7 @@ import {
   type QualityTier,
   type FoodKind,
 } from '@nt/core';
-import { food, foodNutrient, foodPortion } from '../schema';
+import { food, foodNutrient, foodPortion, recipeIngredient } from '../schema';
 import type { Db, Writer } from '../db';
 import { isReadableNum, isReadablePositiveNum, reportUnreadable } from '../validate';
 import { enqueue } from './outbox';
@@ -345,11 +345,27 @@ export function createCustomFood(db: Db, canonical: CanonicalFood, options: Inse
   return db.transaction((tx) => insertFood(tx, canonical, options));
 }
 
+/** Thrown when a food is still an ingredient of a live recipe. */
+export class FoodInUseError extends Error {
+  constructor(foodId: string) {
+    super(`food ${foodId} is an ingredient of a recipe`);
+    this.name = 'FoodInUseError';
+  }
+}
+
 export function softDeleteFood(db: Db, id: string, now = Date.now()): void {
   db.transaction((tx) => {
     // An unknown or already-deleted id must not queue a tombstone for a row that never existed.
     const live = tx.select({ id: food.id }).from(food).where(and(eq(food.id, id), isNull(food.deletedAt))).get();
     if (!live) return;
+    // Dropping an ingredient would silently change the recipe's nutrients and serving size on the next recompute.
+    const usedBy = tx
+      .select({ id: recipeIngredient.id })
+      .from(recipeIngredient)
+      .innerJoin(food, eq(food.id, recipeIngredient.recipeFoodId))
+      .where(and(eq(recipeIngredient.ingredientFoodId, id), isNull(food.deletedAt)))
+      .get();
+    if (usedBy) throw new FoodInUseError(id);
     tx.update(food).set({ deletedAt: now, updatedAt: now }).where(eq(food.id, id)).run();
     enqueue(tx, 'food', id, 'delete', now);
   });
