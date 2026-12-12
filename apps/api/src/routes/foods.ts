@@ -147,7 +147,10 @@ export async function lookupBarcode(sql: Sql, rawGtin: string, options: BarcodeL
   if (cached.rows[0]?.food_id != null) return detail(sql, cached.rows[0].food_id);
 
   const local = await sql.query<{ id: string }>(
-    `select id from food where gtin = $1 and deleted_at is null and superseded_by is null limit 1`,
+    // Catalog foods only: a user's own custom food can carry any GTIN, and the
+    // cache is shared by everyone (AUD-022).
+    `select id from food
+      where gtin = $1 and owner_user_id is null and deleted_at is null and superseded_by is null limit 1`,
     [gtin],
   );
   if (local.rows[0] !== undefined) {

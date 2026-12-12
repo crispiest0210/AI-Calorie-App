@@ -134,6 +134,24 @@ describe('barcode', () => {
     }
   });
 
+  it("does not cache or serve one user's custom food under its barcode", async () => {
+    const solo = await startHarness({ fetchBarcode: async () => null });
+    try {
+      await solo.pool.query(
+        `insert into food (id, kind, owner_user_id, name, gtin, source_release_id, source_ref, quality_tier)
+         values ('44444444-4444-4444-8444-444444444499','generic',$1,'Mine','00012345678905',
+                 (select id from source_release limit 1),'x','user')`,
+        [USER_A],
+      );
+      expect((await solo.request(USER_A, '/v1/foods/barcode/012345678905')).status).toBe(404);
+      expect((await solo.request(USER_B, '/v1/foods/barcode/012345678905')).status).toBe(404);
+      const cached = await solo.pool.query('select food_id, not_found from barcode_cache');
+      expect(cached.rows).toEqual([{ food_id: null, not_found: true }]);
+    } finally {
+      await solo.stop();
+    }
+  });
+
   it('rejects something that is not a barcode', async () => {
     expect((await h.request(USER_A, '/v1/foods/barcode/abc')).status).toBe(422);
   });
