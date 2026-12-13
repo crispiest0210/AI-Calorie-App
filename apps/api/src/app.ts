@@ -52,7 +52,8 @@ export function createApp(deps: AppDeps) {
 
   app.onError((error, c) => {
     if (error instanceof ApiError) return problemResponse(c, error);
-    console.error('unhandled', error);
+    // Name, message and stack only: logging the object would print extra fields such as raw model output.
+    console.error('unhandled', error instanceof Error ? `${error.name}: ${error.message}\n${error.stack ?? ''}` : String(error));
     return problemResponse(c, new ApiError('server_error'));
   });
 
