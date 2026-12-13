@@ -80,7 +80,8 @@ export class ClaudeMealImageAnalyzer implements MealImageAnalyzer {
             },
           ],
         },
-        { timeout: this.timeoutMs },
+        // maxRetries 0: SDK retries would multiply the wall time past the budget and bill each attempt.
+        { timeout: this.timeoutMs, maxRetries: 0 },
       );
     } catch (error) {
       if (error instanceof Anthropic.APIConnectionTimeoutError) {

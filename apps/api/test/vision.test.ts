@@ -201,7 +201,7 @@ describe('the response', () => {
     expect((failure as Error).message).not.toContain('secret detail');
   });
 
-  it('passes the configured timeout to the request', async () => {
+  it('passes the configured timeout to the request and disables SDK retries', async () => {
     const create = vi.fn().mockResolvedValue({
       content: [{ type: 'text', text: JSON.stringify(GOOD) }],
       stop_reason: 'end_turn',
@@ -212,7 +212,7 @@ describe('the response', () => {
       timeoutMs: 1234,
     });
     await analyzer.analyzeMealImage(IMAGE);
-    expect(create.mock.calls[0]![1]).toEqual({ timeout: 1234 });
+    expect(create.mock.calls[0]![1]).toEqual({ timeout: 1234, maxRetries: 0 });
   });
 
   it('caps text fields so a long string cannot ride along', async () => {
