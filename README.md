@@ -407,7 +407,8 @@ live vision model. CI on `main` is green as of 2026-12-01.
   are still not exported). AUD-022 is fixed (a user's custom food is never cached under its
   barcode). AUD-015's "Search for this food" is fixed (the picker hands the chosen food back to the
 photo review screen instead of adding it to a recipe), and AUD-032's destructive seed command is fixed
-(`pnpm catalog:seed` writes to a temp path, not the shipped catalog). Other findings have not been re-checked.
+(`pnpm catalog:seed` writes to a temp path, not the shipped catalog). AUD-029 is fixed (unhandled API errors are
+logged as name, message and stack only, so request data and credentials stay out of the logs). Other findings have not been re-checked.
 
 Next steps, in priority order:
 
