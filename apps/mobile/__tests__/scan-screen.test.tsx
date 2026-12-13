@@ -168,10 +168,25 @@ describe('ScanScreen', () => {
     expect(screen.queryByText(/Looking it up/)).toBeNull();
     expect(mockReplace).not.toHaveBeenCalled();
 
-    // The scanner is released, so a retry works.
+    // The scanner is released, so a retry works once the cool-down has passed.
+    const now = Date.now();
+    jest.spyOn(Date, 'now').mockReturnValue(now + 5000);
     mockFetch.mockResolvedValueOnce({ status: 404, ok: false });
     await act(async () => mockOnScanned?.({ data: '12345678' }));
     expect(screen.getByText(/No product for that barcode/)).toBeTruthy();
+    jest.restoreAllMocks();
+  });
+
+  it('does not hammer the API when the same code stays in view after a failed lookup', async () => {
+    mockFetch.mockResolvedValue({ status: 500, ok: false });
+    render();
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    // A different code is not held back.
+    await act(async () => mockOnScanned?.({ data: '87654321' }));
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
   it('does not cache a product while the catalog is still loading', async () => {

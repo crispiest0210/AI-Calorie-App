@@ -22,6 +22,9 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
 
 const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e'] as const;
 
+/** After a failed lookup (offline, server error) the same code in view waits this long before the camera retries it. */
+const RETRY_AFTER_FAILURE_MS = 3000;
+
 export default function ScanScreen() {
   const db = useDb();
   const router = useRouter();
@@ -33,6 +36,7 @@ export default function ScanScreen() {
   const [manual, setManual] = useState('');
   const busy = useRef(false);
   const unknownCode = useRef<string | null>(null);
+  const lastFailure = useRef<{ gtin: string; at: number } | null>(null);
 
   const userRelease = useDbQuery((database) => foodsRepo.activeSourceRelease(database, 'user'), []);
 
@@ -41,6 +45,7 @@ export default function ScanScreen() {
       if (busy.current) return;
       busy.current = true;
       setStatus('Looking it up…');
+      lastFailure.current = null;
       try {
         const token = await getAccessToken();
         if (token === null) {
@@ -60,6 +65,7 @@ export default function ScanScreen() {
           return;
         }
         if (!response.ok) {
+          lastFailure.current = { gtin, at: Date.now() };
           setStatus('Lookup failed. Check your connection, or add it from the label.');
           return;
         }
@@ -99,6 +105,7 @@ export default function ScanScreen() {
         router.replace({ pathname: '/amount', params: { foodId: food.id, mealSlot: params.mealSlot, date: params.date } });
       } catch {
         // Offline, a timeout or a malformed body: never leave "Looking it up…" showing.
+        lastFailure.current = { gtin, at: Date.now() };
         setStatus('Lookup failed. Check your connection, or add it from the label.');
       } finally {
         busy.current = false;
@@ -145,6 +152,8 @@ export default function ScanScreen() {
           // The camera re-reports a code every frame it stays in view; a code the catalog doesn't
           // know would otherwise hit the API again and again until it leaves the frame.
           if (data === unknownCode.current) return;
+          const failed = lastFailure.current;
+          if (failed !== null && failed.gtin === data && Date.now() - failed.at < RETRY_AFTER_FAILURE_MS) return;
           void lookup(data);
         }}
       />
