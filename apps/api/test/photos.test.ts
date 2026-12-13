@@ -168,6 +168,18 @@ describe('running a resolved analysis', () => {
   });
 });
 
+describe('running an analysis that is already analyzed', () => {
+  it('returns the stored draft with the same item ids and does not call the model again', async () => {
+    await seedAnalysis();
+    const first = await run(analyzerSaying(MODEL_SAID));
+    const analyzer = analyzerSaying(MODEL_SAID);
+    const second = await run(analyzer);
+    expect(analyzer.analyzeMealImage).not.toHaveBeenCalled();
+    expect(second.items.map((item) => item.itemId)).toEqual(first.items.map((item) => item.itemId));
+    expect(second.status).toBe('analyzed');
+  });
+});
+
 describe('quota', () => {
   it('stops after the daily limit, counting failures too', async () => {
     const today = new Date().toISOString().slice(0, 10);

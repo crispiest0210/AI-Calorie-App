@@ -93,6 +93,11 @@ export async function runAnalysis(sql: Sql, userId: string, analysisId: string, 
   if (owned.rows[0].status === 'confirmed' || owned.rows[0].status === 'abandoned') {
     throw new ApiError('validation_failed', 'this analysis has already been resolved');
   }
+  // Already analyzed: hand back the stored draft. Re-running would spend another model call and
+  // recreate the item ids the device may already be holding.
+  if (owned.rows[0].status === 'analyzed') {
+    return { ok: true, draft: await readDraft(sql, userId, analysisId) };
+  }
 
   let outcome;
   try {
