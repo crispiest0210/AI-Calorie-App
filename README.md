@@ -405,7 +405,9 @@ live vision model. CI on `main` is green as of 2026-12-01.
   can't contain itself or form an ingredient cycle). AUD-021 is fixed (JWT verification accepts only
   HS256). AUD-020 is fixed (the account export includes photo analyses and their items; images
   are still not exported). AUD-022 is fixed (a user's custom food is never cached under its
-  barcode). Other findings have not been re-checked.
+  barcode). AUD-015's "Search for this food" is fixed (the picker hands the chosen food back to the
+photo review screen instead of adding it to a recipe), and AUD-032's destructive seed command is fixed
+(`pnpm catalog:seed` writes to a temp path, not the shipped catalog). Other findings have not been re-checked.
 
 Next steps, in priority order:
 
