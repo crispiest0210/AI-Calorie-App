@@ -213,7 +213,7 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
   let energyDerivation: Derivation = 'reported';
   // Lower rank = earlier in the nutrient's fdcNutrientIds priority list.
   let energyRank = Infinity;
-  const rankByCode = new Map<NutrientCode, number>();
+  const picked = new Map<NutrientCode, { rank: number; entry: CanonicalNutrient }>();
 
   for (const row of record.foodNutrients) {
     if (row.amount === null || row.amount === undefined) continue;
@@ -243,24 +243,17 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
       energyDerivation = converted.converted ? 'converted' : 'reported';
       continue;
     }
-    if (raw[code] !== undefined) {
-      if (rank >= (rankByCode.get(code) ?? Infinity)) continue;
-      const existing = nutrients.find((n) => n.code === code);
-      if (existing) {
-        existing.amountPer100g = converted.value;
-        existing.derivation = converted.converted ? 'converted' : perServing ? 'converted' : 'reported';
-      }
-      raw[code] = converted.value;
-      rankByCode.set(code, rank);
-      continue;
-    }
-    raw[code] = converted.value;
-    rankByCode.set(code, rank);
-    nutrients.push({
+    const prior = picked.get(code);
+    if (prior !== undefined && rank >= prior.rank) continue; // keep the highest-priority id
+    const entry: CanonicalNutrient = {
       code,
       amountPer100g: converted.value,
       derivation: converted.converted ? 'converted' : perServing ? 'converted' : 'reported',
-    });
+    };
+    picked.set(code, { rank, entry });
+    raw[code] = converted.value;
+    if (prior === undefined) nutrients.push(entry);
+    else nutrients[nutrients.indexOf(prior.entry)] = entry;
   }
 
   const energy = resolveEnergy({ kcal: energyKcal, kj: energyKj, macros: raw });
