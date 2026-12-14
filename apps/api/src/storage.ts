@@ -7,6 +7,9 @@
  */
 import { ApiError } from './errors';
 
+/** Spec 2.12: a photo larger than this is refused instead of being sent to the model. */
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 export type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export interface ImageStore {
@@ -68,7 +71,11 @@ export class SupabaseImageStore implements ImageStore {
     });
     const type = response.headers.get('content-type') ?? 'image/jpeg';
     const mediaType: ImageMediaType = type.startsWith('image/png') ? 'image/png' : type.startsWith('image/webp') ? 'image/webp' : 'image/jpeg';
-    return { bytes: new Uint8Array(await response.arrayBuffer()), mediaType };
+    const declared = Number(response.headers.get('content-length'));
+    if (declared > MAX_IMAGE_BYTES) throw new ApiError('validation_failed', 'the photo is larger than 5 MB');
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_IMAGE_BYTES) throw new ApiError('validation_failed', 'the photo is larger than 5 MB');
+    return { bytes, mediaType };
   }
 
   async remove(storagePaths: readonly string[]): Promise<void> {

@@ -1,6 +1,6 @@
 /** The Supabase Storage adapter, against a recorded fake of its REST API. */
 import { describe, expect, it } from 'vitest';
-import { SUPABASE_UPLOAD_URL_TTL_MS, SupabaseImageStore } from '../src/storage';
+import { MAX_IMAGE_BYTES, SUPABASE_UPLOAD_URL_TTL_MS, SupabaseImageStore } from '../src/storage';
 
 interface Call {
   url: string;
@@ -48,6 +48,15 @@ describe('SupabaseImageStore', () => {
     expect(calls[0]!.url).toBe('https://proj.supabase.co/storage/v1/object/authenticated/meal-photos/user-1/analysis-1.jpg');
     expect(image.mediaType).toBe('image/png');
     expect([...image.bytes]).toEqual([1, 2, 3]);
+  });
+
+  it('refuses a photo over 5 MB, by its declared length or by the bytes received', async () => {
+    const declared = fakeFetch(() => new Response(new Uint8Array([1]), { headers: { 'content-length': String(MAX_IMAGE_BYTES + 1) } }));
+    await expect(new SupabaseImageStore({ ...OPTIONS, fetch: declared.fetch }).read(PATH)).rejects.toMatchObject({ code: 'validation_failed' });
+    const actual = fakeFetch(() => new Response(new Uint8Array(MAX_IMAGE_BYTES + 1)));
+    await expect(new SupabaseImageStore({ ...OPTIONS, fetch: actual.fetch }).read(PATH)).rejects.toMatchObject({ code: 'validation_failed' });
+    const exact = fakeFetch(() => new Response(new Uint8Array(MAX_IMAGE_BYTES)));
+    expect((await new SupabaseImageStore({ ...OPTIONS, fetch: exact.fetch }).read(PATH)).bytes.byteLength).toBe(MAX_IMAGE_BYTES);
   });
 
   it('reports webp as webp and anything else, or no content type, as jpeg', async () => {
