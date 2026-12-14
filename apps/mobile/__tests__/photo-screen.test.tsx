@@ -176,6 +176,14 @@ describe('PhotoScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('sizes a portrait photo by its long (height) edge', async () => {
+    mockTakePicture.mockResolvedValueOnce({ uri: 'file:///raw.jpg', width: 3024, height: 4032 });
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    render();
+    await analyse();
+    expect(mockManipulate).toHaveBeenCalledWith('file:///raw.jpg', [{ resize: { height: 1568 } }], expect.anything());
+  });
+
   it('resizes without EXIF, uploads, then opens review with the draft', async () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })

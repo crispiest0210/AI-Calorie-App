@@ -20,6 +20,12 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
 /** Spec 2.7: the long edge the model is sent. */
 const MAX_EDGE = 1568;
 
+/** Scale the long edge to MAX_EDGE; a portrait shot must not be sized by its width. */
+const resizeFor = (shot: { width?: number; height?: number }) =>
+  shot.height !== undefined && shot.width !== undefined && shot.height > shot.width
+    ? { height: MAX_EDGE }
+    : { width: MAX_EDGE };
+
 const FAILURE_COPY: Record<string, string> = {
   not_food: 'That does not look like food. Try another photo, or add the food by hand.',
   analysis_timeout: 'That took too long. Your photo is still here — try again.',
@@ -56,7 +62,7 @@ export default function PhotoScreen() {
        */
       const prepared = await ImageManipulator.manipulateAsync(
         shot.uri,
-        [{ resize: { width: MAX_EDGE } }],
+        [{ resize: resizeFor(shot) }],
         { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
       );
 
