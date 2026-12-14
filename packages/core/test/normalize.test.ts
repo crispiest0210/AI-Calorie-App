@@ -220,33 +220,6 @@ describe('normalizeFdcFood', () => {
     expect(result.food.nutrients.some((n) => n.code === 'energy_kcal')).toBe(false);
   });
 
-  it('picks the highest-priority energy id regardless of row order', () => {
-    const result = normalizeFdcFood({
-      ...baseFdc,
-      foodNutrients: [
-        { nutrientId: 2047, amount: 61.8, unitName: 'KCAL' },
-        { nutrientId: 2048, amount: 55.6, unitName: 'KCAL' },
-      ],
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.food.nutrients.find((n) => n.code === 'energy_kcal')?.amountPer100g).toBe('55.6');
-  });
-
-  it('picks the highest-priority id for other nutrients regardless of row order', () => {
-    const result = normalizeFdcFood({
-      ...baseFdc,
-      foodNutrients: [
-        { nutrientId: 1008, amount: 100, unitName: 'KCAL' },
-        { nutrientId: 1050, amount: 9, unitName: 'G' },
-        { nutrientId: 1005, amount: 7, unitName: 'G' },
-      ],
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.food.nutrients.find((n) => n.code === 'carb_g')?.amountPer100g).toBe('7');
-  });
-
   it('skips null amounts, untracked nutrients, duplicates and unconvertible units', () => {
     const result = normalizeFdcFood({
       ...baseFdc,

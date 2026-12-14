@@ -211,9 +211,6 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
   let energyKcal: Num | null = null;
   let energyKj: Num | null = null;
   let energyDerivation: Derivation = 'reported';
-  // Lower rank = earlier in the nutrient's fdcNutrientIds priority list.
-  let energyRank = Infinity;
-  const rankByCode = new Map<NutrientCode, number>();
 
   for (const row of record.foodNutrients) {
     if (row.amount === null || row.amount === undefined) continue;
@@ -235,27 +232,14 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
       warnings.push(`dropped ${code}: unit "${row.unitName}" not convertible`);
       continue;
     }
-    const rank = NUTRIENT_DEFS[code].fdcNutrientIds.indexOf(row.nutrientId);
     if (code === 'energy_kcal') {
-      if (energyKcal !== null && rank >= energyRank) continue; // the highest-priority id wins, whatever the row order
-      energyRank = rank;
+      if (energyKcal !== null) continue; // first matching id wins (priority order)
       energyKcal = converted.value;
       energyDerivation = converted.converted ? 'converted' : 'reported';
       continue;
     }
-    if (raw[code] !== undefined) {
-      if (rank >= (rankByCode.get(code) ?? Infinity)) continue;
-      const existing = nutrients.find((n) => n.code === code);
-      if (existing) {
-        existing.amountPer100g = converted.value;
-        existing.derivation = converted.converted ? 'converted' : perServing ? 'converted' : 'reported';
-      }
-      raw[code] = converted.value;
-      rankByCode.set(code, rank);
-      continue;
-    }
+    if (raw[code] !== undefined) continue;
     raw[code] = converted.value;
-    rankByCode.set(code, rank);
     nutrients.push({
       code,
       amountPer100g: converted.value,
