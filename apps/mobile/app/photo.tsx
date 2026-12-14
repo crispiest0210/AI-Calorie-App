@@ -43,6 +43,8 @@ export default function PhotoScreen() {
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const camera = useRef<CameraView>(null);
+  // The resized photo survives a failed upload or analysis, so "try again" reuses it.
+  const prepared = useRef<string | null>(null);
 
   const analyze = useCallback(async () => {
     if (camera.current === null || busy) return;
@@ -50,21 +52,24 @@ export default function PhotoScreen() {
     setStatus('Preparing the photo…');
 
     try {
-      const shot = await camera.current.takePictureAsync({ quality: 0.9, exif: false });
-      if (shot === undefined) {
-        setStatus(null);
-        return;
-      }
+      if (prepared.current === null) {
+        const shot = await camera.current.takePictureAsync({ quality: 0.9, exif: false });
+        if (shot === undefined) {
+          setStatus(null);
+          return;
+        }
 
-      /*
-       * Resized and re-encoded here, which also drops EXIF — including the GPS
-       * tag that would otherwise say where you ate (spec 2.8).
-       */
-      const prepared = await ImageManipulator.manipulateAsync(
-        shot.uri,
-        [{ resize: resizeFor(shot) }],
-        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
-      );
+        /*
+         * Resized and re-encoded here, which also drops EXIF — including the GPS
+         * tag that would otherwise say where you ate (spec 2.8).
+         */
+        const resized = await ImageManipulator.manipulateAsync(
+          shot.uri,
+          [{ resize: resizeFor(shot) }],
+          { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
+        );
+        prepared.current = resized.uri;
+      }
 
       const token = await getAccessToken();
       if (token === null) {
@@ -81,7 +86,7 @@ export default function PhotoScreen() {
       }
       const { analysisId, uploadUrl } = (await urlResponse.json()) as { analysisId: string; uploadUrl: string };
 
-      const blob = await (await fetch(prepared.uri)).blob();
+      const blob = await (await fetch(prepared.current)).blob();
       const uploadResponse = await fetch(uploadUrl, { method: 'PUT', body: blob, headers: { 'content-type': 'image/jpeg' } });
       if (!uploadResponse.ok) {
         // Don't ask the server to analyse a photo it never received.
@@ -97,10 +102,13 @@ export default function PhotoScreen() {
           return;
         }
         const problem = (await runResponse.json().catch(() => null)) as { code?: string } | null;
+        // Not food: the next attempt needs a different photo, not this one again.
+        if (problem?.code === 'not_food') prepared.current = null;
         setStatus(FAILURE_COPY[problem?.code ?? ''] ?? 'That did not work. Try again, or add the food by hand.');
         return;
       }
 
+      prepared.current = null;
       router.replace({
         pathname: '/photo-review',
         params: { analysisId, draft: await runResponse.text(), mealSlot: params.mealSlot, date: params.date },

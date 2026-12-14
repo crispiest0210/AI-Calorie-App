@@ -151,6 +151,29 @@ describe('PhotoScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('reuses the prepared photo when trying again after an offline failure', async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));
+    render();
+    await analyse();
+    mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));
+    await analyse();
+    expect(mockTakePicture).toHaveBeenCalledTimes(1);
+    expect(mockManipulate).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes a new photo after the old one was judged not to be food', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
+      .mockResolvedValueOnce({ blob: async () => 'blob' })
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, json: async () => ({ code: 'not_food' }) });
+    render();
+    await analyse();
+    mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));
+    await analyse();
+    expect(mockTakePicture).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for a fresh sign-in when the analysis run is rejected with 401', async () => {
     mockFetch
       .mockResolvedValueOnce({ ok: true, json: async () => ({ analysisId: 'a1', uploadUrl: 'https://up.test/a1' }) })
