@@ -41,4 +41,15 @@ describe('NumberField', () => {
     fireEvent(input, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(onChange).toHaveBeenLastCalledWith('30', '30');
   });
+
+  it('calls onSubmit when the keyboard submits, and only then wires the Done key', () => {
+    const onSubmit = jest.fn();
+    const { rerender } = render(<NumberField value="40" onChange={jest.fn()} label="Amount" onSubmit={onSubmit} />);
+    const input = screen.getByLabelText('Amount');
+    expect(input.props.returnKeyType).toBe('done');
+    fireEvent(input, 'submitEditing');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    rerender(<NumberField value="40" onChange={jest.fn()} label="Amount" />);
+    expect(screen.getByLabelText('Amount').props.returnKeyType).toBeUndefined();
+  });
 });
