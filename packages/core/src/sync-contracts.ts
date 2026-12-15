@@ -152,6 +152,7 @@ export type PullResponse = z.infer<typeof pullResponse>;
 /** RFC 9457 problem+json, with the stable `code` the app maps to copy (4.1). */
 export const PROBLEM_CODES = [
   'validation_failed',
+  'payload_too_large',
   'not_found',
   'unauthorized',
   'rate_limited',

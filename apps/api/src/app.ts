@@ -45,6 +45,8 @@ function idParam(value: string): string {
 }
 
 const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
+/** Every JSON body is small; photos go straight to storage through a signed URL. */
+export const MAX_BODY_BYTES = 1024 * 1024;
 
 export function createApp(deps: AppDeps) {
   const app = new Hono<Env>();
@@ -61,6 +63,8 @@ export function createApp(deps: AppDeps) {
 
   app.use('/v1/*', async (c, next) => {
     if (c.req.path === '/v1/health') return next();
+    const declared = Number(c.req.header('content-length') ?? 0);
+    if (declared > MAX_BODY_BYTES) throw new ApiError('payload_too_large', `bodies are limited to ${MAX_BODY_BYTES} bytes`);
     const user = await verifyToken(bearerToken(c.req.header('authorization')), deps.auth);
     c.set('user', user);
     await next();

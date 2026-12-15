@@ -4,6 +4,7 @@ import type { ProblemCode, ProblemDetails } from '@nt/core';
 
 const TITLES: Record<ProblemCode, { status: number; title: string }> = {
   validation_failed: { status: 422, title: 'The request body did not validate' },
+  payload_too_large: { status: 413, title: 'The request body is too large' },
   not_found: { status: 404, title: 'Not found' },
   unauthorized: { status: 401, title: 'Authentication required' },
   rate_limited: { status: 429, title: 'Too many requests' },
