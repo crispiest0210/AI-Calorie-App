@@ -162,6 +162,9 @@ export default function AmountScreen() {
           suffix={UNIT_LABELS[unit]}
           step={unit === 'portion' ? 1 : 10}
           autoFocus
+          onSubmit={() => {
+            if (canSave) save();
+          }}
         />
 
         <SegmentedControl

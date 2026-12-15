@@ -20,9 +20,11 @@ export interface NumberFieldProps {
   suffix?: string;
   step?: number;
   autoFocus?: boolean;
+  /** Called when the keyboard's Done key is pressed. */
+  onSubmit?: () => void;
 }
 
-export function NumberField({ value, onChange, label, suffix, step = 10, autoFocus = false }: NumberFieldProps) {
+export function NumberField({ value, onChange, label, suffix, step = 10, autoFocus = false, onSubmit }: NumberFieldProps) {
   const { colors } = useTheme();
 
   const nudge = (delta: number) => {
@@ -82,6 +84,8 @@ export function NumberField({ value, onChange, label, suffix, step = 10, autoFoc
             onChangeText={type}
             keyboardType="decimal-pad"
             autoFocus={autoFocus}
+            returnKeyType={onSubmit === undefined ? undefined : 'done'}
+            onSubmitEditing={onSubmit}
             selectTextOnFocus
             accessibilityLabel={label}
             accessibilityActions={[
