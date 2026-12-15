@@ -43,9 +43,15 @@ export default function ProvenanceScreen() {
   const entry = useDbQuery((db) => (entryId === undefined ? null : entriesRepo.entryById(db, entryId)), [entryId]);
   const lookupId = foodId ?? entry?.foodId ?? null;
   const food = useDbQuery((db) => (lookupId === null ? null : foodsRepo.foodDetail(db, lookupId)), [lookupId]);
+  // A past entry names the release it was logged from; the food's current release may have moved on.
+  const entryReleaseId = useDbQuery(
+    (db) => (entryId === undefined ? null : entriesRepo.entrySourceReleaseId(db, entryId)),
+    [entryId],
+  );
+  const releaseId = entryReleaseId ?? food?.sourceReleaseId ?? null;
   const release = useDbQuery(
-    (db) => (food === null ? null : foodsRepo.sourceRelease(db, food.sourceReleaseId)),
-    [food?.sourceReleaseId],
+    (db) => (releaseId === null ? null : foodsRepo.sourceRelease(db, releaseId)),
+    [releaseId],
   );
 
   const snapshot = entry === null ? null : entry.nutrientsPer100g ?? entry.nutrientsAbsolute;

@@ -10,6 +10,8 @@ let mockParams: Record<string, string> = {};
 let mockEntry: unknown = null;
 let mockFood: unknown = null;
 let mockRelease: unknown = null;
+let mockEntryReleaseId: string | null = null;
+const mockSourceRelease = jest.fn((_db: unknown, _id: string) => mockRelease);
 
 jest.mock('@/db/provider', () => ({
   useDbQuery: (query: (db: unknown) => unknown) => query({ marker: 'db' }),
@@ -18,8 +20,8 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@nt/db', () => ({
-  entries: { entryById: () => mockEntry },
-  foods: { foodDetail: () => mockFood, sourceRelease: () => mockRelease },
+  entries: { entryById: () => mockEntry, entrySourceReleaseId: () => mockEntryReleaseId },
+  foods: { foodDetail: () => mockFood, sourceRelease: (db: unknown, id: string) => mockSourceRelease(db, id) },
 }));
 
 import ProvenanceScreen from '../app/provenance';
@@ -51,6 +53,8 @@ describe('ProvenanceScreen', () => {
   beforeEach(() => {
     mockParams = { foodId: 'food-1' };
     mockEntry = null;
+    mockEntryReleaseId = null;
+    mockSourceRelease.mockClear();
     mockFood = makeFood();
     mockRelease = { provider: 'usda', dataset: 'Foundation', version: '2024-04' };
   });
@@ -99,6 +103,19 @@ describe('ProvenanceScreen', () => {
     expect(screen.getByText(/copied when you logged this/)).toBeTruthy();
     expect(screen.getByText('you entered it')).toBeTruthy();
     expect(screen.getByLabelText('Energy: 400 cal per 100 grams, contributing 200 cal')).toBeTruthy();
+  });
+
+  it('looks up the release the entry was logged from, not the food\u2019s current one', () => {
+    mockParams = { entryId: 'e1' };
+    mockEntryReleaseId = 'rel-old';
+    mockEntry = {
+      id: 'e1', foodId: 'food-1', foodName: 'Oats', entryKind: 'food', qualityTier: 'reference',
+      loggedAt: '2024-05-01T12:00:00.000Z', amountValue: '50', amountUnit: 'g', portionLabel: null,
+      grams: '50', gramsProvenance: 'user', nutrientsPer100g: { energy_kcal: '400' }, nutrientsAbsolute: null,
+    };
+    render(<ProvenanceScreen />);
+    expect(mockSourceRelease).toHaveBeenCalledWith(expect.anything(), 'rel-old');
+    expect(mockSourceRelease).not.toHaveBeenCalledWith(expect.anything(), 'rel-1');
   });
 
   it('says quick-add numbers were typed by the user and have no record', () => {

@@ -373,6 +373,15 @@ describe('logging', () => {
     expect(outbox.pending(db)).toHaveLength(2);
   });
 
+  it('reads the release an entry was logged from, and none for a quick add or an unknown id', () => {
+    const { db, rice } = seeded();
+    const id = logRice(db, rice, '150');
+    const quick = entries.logQuickAdd(db, { mealSlot: 'snack', nutrients: { energy_kcal: '100' } });
+    expect(entries.entrySourceReleaseId(db, id)).toBe(RELEASE_ID);
+    expect(entries.entrySourceReleaseId(db, quick)).toBeNull();
+    expect(entries.entrySourceReleaseId(db, 'missing')).toBeNull();
+  });
+
   it('rejects edited quick-add nutrients the sync contract would refuse, without queueing anything', () => {
     const { db } = freshDb();
     const id = entries.logQuickAdd(db, { mealSlot: 'snack', nutrients: { energy_kcal: '100' } });

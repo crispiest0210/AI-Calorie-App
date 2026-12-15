@@ -124,6 +124,12 @@ export function entryById(db: Db, id: string): EntryView | null {
   return row ? toView(row) : null;
 }
 
+/** The source release the entry was logged from (its snapshot), not the food's current one. */
+export function entrySourceReleaseId(db: Db, id: string): string | null {
+  const row = db.get<{ source_release_id: string | null }>(sql`select source_release_id from log_entry where id = ${id}`);
+  return row?.source_release_id ?? null;
+}
+
 export interface LogFoodInput {
   foodId: string;
   foodName: string;
