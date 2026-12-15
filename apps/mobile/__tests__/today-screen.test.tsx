@@ -3,6 +3,7 @@
  * future date back to today on focus, and seeds the pending meal slot from the
  * time of day.
  */
+import { AppState } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 import { localDateOf } from '@nt/core';
 import { useUiStore } from '@/state/ui';
@@ -26,6 +27,7 @@ import TodayScreen from '../app/(tabs)/index';
 
 describe('TodayScreen', () => {
   beforeEach(() => {
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((() => ({ remove: jest.fn() })) as never);
     mockDayView.mockClear();
     mockFocusCallback = undefined;
     act(() => {
@@ -67,6 +69,29 @@ describe('TodayScreen', () => {
       jest.setSystemTime(new Date(2026, 5, 17, 0, 10));
       act(() => mockFocusCallback?.());
       expect(useUiStore.getState().selectedDate).toBe('2026-06-10');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('advances a viewer on yesterday when the app returns to the foreground after midnight', () => {
+    let onChange: ((next: string) => void) | undefined;
+    const remove = jest.fn();
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, handler: (next: string) => void) => {
+      onChange = handler;
+      return { remove };
+    }) as never);
+    jest.useFakeTimers().setSystemTime(new Date(2026, 5, 15, 23, 50));
+    try {
+      act(() => useUiStore.setState({ selectedDate: '2026-06-15' }));
+      const view = render(<TodayScreen />);
+      jest.setSystemTime(new Date(2026, 5, 16, 0, 10));
+      act(() => onChange?.('background'));
+      expect(useUiStore.getState().selectedDate).toBe('2026-06-15');
+      act(() => onChange?.('active'));
+      expect(useUiStore.getState().selectedDate).toBe('2026-06-16');
+      view.unmount();
+      expect(remove).toHaveBeenCalled();
     } finally {
       jest.useRealTimers();
     }

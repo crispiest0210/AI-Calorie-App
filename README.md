@@ -397,7 +397,7 @@ live vision model. CI on `main` is green as of 2026-12-01.
   crashes, the core coverage gate). Spot checks on 2026-11-24 found these
   still open: AUD-001 is now fixed (the stored idempotency key is bound to its batch). AUD-008's
   water chip and one-tap re-log now write to the viewed day; the post-midnight
-  day advance now moves a viewer sitting on yesterday's "today" to the new day. AUD-033 (tracked `catalog.sqlite-shm`/`-wal`)
+  day advance now moves a viewer sitting on yesterday's "today" to the new day, on tab focus and when the app returns to the foreground. AUD-033 (tracked `catalog.sqlite-shm`/`-wal`)
   is now fixed. AUD-006 is fixed (a per-user advisory lock orders sync pushes), and AUD-027 is fixed
   (the camera permission text now covers barcode scans and uploaded meal photos). AUD-010 is fixed (History averages and the
   energy chart skip days that don't report a nutrient instead of counting it as zero), and AUD-034 is fixed (a blank goals
