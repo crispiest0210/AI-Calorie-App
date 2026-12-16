@@ -9,6 +9,7 @@ import { Text } from 'react-native';
 
 const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null };
 const mockCopy = jest.fn();
+const mockMove = jest.fn();
 const mockCreateDirectory = jest.fn();
 
 jest.mock('expo-sqlite', () => ({
@@ -29,11 +30,20 @@ jest.mock('expo-file-system', () => ({
     }
   },
   File: class {
-    get exists() {
-      return mockState.targetExists;
+    name?: string;
+    constructor(_parent: unknown, name?: string) {
+      this.name = name;
     }
-    copy(target: unknown) {
-      mockCopy(target);
+    get exists() {
+      // Only the final database can already exist; a leftover `.partial` never does here.
+      return this.name === 'nutrition.db' && mockState.targetExists;
+    }
+    copy(target: { name?: string }) {
+      mockCopy(target.name);
+    }
+    delete() {}
+    move(target: { name?: string }) {
+      mockMove(this.name, target.name);
     }
   },
 }));
@@ -70,6 +80,7 @@ describe('DatabaseProvider first launch', () => {
     mockState.targetExists = false;
     mockState.localUri = 'file:///bundle/catalog.sqlite';
     mockCopy.mockClear();
+    mockMove.mockClear();
     mockCreateDirectory.mockClear();
   });
 
@@ -78,7 +89,9 @@ describe('DatabaseProvider first launch', () => {
     expect(screen.getByText('loading')).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('db')).toHaveTextContent('db'));
     expect(mockCreateDirectory).toHaveBeenCalledWith({ intermediates: true });
-    expect(mockCopy).toHaveBeenCalledTimes(1);
+    // The catalog lands under a temporary name and is renamed only once complete.
+    expect(mockCopy).toHaveBeenCalledWith('nutrition.db.partial');
+    expect(mockMove).toHaveBeenCalledWith('nutrition.db.partial', 'nutrition.db');
   });
 
   it('does not overwrite an existing database file', async () => {

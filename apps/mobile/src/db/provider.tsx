@@ -36,7 +36,13 @@ async function ensureDatabaseFile(): Promise<void> {
   const asset = Asset.fromModule(require('../../assets/catalog.sqlite') as number);
   await asset.downloadAsync();
   if (asset.localUri === null) throw new Error('bundled catalog asset is missing');
-  new File(asset.localUri).copy(target);
+  // Copy under a temporary name and rename once complete: a copy cut short by
+  // a crash or a full disk must not be mistaken for a finished database on the
+  // next launch (AUD-013).
+  const partial = new File(directory, `${DATABASE_NAME}.partial`);
+  if (partial.exists) partial.delete();
+  new File(asset.localUri).copy(partial);
+  partial.move(target);
 }
 
 function openDatabase(): { db: Db; native: SQLite.SQLiteDatabase } {
