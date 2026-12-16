@@ -44,6 +44,11 @@ export function StatTile({ label, value, unit, detail, state = 'neutral' }: Stat
           {detail}
         </Text>
       )}
+      {state === 'over' && (
+        <Text variant="caption" tone="over">
+          Over target
+        </Text>
+      )}
     </View>
   );
 }

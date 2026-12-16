@@ -112,6 +112,21 @@ describe('HistoryScreen', () => {
     expect(screen.getAllByText('nothing logged')).toHaveLength(30);
   });
 
+  it('says "Over target" on a macro average above its target, not only by colour', () => {
+    mockEntries = [oats];
+    mockProfiles = [{ ...profile, targets: [{ nutrientCode: 'protein_g', kind: 'target', value: '10', basis: 'absolute' }] }];
+    render(<HistoryScreen />);
+    expect(screen.getByLabelText('Protein: 20 g, of 10 g target, over target')).toBeTruthy();
+    expect(screen.getByText('Over target')).toBeTruthy();
+  });
+
+  it('shows no "Over target" tile text when averages are within target', () => {
+    mockEntries = [oats];
+    mockProfiles = [profile];
+    render(<HistoryScreen />);
+    expect(screen.queryByText('Over target')).toBeNull();
+  });
+
   it('announces a day over its energy target in the row label, not only by colour', () => {
     mockEntries = [oats];
     mockProfiles = [{ ...profile, targets: [{ nutrientCode: 'energy_kcal', kind: 'target', value: '500', basis: 'absolute' }] }];
