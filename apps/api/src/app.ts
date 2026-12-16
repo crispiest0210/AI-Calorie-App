@@ -220,7 +220,7 @@ export function createApp(deps: AppDeps) {
   app.delete('/v1/me', async (c) => {
     const user = c.get('user');
     await withUser(deps.pool, user.id, (sql) =>
-      me.deleteAccount(sql, user.id, user.issuedAt, { ...(deps.images ? { images: deps.images } : {}) }),
+      me.deleteAccount(sql, user.id, user.authenticatedAt, { ...(deps.images ? { images: deps.images } : {}) }),
     );
     return c.body(null, 204);
   });

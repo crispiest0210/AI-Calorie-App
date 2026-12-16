@@ -17,10 +17,21 @@ async function rejection(promise: Promise<unknown>): Promise<ApiError> {
 }
 
 describe('verifyToken', () => {
-  it('returns the subject and issued-at of a valid token', async () => {
+  it('returns the subject and the issued-at of a valid token with no amr claim', async () => {
     const token = await signTestToken('user-1', CONFIG, 1_700_000_000);
     // The helper's 1h expiry is relative to now, so only iat is pinned.
-    await expect(verifyToken(token, CONFIG)).resolves.toEqual({ id: 'user-1', issuedAt: 1_700_000_000 });
+    await expect(verifyToken(token, CONFIG)).resolves.toEqual({ id: 'user-1', authenticatedAt: 1_700_000_000 });
+  });
+
+  it('uses the latest amr sign-in time, so a token refresh does not look like a fresh sign-in', async () => {
+    const amr = [{ method: 'otp', timestamp: 1_699_000_000 }, { method: 'password', timestamp: 1_699_500_000 }];
+    const token = await signTestToken('user-1', CONFIG, 1_700_000_000, { amr });
+    await expect(verifyToken(token, CONFIG)).resolves.toEqual({ id: 'user-1', authenticatedAt: 1_699_500_000 });
+  });
+
+  it('ignores a malformed amr claim and falls back to iat', async () => {
+    const token = await signTestToken('user-1', CONFIG, 1_700_000_000, { amr: ['password', { method: 'x' }] });
+    await expect(verifyToken(token, CONFIG)).resolves.toEqual({ id: 'user-1', authenticatedAt: 1_700_000_000 });
   });
 
   it('rejects a token signed with another secret', async () => {

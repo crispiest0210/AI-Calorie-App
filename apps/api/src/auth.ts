@@ -15,8 +15,23 @@ export interface AuthConfig {
 
 export interface AuthenticatedUser {
   id: string;
-  /** Issued-at, used by the "recent re-auth" rule on account deletion (4.2). */
-  issuedAt: number;
+  /**
+   * When the user last actually signed in (epoch seconds), used by the "recent
+   * re-auth" rule on account deletion (4.2). A token refresh renews `iat` but
+   * keeps the `amr` sign-in timestamps, so those win when Supabase supplies them.
+   */
+  authenticatedAt: number;
+}
+
+/** Latest sign-in timestamp in a Supabase `amr` claim, or undefined when there is none. */
+function lastSignIn(amr: unknown): number | undefined {
+  if (!Array.isArray(amr)) return undefined;
+  const times = amr.flatMap((entry) =>
+    typeof entry === 'object' && entry !== null && typeof (entry as { timestamp?: unknown }).timestamp === 'number'
+      ? [(entry as { timestamp: number }).timestamp]
+      : [],
+  );
+  return times.length === 0 ? undefined : Math.max(...times);
 }
 
 export async function verifyToken(token: string, config: AuthConfig): Promise<AuthenticatedUser> {
@@ -35,7 +50,7 @@ export async function verifyToken(token: string, config: AuthConfig): Promise<Au
     if (typeof payload.sub !== 'string' || payload.sub === '') {
       throw new ApiError('unauthorized', 'token has no subject');
     }
-    return { id: payload.sub, issuedAt: typeof payload.iat === 'number' ? payload.iat : 0 };
+    return { id: payload.sub, authenticatedAt: lastSignIn(payload.amr) ?? (typeof payload.iat === 'number' ? payload.iat : 0) };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError('unauthorized', 'token is invalid or expired');
@@ -52,8 +67,13 @@ export function bearerToken(header: string | undefined): string {
 }
 
 /** Test and local-development helper; production tokens come from Supabase. */
-export async function signTestToken(userId: string, config: AuthConfig, issuedAt = Math.floor(Date.now() / 1000)): Promise<string> {
-  return new SignJWT({ sub: userId })
+export async function signTestToken(
+  userId: string,
+  config: AuthConfig,
+  issuedAt = Math.floor(Date.now() / 1000),
+  claims: Record<string, unknown> = {},
+): Promise<string> {
+  return new SignJWT({ sub: userId, ...claims })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt(issuedAt)
     .setExpirationTime('1h')
