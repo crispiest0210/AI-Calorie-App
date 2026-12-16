@@ -164,7 +164,7 @@ describe('DayView', () => {
 
   it('deletes an entry, names it in the toast and restores it on Undo', () => {
     renderDay([oats]);
-    fireEvent(screen.getByLabelText(/^Oats, /), 'accessibilityAction', { nativeEvent: { actionName: 'magicTap' } });
+    fireEvent(screen.getByLabelText(/^Oats, /), 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(mockDeleteEntry).toHaveBeenCalledWith({ marker: 'db' }, 'e1');
     expect(screen.getByText('Removed Oats')).toBeTruthy();
     fireEvent.press(screen.getByText('Undo'));

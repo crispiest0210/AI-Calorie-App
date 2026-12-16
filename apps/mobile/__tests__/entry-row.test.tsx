@@ -75,7 +75,7 @@ describe('EntryRow', () => {
     render(<EntryRow entry={entry} onPress={onPress} onDelete={onDelete} />);
     const row = screen.getByRole('button');
     fireEvent.press(row);
-    fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'magicTap' } });
+    fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
