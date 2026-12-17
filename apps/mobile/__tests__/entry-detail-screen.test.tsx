@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockUpdateEntry = jest.fn();
 const mockDeleteEntry = jest.fn();
+const mockRestoreEntry = jest.fn();
 const mockBack = jest.fn();
 const mockPush = jest.fn();
 let mockEntry: unknown = null;
@@ -25,6 +26,7 @@ jest.mock('@nt/db', () => ({
     entryById: () => mockEntry,
     updateEntry: (...args: unknown[]) => mockUpdateEntry(...args),
     deleteEntry: (...args: unknown[]) => mockDeleteEntry(...args),
+    restoreEntry: (...args: unknown[]) => mockRestoreEntry(...args),
   },
   foods: { foodDetail: () => mockFood },
 }));
@@ -142,12 +144,35 @@ describe('EntryDetailScreen', () => {
     expect(mockUpdateEntry).toHaveBeenCalledWith({ marker: 'db' }, 'e1', { mealSlot: 'dinner' });
   });
 
-  it('opens provenance and deletes then goes back', () => {
+  it('opens provenance', () => {
     render(<EntryDetailScreen />);
     fireEvent.press(screen.getByRole('button', { name: 'See every source' }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/provenance', params: { entryId: 'e1' } });
+  });
+
+  it('deletes, offers Undo that restores the entry, and Done goes back', () => {
+    const entry = mockEntry;
+    mockDeleteEntry.mockImplementationOnce(() => {
+      mockEntry = null;
+    });
+    render(<EntryDetailScreen />);
     fireEvent.press(screen.getByRole('button', { name: 'Delete entry' }));
     expect(mockDeleteEntry).toHaveBeenCalledWith({ marker: 'db' }, 'e1');
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(screen.getByText('This entry has been removed.')).toBeTruthy();
+    mockRestoreEntry.mockImplementationOnce(() => {
+      mockEntry = entry;
+    });
+    fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(mockRestoreEntry).toHaveBeenCalledWith({ marker: 'db' }, 'e1');
+    expect(screen.queryByText('This entry has been removed.')).toBeNull();
+  });
+
+  it('Done on the removed-entry card goes back', () => {
+    mockEntry = null;
+    render(<EntryDetailScreen />);
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(mockBack).toHaveBeenCalled();
   });
 });

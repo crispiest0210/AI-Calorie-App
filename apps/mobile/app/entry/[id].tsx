@@ -38,12 +38,24 @@ export default function EntryDetailScreen() {
   const entry = useDbQuery((database) => entriesRepo.entryById(database, id), [id]);
   const food = useDbQuery((database) => (entry?.foodId == null ? null : foodsRepo.foodDetail(database, entry.foodId)), [entry?.foodId]);
   const [amount, setAmount] = useState<string | null>(null);
+  const [deletedHere, setDeletedHere] = useState(false);
 
   if (entry === null) {
     return (
       <Screen>
-        <Card>
+        <Card style={{ gap: spacing.md }}>
           <Text tone="muted">This entry has been removed.</Text>
+          {deletedHere && (
+            <Button
+              label="Undo"
+              variant="secondary"
+              onPress={() => {
+                entriesRepo.restoreEntry(db, id);
+                setDeletedHere(false);
+              }}
+            />
+          )}
+          <Button label="Done" onPress={() => router.back()} />
         </Card>
       </Screen>
     );
@@ -145,8 +157,9 @@ export default function EntryDetailScreen() {
           label="Delete entry"
           variant="secondary"
           onPress={() => {
+            // Stay on screen so the removal can be undone; Done goes back.
             entriesRepo.deleteEntry(db, entry.id);
-            router.back();
+            setDeletedHere(true);
           }}
         />
       </View>
