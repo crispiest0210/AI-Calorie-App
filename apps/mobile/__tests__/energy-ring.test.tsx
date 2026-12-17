@@ -27,4 +27,12 @@ describe('EnergyRing captions', () => {
     expect(screen.getByText('0 cal left')).toBeTruthy();
     expect(screen.queryByText(/over/)).toBeNull();
   });
+
+  it('shrinks its text to fit the ring instead of overflowing at large font sizes', () => {
+    render(<EnergyRing consumed="12345" target="2100" remaining="-10245" ratio={5.9} incomplete={false} />);
+    const headline = screen.getByText('12,345');
+    expect(headline.props.numberOfLines).toBe(1);
+    expect(headline.props.adjustsFontSizeToFit).toBe(true);
+    expect(screen.getByText('10,245 cal over').props.adjustsFontSizeToFit).toBe(true);
+  });
 });

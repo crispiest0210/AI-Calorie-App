@@ -21,6 +21,8 @@ const SPRING = { damping: 18, stiffness: 120, mass: 0.6 };
 const SIZE = 168;
 const STROKE = 14;
 const RADIUS = (SIZE - STROKE) / 2;
+/** Text must stay inside the arc, however large the user's font setting is. */
+const INNER_WIDTH = SIZE - 2 * STROKE - 24;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 export interface EnergyRingProps {
@@ -84,10 +86,17 @@ export function EnergyRing({ consumed, target, remaining, ratio, incomplete }: E
           />
         )}
       </Svg>
-      <Text variant="display" numeric>
+      <Text variant="display" numeric numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={{ maxWidth: INNER_WIDTH }}>
         {formatEnergy(consumed)}
       </Text>
-      <Text variant="caption" tone={over ? 'over' : 'muted'} style={{ marginTop: spacing.xs }}>
+      <Text
+        variant="caption"
+        tone={over ? 'over' : 'muted'}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={{ marginTop: spacing.xs, maxWidth: INNER_WIDTH }}
+      >
         {target === null
           ? 'cal · no target set'
           : over
