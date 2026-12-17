@@ -39,7 +39,7 @@ export function DayView({ date, showDateNav }: { date: LocalDate; showDateNav: b
   const { colors } = useTheme();
   const setSelectedDate = useUiStore((s) => s.setSelectedDate);
   const setPendingMealSlot = useUiStore((s) => s.setPendingMealSlot);
-  const [undo, setUndo] = useState<{ id: string; message: string } | null>(null);
+  const [undo, setUndo] = useState<{ message: string; undo?: () => void } | null>(null);
 
   const day = useDbQuery((database) => readDay(database, date), [date]);
   const presets = useDbQuery((database) => waterRepo.presets(database), []);
@@ -60,7 +60,7 @@ export function DayView({ date, showDateNav }: { date: LocalDate; showDateNav: b
       const entry = day.entries.find((e) => e.id === id);
       entriesRepo.deleteEntry(db, id);
       tapFeedback();
-      setUndo({ id, message: `Removed ${entry?.foodName ?? 'entry'}` });
+      setUndo({ message: `Removed ${entry?.foodName ?? 'entry'}`, undo: () => entriesRepo.restoreEntry(db, id) });
     },
     [db, day.entries],
   );
@@ -69,11 +69,14 @@ export function DayView({ date, showDateNav }: { date: LocalDate; showDateNav: b
     (slot: MealSlot) => {
       const copied = entriesRepo.copyMeal(db, { date: addDays(date, -1), mealSlot: slot }, { date, mealSlot: slot });
       if (copied.length === 0) {
-        setUndo({ id: '', message: 'Nothing logged for that meal yesterday' });
+        setUndo({ message: 'Nothing logged for that meal yesterday' });
         return;
       }
       successFeedback();
-      setUndo({ id: '', message: `Copied ${pluralize(copied.length, 'entry', 'entries')}` });
+      setUndo({
+        message: `Copied ${pluralize(copied.length, 'entry', 'entries')}`,
+        undo: () => copied.forEach((copiedId) => entriesRepo.deleteEntry(db, copiedId)),
+      });
     },
     [db, date],
   );
@@ -160,9 +163,9 @@ export function DayView({ date, showDateNav }: { date: LocalDate; showDateNav: b
 
       <Toast
         message={undo?.message ?? null}
-        actionLabel={undo?.id ? 'Undo' : undefined}
+        actionLabel={undo?.undo ? 'Undo' : undefined}
         onAction={() => {
-          if (undo?.id) entriesRepo.restoreEntry(db, undo.id);
+          undo?.undo?.();
           setUndo(null);
         }}
         onDismiss={() => setUndo(null)}

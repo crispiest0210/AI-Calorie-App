@@ -137,10 +137,21 @@ describe('DayView', () => {
   });
 
   it('reports how many entries were copied, pluralised', () => {
-    mockCopyMeal.mockReturnValue([{ id: 'a' }, { id: 'b' }]);
+    mockCopyMeal.mockReturnValue(['a', 'b']);
     renderDay([]);
     fireEvent.press(screen.getAllByText('Copy from yesterday')[0]!);
     expect(screen.getByText('Copied 2 entries')).toBeTruthy();
+  });
+
+  it('undoing a copy removes exactly the entries it added', () => {
+    mockCopyMeal.mockReturnValue(['a', 'b']);
+    renderDay([]);
+    fireEvent.press(screen.getAllByText('Copy from yesterday')[0]!);
+    fireEvent.press(screen.getByText('Undo'));
+    expect(mockDeleteEntry).toHaveBeenCalledTimes(2);
+    expect(mockDeleteEntry).toHaveBeenCalledWith({ marker: 'db' }, 'a');
+    expect(mockDeleteEntry).toHaveBeenCalledWith({ marker: 'db' }, 'b');
+    expect(mockRestoreEntry).not.toHaveBeenCalled();
   });
 
   it('counts the day footer entries and reports no incomplete nutrients for an empty day', () => {
