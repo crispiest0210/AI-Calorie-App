@@ -34,6 +34,7 @@ export default function ScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [status, setStatus] = useState<string | null>(null);
   const [manual, setManual] = useState('');
+  const [torch, setTorch] = useState(false);
   const busy = useRef(false);
   const unknownCode = useRef<string | null>(null);
   const lastFailure = useRef<{ gtin: string; at: number } | null>(null);
@@ -147,6 +148,7 @@ export default function ScanScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <CameraView
         style={{ flex: 1 }}
+        enableTorch={torch}
         barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
         onBarcodeScanned={({ data }) => {
           // The camera re-reports a code every frame it stays in view; a code the catalog doesn't
@@ -159,6 +161,11 @@ export default function ScanScreen() {
       />
       <View style={{ padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface }}>
         <StatusLine status={status} />
+        <Button
+          label={torch ? 'Turn torch off' : 'Turn torch on'}
+          variant="secondary"
+          onPress={() => setTorch((on) => !on)}
+        />
         <ManualEntry value={manual} onChange={setManual} onSubmit={() => void lookup(manual)} />
         <Button label="Add from label instead" variant="secondary" onPress={() => router.replace({ pathname: '/custom-food', params })} />
       </View>

@@ -14,6 +14,7 @@ const mockCreateCustomFood = jest.fn();
 let mockAccountsEnabled = true;
 let mockPermission: { granted: boolean } | null = { granted: false };
 let mockUserRelease: string | null = 'release-1';
+let mockTorch: boolean | undefined;
 let mockOnScanned: ((event: { data: string }) => void) | undefined;
 const mockFetch = jest.fn();
 
@@ -24,7 +25,8 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-camera', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return {
-    CameraView: (props: { onBarcodeScanned: (event: { data: string }) => void }) => {
+    CameraView: (props: { onBarcodeScanned: (event: { data: string }) => void; enableTorch?: boolean }) => {
+      mockTorch = props.enableTorch;
       mockOnScanned = props.onBarcodeScanned;
       return <View testID="camera" />;
     },
@@ -88,6 +90,16 @@ describe('ScanScreen', () => {
     mockGetAccessToken.mockResolvedValue('token');
     mockFoodDetail.mockReturnValue(null);
     globalThis.fetch = mockFetch as unknown as typeof fetch;
+  });
+
+  it('toggles the torch from a button that says what it will do', () => {
+    mockPermission = { granted: true };
+    render();
+    expect(mockTorch).toBe(false);
+    fireEvent.press(screen.getByRole('button', { name: 'Turn torch on' }));
+    expect(mockTorch).toBe(true);
+    fireEvent.press(screen.getByRole('button', { name: 'Turn torch off' }));
+    expect(mockTorch).toBe(false);
   });
 
   it('offers the label route when accounts are not configured', () => {

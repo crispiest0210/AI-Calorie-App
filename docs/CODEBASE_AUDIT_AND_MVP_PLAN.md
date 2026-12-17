@@ -920,8 +920,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Evidence and gaps:**
   - Entry detail lacks "change food" and unit change; its delete now stays on the screen with an Undo button (`apps/mobile/app/entry/[id].tsx`).
   - Copy-from-yesterday appears only on empty meals (`MealSection.tsx:45-62`); its toast now has an Undo that removes the copied entries.
-  - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry; the energy-ring text shrinks to fit at large font sizes; deleting from the entry detail screen offers Undo. Still open:
-  - The scanner has no torch.
+  - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry; the energy-ring text shrinks to fit at large font sizes; deleting from the entry detail screen offers Undo; the scanner has a torch toggle. Still open:
   - Settings lacks units and photo retention (§5.2).
   - Copy-from-yesterday appears only on empty meals.
   - Entry detail lacks "change food" and unit change.
