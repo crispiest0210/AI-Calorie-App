@@ -920,20 +920,14 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Evidence and gaps:**
   - Entry detail lacks "change food" and unit change, and delete has no undo (`apps/mobile/app/entry/[id].tsx`).
   - Copy-from-yesterday appears only on empty meals and has no undo (`MealSection.tsx:45-62`).
-  - The past-day screen never shows its date (`day/[date].tsx:9`; static title in `_layout.tsx`), and an invalid date silently shows today.
+  - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry. Still open:
+  - The scanner has no torch.
   - Settings lacks units and photo retention (§5.2).
-  - The barcode scanner has:
-    - no catch on network failure (`scan.tsx:41-94`)
-    - no torch
-    - no duplicate-scan guard
-    - status not rendered when permission is denied
-  - Accessibility:
-    - Several text-only buttons are under 44 pt.
-    - The gram stepper uses separate buttons rather than an `adjustable` role.
-    - History rows signal "over" by colour only (`history.tsx:158,176`).
-    - Swipe-delete's accessibility alternative uses `magicTap` (unsupported on TalkBack); Entry detail Delete is the fallback.
-    - Energy-ring font scaling (`EnergyRing.tsx:21`) is suspected to overflow.
-  - "Enter logs and closes" is not implemented (no `onSubmitEditing`). Whether keyboard dismissal adds taps to the 4-tap target is suspected, needs a device.
+  - Copy-from-yesterday appears only on empty meals and has no undo.
+  - Delete has no undo.
+  - Entry detail lacks "change food" and unit change.
+  - Energy-ring font scaling (`EnergyRing.tsx:21`) is suspected to overflow.
+  - Whether keyboard dismissal adds taps to the 4-tap target is suspected, needs a device.
 - **Fix direction:** small, independent tickets (WP-2, WP-10).
 - **Dependencies:** none.
 
