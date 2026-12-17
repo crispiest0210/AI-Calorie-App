@@ -920,13 +920,12 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Evidence and gaps:**
   - Entry detail lacks "change food" and unit change, and delete has no undo (`apps/mobile/app/entry/[id].tsx`).
   - Copy-from-yesterday appears only on empty meals and has no undo (`MealSection.tsx:45-62`).
-  - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry. Still open:
+  - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry; the energy-ring text shrinks to fit at large font sizes. Still open:
   - The scanner has no torch.
   - Settings lacks units and photo retention (§5.2).
   - Copy-from-yesterday appears only on empty meals and has no undo.
   - Delete has no undo.
   - Entry detail lacks "change food" and unit change.
-  - Energy-ring font scaling (`EnergyRing.tsx:21`) is suspected to overflow.
   - Whether keyboard dismissal adds taps to the 4-tap target is suspected, needs a device.
 - **Fix direction:** small, independent tickets (WP-2, WP-10).
 - **Dependencies:** none.
