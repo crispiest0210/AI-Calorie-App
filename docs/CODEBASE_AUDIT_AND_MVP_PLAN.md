@@ -242,7 +242,7 @@ None of these is configured or documented in the repository.
 | F1 Goals: dated, versioned, g or % | `packages/db/src/repositories/goals.ts:58-87`; `apps/mobile/app/goals.tsx`; `packages/core/src/goals.ts` (4/4/9) | db tests; probe: two same-day saves update one profile, a pre-goal day returns null | Partial | AUD-034: blank → 0 target, no validation. AUD-007: "." crashes render. |
 | F2 Search; recents and frequents first | `packages/db/src/repositories/foods.ts`; `apps/mobile/app/log.tsx:48-69` | FTS probe: 17 hostile inputs, none throw | Verified (local) | Remote branded search not implemented (needs AUD-017). |
 | F3 Log in g / mL / portion | `packages/core/src/units.ts:52,74`; `apps/mobile/app/amount.tsx` | units tests | Partial | AUD-031: density is always null, so mL is never available. |
-| F4 Meal slots; copy yesterday | `apps/mobile/src/components/MealSection.tsx:45-62`; `entries.copyMeal` keeps the snapshot | repo tests | Partial | Copy appears only on empty meals and has no undo (AUD-035). |
+| F4 Meal slots; copy yesterday | `apps/mobile/src/components/MealSection.tsx:45-62`; `entries.copyMeal` keeps the snapshot | repo tests | Partial | Copy appears only on empty meals (AUD-035); the toast's Undo removes the copied entries. |
 | F5 Today: totals, remaining, per meal | `apps/mobile/src/components/DayView.tsx`; `packages/core/src/totals.ts` | db-reactivity, a11y tests | Partial | AUD-008: wrong day after midnight. |
 | F6 Water presets and custom | `WaterRow.tsx`; `apps/mobile/app/water.tsx`; schema CHECK 1–5000 | probe: CHECK holds, but 1.5 is stored as REAL | Partial | AUD-008: the chip ignores the viewed date. |
 | F7 Custom food from label | `packages/core/src/custom-food.ts`; `apps/mobile/app/custom-food.tsx` | core tests | Partial | AUD-007 input handling; no edit path. |
@@ -918,13 +918,13 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **MVP blocker:** partly; the accessibility checklist is a Phase 1 exit criterion
 - **Confidence:** confirmed by source unless marked
 - **Evidence and gaps:**
-  - Entry detail lacks "change food" and unit change, and delete has no undo (`apps/mobile/app/entry/[id].tsx`).
-  - Copy-from-yesterday appears only on empty meals and has no undo (`MealSection.tsx:45-62`).
+  - Entry detail lacks "change food" and unit change, and its delete has no undo (`apps/mobile/app/entry/[id].tsx`).
+  - Copy-from-yesterday appears only on empty meals (`MealSection.tsx:45-62`); its toast now has an Undo that removes the copied entries.
   - Fixed since this audit: the past-day screen titles itself with its date and refuses an invalid one; the barcode scanner catches network failures, skips repeat scans of an unknown or just-failed code, and shows its status when camera permission is denied; the gram stepper exposes an `adjustable` role; history rows say "over target" in text; swipe-delete's accessibility alternative is a custom `delete` action; the Amount keyboard's Done key adds the entry; the energy-ring text shrinks to fit at large font sizes. Still open:
   - The scanner has no torch.
   - Settings lacks units and photo retention (§5.2).
-  - Copy-from-yesterday appears only on empty meals and has no undo.
-  - Delete has no undo.
+  - Copy-from-yesterday appears only on empty meals.
+  - Delete from the entry detail screen has no undo (swipe-delete in the day view does).
   - Entry detail lacks "change food" and unit change.
   - Whether keyboard dismissal adds taps to the 4-tap target is suspected, needs a device.
 - **Fix direction:** small, independent tickets (WP-2, WP-10).
