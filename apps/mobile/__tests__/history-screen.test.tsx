@@ -134,6 +134,22 @@ describe('HistoryScreen', () => {
     expect(screen.getByLabelText('Today, 800 calories, 1 entry, over target')).toBeTruthy();
   });
 
+  it('labels a day whose entry reports no energy as "calories not recorded", not 0 calories', () => {
+    mockEntries = [{ ...oats, nutrientsPer100g: { protein_g: '10' } }];
+    mockProfiles = [profile];
+    render(<HistoryScreen />);
+    expect(screen.getByLabelText('Today, calories not recorded, 1 entry')).toBeTruthy();
+    expect(screen.queryByLabelText(/Today, 0 calories/)).toBeNull();
+  });
+
+  it('labels an empty day "nothing logged" instead of 0 calories', () => {
+    mockEntries = [];
+    mockProfiles = [profile];
+    render(<HistoryScreen />);
+    expect(screen.getAllByLabelText('Today, nothing logged').length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText(/Today, 0 calories/)).toBeNull();
+  });
+
   it('also says "over target" in visible text, not only by colour', () => {
     mockEntries = [oats];
     mockProfiles = [{ ...profile, targets: [{ nutrientCode: 'energy_kcal', kind: 'target', value: '500', basis: 'absolute' }] }];

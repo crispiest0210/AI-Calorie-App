@@ -167,12 +167,19 @@ export default function HistoryScreen() {
         .reverse()
         .map((day) => {
           const over = day.energy?.ratio != null && day.energy.ratio > 1;
+          // Missing is not zero: a day whose entries carry no energy shows "—", not "0".
+          const energy = reportedTotal(day, 'energy_kcal');
+          const energyText = energy === null ? null : formatEnergy(day.totals.total.values.energy_kcal ?? '0');
           return (
             <Pressable
               key={day.date}
               onPress={() => router.push({ pathname: '/day/[date]', params: { date: day.date } })}
               accessibilityRole="button"
-              accessibilityLabel={`${formatDayLabel(day.date, today)}, ${formatEnergy(day.totals.total.values.energy_kcal ?? '0')} calories, ${pluralize(day.entries.length, 'entry', 'entries')}${over ? ', over target' : ''}`}
+              accessibilityLabel={
+                energyText === null
+                  ? `${formatDayLabel(day.date, today)}, ${day.entries.length === 0 ? 'nothing logged' : `calories not recorded, ${pluralize(day.entries.length, 'entry', 'entries')}`}`
+                  : `${formatDayLabel(day.date, today)}, ${energyText} calories, ${pluralize(day.entries.length, 'entry', 'entries')}${over ? ', over target' : ''}`
+              }
               style={({ pressed }) => ({
                 marginHorizontal: spacing.lg,
                 marginTop: spacing.sm,
@@ -191,7 +198,7 @@ export default function HistoryScreen() {
                   </Text>
                 </View>
                 <Text variant="heading" numeric tone={over ? 'over' : day.entries.length === 0 ? 'faint' : 'default'}>
-                  {day.entries.length === 0 ? '—' : formatEnergy(day.totals.total.values.energy_kcal ?? '0')}
+                  {energyText ?? '—'}
                 </Text>
               </View>
             </Pressable>
