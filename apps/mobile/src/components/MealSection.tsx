@@ -71,12 +71,26 @@ export function MealSection({ slot, entries, totals, onAdd, onCopyYesterday, onO
             </View>
           </View>
         ) : (
-          entries.map((entry, index) => (
-            <View key={entry.id}>
-              {index > 0 && <View style={{ height: 1, backgroundColor: colors.border, marginLeft: spacing.lg }} />}
-              <EntryRow entry={entry} onPress={() => onOpenEntry(entry.id)} onDelete={() => onDeleteEntry(entry.id)} />
-            </View>
-          ))
+          <>
+            {entries.map((entry, index) => (
+              <View key={entry.id}>
+                {index > 0 && <View style={{ height: 1, backgroundColor: colors.border, marginLeft: spacing.lg }} />}
+                <EntryRow entry={entry} onPress={() => onOpenEntry(entry.id)} onDelete={() => onDeleteEntry(entry.id)} />
+              </View>
+            ))}
+            <View style={{ height: 1, backgroundColor: colors.border, marginLeft: spacing.lg }} />
+            <Pressable
+              onPress={onCopyYesterday}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${MEAL_SLOT_LABELS[slot]} from yesterday`}
+              accessibilityHint="Adds yesterday's entries for this meal after the ones already here"
+              style={{ minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: spacing.lg, backgroundColor: colors.surface }}
+            >
+              <Text variant="label" tone="accent">
+                Add from yesterday
+              </Text>
+            </Pressable>
+          </>
         )}
       </View>
     </View>

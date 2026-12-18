@@ -62,4 +62,10 @@ describe('MealSection', () => {
     fireEvent.press(screen.getByText('Oats'));
     expect(onOpenEntry).toHaveBeenCalledWith('e1');
   });
+
+  it('still offers to add yesterday\'s meal when the slot already has entries', () => {
+    const { onCopyYesterday } = setup([entry], '800');
+    fireEvent.press(screen.getByLabelText('Add Lunch from yesterday'));
+    expect(onCopyYesterday).toHaveBeenCalledTimes(1);
+  });
 });
