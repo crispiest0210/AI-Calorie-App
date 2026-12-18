@@ -119,6 +119,22 @@ describe('EntryDetailScreen', () => {
     expect(mockUpdateEntry).not.toHaveBeenCalled();
   });
 
+  it.each(['', '.', 'abc', '-5'])('does not offer to save the unusable amount %j', (text) => {
+    render(<EntryDetailScreen />);
+    fireEvent.changeText(screen.getByLabelText('Amount (g)'), text);
+    expect(screen.queryByRole('button', { name: 'Save amount' })).toBeNull();
+    expect(mockUpdateEntry).not.toHaveBeenCalled();
+  });
+
+  it('never stores a blank energy for a quick add', () => {
+    mockEntry = makeEntry({ entryKind: 'quick_add', foodId: null, amountUnit: 'cal', amountValue: '250' });
+    mockFood = null;
+    render(<EntryDetailScreen />);
+    fireEvent.changeText(screen.getByLabelText('Energy'), '');
+    expect(screen.queryByRole('button', { name: 'Save amount' })).toBeNull();
+    expect(mockUpdateEntry).not.toHaveBeenCalled();
+  });
+
   it('rewrites energy for a quick add', () => {
     mockEntry = makeEntry({
       entryKind: 'quick_add',
