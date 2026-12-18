@@ -1,5 +1,5 @@
 /** Water logging (F6). Only water entries count toward the water goal (R10). */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { localDateOf, uuidv7, type LocalDate } from '@nt/core';
 import { waterEntry, waterPreset } from '../schema';
 import type { Db } from '../db';
@@ -30,6 +30,16 @@ export function deleteWater(db: Db, id: string, now = Date.now()): void {
     if (!live) return;
     tx.update(waterEntry).set({ deletedAt: now, updatedAt: now }).where(eq(waterEntry.id, id)).run();
     enqueue(tx, 'water_entry', id, 'delete', now);
+  });
+}
+
+/** Undo of deleteWater. Only a deleted entry can come back; a live or unknown id queues nothing. */
+export function restoreWater(db: Db, id: string, now = Date.now()): void {
+  db.transaction((tx) => {
+    const deleted = tx.select({ id: waterEntry.id }).from(waterEntry).where(and(eq(waterEntry.id, id), isNotNull(waterEntry.deletedAt))).get();
+    if (!deleted) return;
+    tx.update(waterEntry).set({ deletedAt: null, updatedAt: now }).where(eq(waterEntry.id, id)).run();
+    enqueue(tx, 'water_entry', id, 'upsert', now);
   });
 }
 

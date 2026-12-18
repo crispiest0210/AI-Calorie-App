@@ -9,6 +9,7 @@ import { spacing, useTheme } from '@/theme';
 import { Card, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
+import { Toast } from '@/components/Toast';
 import { NumberField } from '@/components/NumberField';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
@@ -21,6 +22,7 @@ export default function WaterScreen() {
   // A malformed date param falls back to today rather than stamping entries at an Invalid Date.
   const date = typeof params.date === 'string' && isLocalDate(params.date) ? params.date : today;
   const [custom, setCustom] = useState('300');
+  const [removed, setRemoved] = useState<{ id: string; amountMl: number } | null>(null);
 
   const entries = useDbQuery((database) => waterRepo.waterForDate(database, date), [date]);
   const total = useDbQuery((database) => waterRepo.waterTotalMl(database, date), [date]);
@@ -65,13 +67,26 @@ export default function WaterScreen() {
               accessibilityLabel={`Remove ${entry.amountMl} millilitres`}
               variant="label"
               tone="accent"
-              onPress={() => waterRepo.deleteWater(db, entry.id)}
+              onPress={() => {
+                waterRepo.deleteWater(db, entry.id);
+                setRemoved({ id: entry.id, amountMl: entry.amountMl });
+              }}
             >
               Remove
             </Text>
           </View>
         ))}
       </Card>
+
+      <Toast
+        message={removed === null ? null : `Removed ${removed.amountMl} mL`}
+        actionLabel="Undo"
+        onAction={() => {
+          if (removed !== null) waterRepo.restoreWater(db, removed.id);
+          setRemoved(null);
+        }}
+        onDismiss={() => setRemoved(null)}
+      />
     </Screen>
   );
 }

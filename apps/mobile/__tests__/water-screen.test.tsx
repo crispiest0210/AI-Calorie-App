@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockAddWater = jest.fn();
 const mockDeleteWater = jest.fn();
+const mockRestoreWater = jest.fn();
 let mockParams: Record<string, string> = {};
 let mockEntries: { id: string; amountMl: number; loggedAt: number }[] = [];
 let mockTotal = 0;
@@ -21,6 +22,7 @@ jest.mock('@nt/db', () => ({
   water: {
     addWater: (...args: unknown[]) => mockAddWater(...args),
     deleteWater: (...args: unknown[]) => mockDeleteWater(...args),
+    restoreWater: (...args: unknown[]) => mockRestoreWater(...args),
     waterForDate: () => mockEntries,
     waterTotalMl: () => mockTotal,
   },
@@ -41,6 +43,7 @@ describe('WaterScreen', () => {
   beforeEach(() => {
     mockAddWater.mockClear();
     mockDeleteWater.mockClear();
+    mockRestoreWater.mockClear();
     mockParams = {};
     mockEntries = [];
     mockTotal = 0;
@@ -101,5 +104,15 @@ describe('WaterScreen', () => {
     expect(screen.queryByText('No water logged yet.')).toBeNull();
     fireEvent.press(screen.getByLabelText('Remove 250 millilitres'));
     expect(mockDeleteWater.mock.calls[0]![1]).toBe('w1');
+  });
+
+  it('offers Undo after removing an entry and restores that entry', () => {
+    mockEntries = [{ id: 'w1', amountMl: 250, loggedAt: Date.now() }];
+    render(<WaterScreen />);
+    fireEvent.press(screen.getByLabelText('Remove 250 millilitres'));
+    expect(screen.getByText('Removed 250 mL')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(mockRestoreWater.mock.calls[0]![1]).toBe('w1');
+    expect(screen.queryByText('Removed 250 mL')).toBeNull();
   });
 });

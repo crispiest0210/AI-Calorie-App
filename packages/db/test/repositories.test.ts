@@ -630,6 +630,20 @@ describe('water', () => {
     expect(outbox.pendingCount(db)).toBe(queued);
   });
 
+  it('restores a deleted water entry and queues an upsert, but ignores live or unknown ids', () => {
+    const { db } = freshDb();
+    const id = water.addWater(db, 250);
+    water.restoreWater(db, id);
+    water.restoreWater(db, 'no-such-entry');
+    expect(outbox.pending(db)).toHaveLength(1);
+
+    water.deleteWater(db, id);
+    expect(water.waterForDate(db, localDateOf())).toHaveLength(0);
+    water.restoreWater(db, id);
+    expect(water.waterForDate(db, localDateOf()).map((e) => e.id)).toEqual([id]);
+    expect(outbox.pending(db).at(-1)).toMatchObject({ rowId: id, op: 'upsert' });
+  });
+
   it('rejects amounts the sync contract would refuse, without queueing anything', () => {
     const { db } = freshDb();
     for (const bad of [0, -250, 5001, 250.5, Number.NaN]) {
