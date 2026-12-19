@@ -92,6 +92,19 @@ describe('WaterScreen', () => {
     expect(screen.getByRole('button', { name: 'Add 5000 mL' }).props.accessibilityState?.disabled).toBeFalsy();
   });
 
+  it('disables Add for zero, negative and fractional amounts, and never calls addWater', () => {
+    render(<WaterScreen />);
+    for (const text of ['0', '-50', '250.5']) {
+      fireEvent.changeText(screen.getByLabelText('Custom amount'), text);
+      const button = screen.getByRole('button', { name: 'Add 0 mL' });
+      expect(button.props.accessibilityState?.disabled).toBe(true);
+      fireEvent.press(button);
+    }
+    expect(mockAddWater).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByLabelText('Custom amount'), '1');
+    expect(screen.getByRole('button', { name: 'Add 1 mL' }).props.accessibilityState?.disabled).toBeFalsy();
+  });
+
   it('stamps a past date at noon local time', () => {
     mockParams = { date: '2020-03-04' };
     render(<WaterScreen />);
