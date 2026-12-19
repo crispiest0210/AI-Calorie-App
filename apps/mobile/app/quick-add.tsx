@@ -38,6 +38,12 @@ export default function QuickAddScreen() {
   // Half-typed text (".") is neither a value nor blank, so it blocks saving rather than being dropped.
   const halfTyped = FIELDS.some((code) => parsed[code] === null && (values[code] ?? '').trim() !== '');
   const canSave = parsed.energy_kcal !== null && isPositive(parsed.energy_kcal) && !halfTyped;
+  // Say why Add is disabled once the user has typed something that cannot be saved.
+  const hint = halfTyped
+    ? 'One of the amounts is not a number yet.'
+    : (values.energy_kcal ?? '').trim() !== '' && !canSave
+      ? 'Energy must be greater than zero.'
+      : null;
 
   const save = () => {
     if (!canSave) return;
@@ -76,6 +82,11 @@ export default function QuickAddScreen() {
           value={mealSlot}
           onChange={setMealSlot}
         />
+        {hint !== null && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            {hint}
+          </Text>
+        )}
         <Text variant="caption" tone="faint">
           Anything left blank stays missing, and the day is marked incomplete for it rather than counting it as zero.
         </Text>

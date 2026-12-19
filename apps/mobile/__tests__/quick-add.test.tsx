@@ -49,6 +49,17 @@ describe('QuickAddScreen', () => {
     expect(button().props.accessibilityState?.disabled).toBeFalsy();
   });
 
+  it('explains why Add is disabled for a zero energy or a half-typed amount', () => {
+    render(<QuickAddScreen />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    typeInto('Energy', '0');
+    expect(screen.getByText('Energy must be greater than zero.')).toBeTruthy();
+    typeInto('Energy', '450');
+    expect(screen.queryByRole('alert')).toBeNull();
+    typeInto('Protein (optional)', '.');
+    expect(screen.getByText('One of the amounts is not a number yet.')).toBeTruthy();
+  });
+
   it('logs only the filled nutrients, defaulting to the snack slot', () => {
     render(<QuickAddScreen />);
     typeInto('Energy', '450');
