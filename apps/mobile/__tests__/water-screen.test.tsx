@@ -105,6 +105,20 @@ describe('WaterScreen', () => {
     expect(screen.getByRole('button', { name: 'Add 1 mL' }).props.accessibilityState?.disabled).toBeFalsy();
   });
 
+  it('explains why Add is disabled, but stays quiet for a blank or valid field', () => {
+    render(<WaterScreen />);
+    const hint = 'Enter a whole number of mL from 1 to 5000.';
+    expect(screen.queryByText(hint)).toBeNull();
+    for (const text of ['0', '5001', '250.5']) {
+      fireEvent.changeText(screen.getByLabelText('Custom amount'), text);
+      expect(screen.getByText(hint)).toBeTruthy();
+    }
+    fireEvent.changeText(screen.getByLabelText('Custom amount'), '');
+    expect(screen.queryByText(hint)).toBeNull();
+    fireEvent.changeText(screen.getByLabelText('Custom amount'), '250');
+    expect(screen.queryByText(hint)).toBeNull();
+  });
+
   it('stamps a past date at noon local time', () => {
     mockParams = { date: '2020-03-04' };
     render(<WaterScreen />);

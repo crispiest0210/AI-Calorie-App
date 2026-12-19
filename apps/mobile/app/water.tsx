@@ -37,6 +37,11 @@ export default function WaterScreen() {
           {total} mL {date === today ? 'today' : `· ${formatDayLabel(date, today)}`}
         </Text>
         <NumberField label="Custom amount" value={custom} onChange={setCustom} suffix="mL" step={50} />
+        {custom !== '' && !valid && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            Enter a whole number of mL from {WATER_ML_MIN} to {WATER_ML_MAX}.
+          </Text>
+        )}
         <Button
           label={`Add ${valid ? amount : 0} mL`}
           disabled={!valid}
