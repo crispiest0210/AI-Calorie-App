@@ -3,6 +3,7 @@
  * noon local time, and entries list with a labelled Remove action.
  */
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockAddWater = jest.fn();
@@ -104,6 +105,14 @@ describe('WaterScreen', () => {
     expect(screen.queryByText('No water logged yet.')).toBeNull();
     fireEvent.press(screen.getByLabelText('Remove 250 millilitres'));
     expect(mockDeleteWater.mock.calls[0]![1]).toBe('w1');
+  });
+
+  it('gives the Remove button at least a 44 pt touch target', () => {
+    mockEntries = [{ id: 'w1', amountMl: 250, loggedAt: Date.now() }];
+    render(<WaterScreen />);
+    const style = StyleSheet.flatten(screen.getByLabelText('Remove 250 millilitres').props.style);
+    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(style.minWidth).toBeGreaterThanOrEqual(44);
   });
 
   it('offers Undo after removing an entry and restores that entry', () => {

@@ -1,11 +1,11 @@
 /** Water entries for the viewed day (today by default), with a custom amount and per-entry removal (F6). */
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { dec, formatDayLabel, formatTimeOfDay, instantForLogging, isLocalDate, localDateOf, parseUserNumber } from '@nt/core';
 import { WATER_ML_MAX, WATER_ML_MIN, water as waterRepo } from '@nt/db';
 import { useDb, useDbQuery } from '@/db/provider';
-import { spacing, useTheme } from '@/theme';
+import { MIN_TOUCH_TARGET, spacing, useTheme } from '@/theme';
 import { Card, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
@@ -62,18 +62,19 @@ export default function WaterScreen() {
             <Text variant="caption" tone="faint">
               {formatTimeOfDay(entry.loggedAt)}
             </Text>
-            <Text
+            <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Remove ${entry.amountMl} millilitres`}
-              variant="label"
-              tone="accent"
+              style={{ minHeight: MIN_TOUCH_TARGET, minWidth: MIN_TOUCH_TARGET, alignItems: 'flex-end', justifyContent: 'center' }}
               onPress={() => {
                 waterRepo.deleteWater(db, entry.id);
                 setRemoved({ id: entry.id, amountMl: entry.amountMl });
               }}
             >
-              Remove
-            </Text>
+              <Text variant="label" tone="accent">
+                Remove
+              </Text>
+            </Pressable>
           </View>
         ))}
       </Card>
