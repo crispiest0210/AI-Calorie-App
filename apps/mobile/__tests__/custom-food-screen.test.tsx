@@ -62,6 +62,17 @@ describe('CustomFoodScreen', () => {
     expect(saveButton().props.accessibilityState?.disabled).toBeFalsy();
   });
 
+  it('explains why Save is disabled for a zero serving weight or a half-typed amount', () => {
+    render(<CustomFoodScreen />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    typeInto('Serving weight', '0');
+    expect(screen.getByText('Serving weight must be greater than zero.')).toBeTruthy();
+    typeInto('Serving weight', '40');
+    expect(screen.queryByRole('alert')).toBeNull();
+    typeInto('Energy', '.');
+    expect(screen.getByText('One of the amounts is not a number yet.')).toBeTruthy();
+  });
+
   it('does not need a serving weight for per-100 g labels', () => {
     render(<CustomFoodScreen />);
     fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));

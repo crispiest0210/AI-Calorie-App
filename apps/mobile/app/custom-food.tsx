@@ -46,6 +46,12 @@ export default function CustomFoodScreen() {
     parsed.energy_kcal !== null &&
     !halfTyped &&
     (basis === 'per_100g' || (serving !== null && isPositive(serving)));
+  // Say why Save is disabled once the user has typed something that cannot be saved.
+  const hint = halfTyped
+    ? 'One of the amounts is not a number yet.'
+    : basis === 'per_serving' && servingGrams.trim() !== '' && (serving === null || !isPositive(serving))
+      ? 'Serving weight must be greater than zero.'
+      : null;
 
   const save = () => {
     if (!canSave) return;
@@ -116,6 +122,11 @@ export default function CustomFoodScreen() {
             step={code === 'energy_kcal' ? 10 : code === 'sodium_mg' ? 50 : 1}
           />
         ))}
+        {hint !== null && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            {hint}
+          </Text>
+        )}
         {error !== null && (
           <Text variant="label" tone="over">
             {error}
