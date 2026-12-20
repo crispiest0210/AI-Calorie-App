@@ -73,6 +73,11 @@ export default function SignInScreen() {
               autoComplete="email"
               autoFocus
             />
+            {email.includes('@') && !looksLikeEmail(email) && (
+              <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+                Enter a full address like you@example.com.
+              </Text>
+            )}
             <Button
               label={busy ? 'Sending…' : 'Email me a code'}
               disabled={busy || !looksLikeEmail(email)}

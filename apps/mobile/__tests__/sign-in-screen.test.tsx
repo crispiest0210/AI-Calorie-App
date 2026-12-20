@@ -73,9 +73,11 @@ describe('SignInScreen', () => {
     for (const partial of ['@', 'me@', '@example.com', 'me@example', 'me@example.', 'me@@example.com', 'me @example.com']) {
       fireEvent.changeText(screen.getByLabelText('Email'), partial);
       expect(button().props.accessibilityState?.disabled).toBe(true);
+      if (partial.includes('@')) expect(screen.getByText('Enter a full address like you@example.com.')).toBeTruthy();
     }
     fireEvent.changeText(screen.getByLabelText('Email'), 'me@example.com');
     expect(button().props.accessibilityState?.disabled).toBeFalsy();
+    expect(screen.queryByText(/Enter a full address/)).toBeNull();
   });
 
   it('requests a trimmed email code and moves to the code stage', async () => {
