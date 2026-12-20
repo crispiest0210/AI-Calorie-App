@@ -83,6 +83,7 @@ describe('RecipesScreen', () => {
     render(<RecipesScreen />);
     const button = screen.getByRole('button', { name: 'New recipe' });
     expect(button.props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByText('Your own foods are still being set up. Try again in a moment.')).toBeTruthy();
     fireEvent.press(button);
     expect(mockCreateRecipe).not.toHaveBeenCalled();
   });

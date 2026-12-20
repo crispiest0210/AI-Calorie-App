@@ -37,6 +37,11 @@ export default function RecipesScreen() {
           what went in, and recomputed whenever you change it.
         </Text>
         <Button label="New recipe" onPress={create} disabled={userRelease === null} />
+        {userRelease === null && (
+          <Text variant="label" tone="muted">
+            Your own foods are still being set up. Try again in a moment.
+          </Text>
+        )}
       </Card>
 
       {list.length === 0 ? (
