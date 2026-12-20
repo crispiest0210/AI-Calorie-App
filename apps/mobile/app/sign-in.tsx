@@ -94,6 +94,11 @@ export default function SignInScreen() {
               maxLength={6}
               autoFocus
             />
+            {code.length > 0 && code.length < 6 && (
+              <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+                The code has six digits ({code.length} so far).
+              </Text>
+            )}
             <Button
               label={busy ? 'Checking…' : 'Sign in'}
               disabled={busy || code.length < 6}

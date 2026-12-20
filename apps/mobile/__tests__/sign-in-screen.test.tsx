@@ -91,8 +91,10 @@ describe('SignInScreen', () => {
     const button = () => screen.getByRole('button', { name: 'Sign in' });
     fireEvent.changeText(screen.getByLabelText('Code'), '12a3-4');
     expect(screen.getByLabelText('Code').props.value).toBe('1234');
+    expect(screen.getByText('The code has six digits (4 so far).')).toBeTruthy();
     expect(button().props.accessibilityState?.disabled).toBe(true);
     fireEvent.changeText(screen.getByLabelText('Code'), '123456');
+    expect(screen.queryByText(/The code has six digits/)).toBeNull();
     fireEvent.press(button());
     await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
     expect(mockVerifyCode).toHaveBeenCalledWith('me@example.com', '123456');
@@ -104,6 +106,7 @@ describe('SignInScreen', () => {
     render();
     await reachCodeStage();
     fireEvent.changeText(screen.getByLabelText('Code'), '123456');
+    expect(screen.queryByText(/The code has six digits/)).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('That code has expired.')).toBeTruthy();
     expect(mockBack).not.toHaveBeenCalled();
@@ -121,6 +124,7 @@ describe('SignInScreen', () => {
     render();
     await reachCodeStage();
     fireEvent.changeText(screen.getByLabelText('Code'), '123456');
+    expect(screen.queryByText(/The code has six digits/)).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Use a different email' }));
     expect(screen.getByLabelText('Email')).toBeTruthy();
     expect(screen.queryByLabelText('Code')).toBeNull();
@@ -131,6 +135,7 @@ describe('SignInScreen', () => {
     render();
     await reachCodeStage();
     fireEvent.changeText(screen.getByLabelText('Code'), '123456');
+    expect(screen.queryByText(/The code has six digits/)).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByText('That code has expired.');
     fireEvent.press(screen.getByRole('button', { name: 'Use a different email' }));
