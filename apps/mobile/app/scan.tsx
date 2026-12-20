@@ -192,6 +192,11 @@ function ManualEntry({ value, onChange, onSubmit }: { value: string; onChange: (
         keyboardType="number-pad"
         maxLength={14}
       />
+      {value.length > 0 && value.length < 8 && (
+        <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+          Barcodes have at least 8 digits ({value.length} so far).
+        </Text>
+      )}
       <Button label="Look it up" disabled={value.length < 8} onPress={onSubmit} />
     </View>
   );

@@ -130,8 +130,10 @@ describe('ScanScreen', () => {
     fireEvent.changeText(screen.getByLabelText('Or type the barcode number'), '12-34 567');
     expect(screen.getByLabelText('Or type the barcode number').props.value).toBe('1234567');
     expect(lookup().props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByText('Barcodes have at least 8 digits (7 so far).')).toBeTruthy();
     fireEvent.changeText(screen.getByLabelText('Or type the barcode number'), '12345678');
     expect(lookup().props.accessibilityState?.disabled).toBeFalsy();
+    expect(screen.queryByText(/Barcodes have at least 8 digits/)).toBeNull();
   });
 
   it('shows the lookup result for a typed barcode when the camera is not allowed', async () => {
