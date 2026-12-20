@@ -138,7 +138,7 @@ export default function RecipeScreen() {
         <Text variant="heading">Per serving</Text>
         {recipe.computed === null ? (
           <Text variant="label" tone="faint">
-            Nothing to compute yet.
+            Nothing to compute yet. Add an ingredient to log this recipe.
           </Text>
         ) : (
           <>

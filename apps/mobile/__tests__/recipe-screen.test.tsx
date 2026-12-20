@@ -136,7 +136,7 @@ describe('RecipeScreen', () => {
     mockRecipe = recipe({ ingredients: [], computed: null });
     render(<RecipeScreen />);
     expect(screen.getByText('Add what goes in, and the nutrition follows.')).toBeTruthy();
-    expect(screen.getByText('Nothing to compute yet.')).toBeTruthy();
+    expect(screen.getByText('Nothing to compute yet. Add an ingredient to log this recipe.')).toBeTruthy();
     const log = screen.getByRole('button', { name: 'Log this recipe' });
     expect(log.props.accessibilityState?.disabled).toBe(true);
     fireEvent.press(log);
