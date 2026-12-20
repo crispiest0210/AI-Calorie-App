@@ -135,6 +135,13 @@ describe('Goals', () => {
     expect(goals.goalsForDate(mockDb, TODAY)).toBeNull();
   });
 
+  it.each(['2500.5', '0', '100001'])('holds Save and states the water rule for a water target of %s', (text) => {
+    show(<GoalsScreen />);
+    type('Water target', text);
+    expect(screen.getByText(/Check the water value \(water is whole mL up to \d+\)/)).toBeTruthy();
+    expect(isDisabled('Save goals')).toBe(true);
+  });
+
   it('rounds the gram preview of a percentage target', () => {
     show(<GoalsScreen />);
     type('Energy target', '2000');
