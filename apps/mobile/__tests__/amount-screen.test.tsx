@@ -109,6 +109,14 @@ describe('AmountScreen', () => {
     expect(screen.getByRole('button', { name: 'Add to log' }).props.accessibilityState?.disabled).toBe(true);
   });
 
+  it('disables Add and explains a half-typed amount', () => {
+    mockLast = { amountValue: '100', amountUnit: 'g', portionId: null, grams: '100' };
+    render(<AmountScreen />);
+    fireEvent.changeText(screen.getByLabelText('Amount'), '.');
+    expect(screen.getByText('Enter an amount above zero.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add to log' }).props.accessibilityState?.disabled).toBe(true);
+  });
+
   it('logs the entry with resolved grams on the chosen meal and closes', () => {
     mockParams = { foodId: 'food-1', mealSlot: 'dinner' };
     render(<AmountScreen />);
