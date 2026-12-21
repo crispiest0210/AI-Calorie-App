@@ -528,7 +528,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** a shuffled-order test; the golden snapshot is updated intentionally.
 - **Dependencies:** D-5.
 
-#### AUD-010 — History averages and the energy chart treat missing nutrients as zero
+#### AUD-010 — ~~History averages and the energy chart treat missing nutrients as zero~~ (fixed)
 - **Category:** missing ≠ zero
 - **Severity:** medium
 - **MVP blocker:** no (Phase 3 scope), but it violates a core invariant
