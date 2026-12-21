@@ -879,7 +879,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** milk and juice support mL with a cited derivation.
 - **Dependencies:** D-8.
 
-#### AUD-032 — README is stale, and one documented command overwrites the shipped catalog
+#### AUD-032 — ~~README is stale, and one documented command overwrites the shipped catalog~~ (fixed)
 - **Category:** documentation
 - **Severity:** medium
 - **MVP blocker:** no
