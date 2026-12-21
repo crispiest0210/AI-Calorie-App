@@ -890,7 +890,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Fix direction:** update the README; default seed output to a scratch path or require `--out`.
 - **Dependencies:** none.
 
-#### AUD-033 — Tracked SQLite runtime artifacts; a test opens the tracked catalog read-write
+#### AUD-033 — ~~Tracked SQLite runtime artifacts; a test opens the tracked catalog read-write~~ (fixed)
 - **Category:** hygiene
 - **Severity:** low
 - **MVP blocker:** no
@@ -899,6 +899,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
   - `apps/mobile/assets/catalog.sqlite-shm` and `-wal` are tracked.
   - `packages/db/test/performance.test.ts:34-37` opens the tracked catalog in WAL mode and never closes it. CI later runs `git diff --exit-code -- apps/mobile/assets`, so this can flake. The hash was unchanged in this audit's runs.
 - **Fix direction:** untrack the -shm/-wal files; open the catalog read-only or copy it.
+- **Status:** fixed. The -shm/-wal files are untracked and ignored in `.gitignore`, and `openCatalog` in `packages/db/test/performance.test.ts` opens the catalog with `readonly: true`.
 - **Dependencies:** none.
 
 #### AUD-034 — Goals: blank fields become zero targets; no validation
