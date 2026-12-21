@@ -172,7 +172,7 @@ These come from the evidence, not from the spec, and are labeled "inferred" wher
 | Spec §3.2 sets energy priority `{1008, 2047, 2048}`; the code declares `[1008, 2048, 2047]` and applies neither. | AUD-009 |
 | Spec §4.2 export is a signed zip; the implementation returns inline JSON. This is a documented deviation. | `README.md` "Deviations" |
 | Spec §2.9 requires Apple, Google and email sign-in; only email OTP exists. This is a documented deviation. | `apps/mobile/src/auth/supabase.ts` |
-| Camera permission text says "Photos are never taken or stored", but the app now takes and uploads photos. | `apps/mobile/app.json:14,28`; AUD-027 |
+| ~~Camera permission text says "Photos are never taken or stored", but the app now takes and uploads photos.~~ Fixed: the strings now describe photo upload. | `apps/mobile/app.json:14,28`; AUD-027 |
 
 ---
 
@@ -815,6 +815,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **MVP blocker:** yes for any distributed build that includes `photo.tsx`
 - **Confidence:** confirmed
 - **Evidence:** `apps/mobile/app.json:14` (`NSCameraUsageDescription`) and `:28` (`cameraPermission`) both say "Photos are never taken or stored."
+- **Status:** fixed — both strings now say the camera scans barcodes and photographs meals, and that photos are uploaded for analysis and deleted automatically (`apps/mobile/app.json`).
 - **Fix direction:** describe both barcode scanning and meal-photo analysis.
 - **Acceptance:** the strings are reviewed against the actual behaviour.
 - **Dependencies:** D-1 (if photo is hidden, the text must still be true).
