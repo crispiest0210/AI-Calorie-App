@@ -902,7 +902,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Status:** fixed. The -shm/-wal files are untracked and ignored in `.gitignore`, and `openCatalog` in `packages/db/test/performance.test.ts` opens the catalog with `readonly: true`.
 - **Dependencies:** none.
 
-#### AUD-034 — Goals: blank fields become zero targets; no validation
+#### AUD-034 — ~~Goals: blank fields become zero targets; no validation~~ (fixed)
 - **Category:** correctness
 - **Severity:** medium
 - **MVP blocker:** yes (F1 is P0; small fix)
