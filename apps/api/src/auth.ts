@@ -6,6 +6,8 @@
 import { jwtVerify, SignJWT } from 'jose';
 import { ApiError } from './errors';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface AuthConfig {
   jwtSecret: string;
   /** Rejects tokens issued for another project. */
@@ -50,6 +52,8 @@ export async function verifyToken(token: string, config: AuthConfig): Promise<Au
     if (typeof payload.sub !== 'string' || payload.sub === '') {
       throw new ApiError('unauthorized', 'token has no subject');
     }
+    // Every row-level policy casts the subject to a uuid; a non-uuid subject would surface as a database error.
+    if (!UUID.test(payload.sub)) throw new ApiError('unauthorized', 'token subject is not a user id');
     return { id: payload.sub, authenticatedAt: lastSignIn(payload.amr) ?? (typeof payload.iat === 'number' ? payload.iat : 0) };
   } catch (error) {
     if (error instanceof ApiError) throw error;
