@@ -245,7 +245,7 @@ None of these is configured or documented in the repository.
 | F4 Meal slots; copy yesterday | `apps/mobile/src/components/MealSection.tsx:45-62`; `entries.copyMeal` keeps the snapshot | repo tests | Partial | Copy is offered on empty and filled meals; the toast's Undo removes the copied entries. |
 | F5 Today: totals, remaining, per meal | `apps/mobile/src/components/DayView.tsx`; `packages/core/src/totals.ts` | db-reactivity, a11y tests | Partial | AUD-008: wrong day after midnight. |
 | F6 Water presets and custom | `WaterRow.tsx`; `apps/mobile/app/water.tsx`; schema CHECK 1–5000 | probe: CHECK holds, but 1.5 is stored as REAL | Partial | AUD-008: the chip ignores the viewed date. |
-| F7 Custom food from label | `packages/core/src/custom-food.ts`; `apps/mobile/app/custom-food.tsx` | core tests | Partial | AUD-007 input handling; no edit path. |
+| F7 Custom food from label | `packages/core/src/custom-food.ts`; `apps/mobile/app/custom-food.tsx` | core tests | Partial | No edit path (AUD-007 input handling fixed). |
 | F8 Offline logging and search | No network in local paths; `apps/mobile/src/config.ts` local mode | Code reading; bundle passes | Impl-unverified | Needs an on-device run (WP-10). |
 | F9 Barcode → branded food | `apps/api/src/routes/foods.ts:137-173`; `apps/mobile/app/scan.tsx` | api tests with a stubbed upstream | Partial | AUD-017 (no upstream, empty catalog), AUD-012 (provenance), AUD-022 (cache poisoning), AUD-035 (scanner UX). |
 | F10 Account, multi-device sync | `apps/api/src/routes/sync.ts`; `packages/db/src/sync/*`; `apps/mobile/src/sync/provider.tsx` | convergence tests (one user, fake transport); lead reproduced AUD-001, AUD-002, AUD-005 | Partial | AUD-001 to AUD-006, AUD-016, AUD-021. |
@@ -464,7 +464,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** a two-connection interleaving test.
 - **Dependencies:** none.
 
-#### AUD-007 — Number entry can silently scale values ×10, crash screens, or brick a day permanently
+#### AUD-007 — ~~Number entry can silently scale values ×10, crash screens, or brick a day permanently~~ (fixed)
 - **Category:** input validation / correctness
 - **Severity:** **high**
 - **MVP blocker:** **yes**
@@ -488,6 +488,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
   - `readDay` survives a corrupt row.
 - **Regression:** component tests for NumberField, Amount and Goals; repository tests; a corrupt-row read test.
 - **Dependencies:** none. AUD-003 depends on this finding.
+- **Status:** fixed — one shared `parseUserNumber` helper maps "," to "." and returns `null` for invalid input (`packages/core/src/user-number.ts`, used by `NumberField` and the entry screens), route screens sit behind `RouteErrorBoundary`, repositories reject malformed values, and `readDay` survives a blank stored value (`packages/core/test/user-number.test.ts`, `packages/db/test/validation.test.ts`).
 
 #### AUD-008 — Several actions write to the wrong day
 - **Category:** time and date correctness
