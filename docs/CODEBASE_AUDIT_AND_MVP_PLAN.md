@@ -251,7 +251,7 @@ None of these is configured or documented in the repository.
 | F10 Account, multi-device sync | `apps/api/src/routes/sync.ts`; `packages/db/src/sync/*`; `apps/mobile/src/sync/provider.tsx` | convergence tests (one user, fake transport); lead reproduced AUD-001, AUD-002, AUD-005 | Partial | AUD-001 to AUD-006, AUD-016, AUD-021. |
 | F11 Recipes | `packages/core/src/recipe.ts`; `packages/db/src/repositories/recipes.ts` | recipes tests; probe | Verified (local) | AUD-011 fixed. |
 | F12 History, 7/30-day trends | `apps/mobile/app/(tabs)/history.tsx`; `TrendChart.tsx` | trends.test.tsx | Partial | AUD-010. |
-| F13 Photo → draft → confirm | photo routes, adapter, `photo.tsx`, `photo-review.tsx`, `draft.ts` | Mocked tests only | Partial | AUD-015, AUD-016, AUD-018, AUD-023 to AUD-026. |
+| F13 Photo → draft → confirm | photo routes, adapter, `photo.tsx`, `photo-review.tsx`, `draft.ts` | Mocked tests only | Partial | AUD-015 (search-and-pick fixed; add-item and server-only candidates open), AUD-016, AUD-018, AUD-023 to AUD-026. |
 | F14 Export and deletion | `apps/api/src/routes/me.ts` | convergence round-trip; deletion test counts `log_entry` only | Partial | AUD-019, AUD-020. |
 | F15 Label OCR | — | — | Deferred (P3) | — |
 | NFR Deterministic | `packages/core/src/decimal.ts`; reproducible catalog | property tests; two identical seed builds | Verified (engine) | AUD-003: non-canonical amounts reach storage. |
@@ -598,7 +598,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** an injected copy or migration failure shows the screen.
 - **Dependencies:** none.
 
-#### AUD-015 — Photo review: "Search for this food" throws; unmatched items can only be removed
+#### AUD-015 — Photo review: "Search for this food" throws; unmatched items can only be removed (partly fixed)
 - **Category:** broken journey (F13)
 - **Severity:** high
 - **MVP blocker:** conditional (Track C)
@@ -613,6 +613,8 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
   - An "Add item (search)" action.
   - Fetch the food detail when a candidate is missing locally.
 - **Acceptance:** a component test: review → search → pick → item resolved → Confirm enabled.
+- **Fixed since this audit:** the review screen opens the Log sheet in a photo-pick mode (`pickFor: 'photo'` plus the item id). The sheet hands `{itemId, foodId}` back through the UI store and the review screen resolves the item, so "Search for this food" no longer throws. Tests: `log-screen.test.tsx`, `photo-review-screen.test.tsx`, `ui-state.test.tsx`.
+- **Still open:** an "Add item (search)" action, and fetching the food detail when a candidate is missing from the local catalog (needs AUD-017).
 - **Dependencies:** AUD-017.
 
 #### AUD-016 — The API cannot be run or deployed
