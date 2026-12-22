@@ -8,6 +8,17 @@ import { ApiError } from './errors';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** HS256 wants a key at least as long as its 256-bit digest; Supabase's generated secrets are longer. */
+export const MIN_JWT_SECRET_BYTES = 32;
+
+/** Boot-time check: a short or blank secret is a misconfiguration, never something to verify against. */
+export function assertJwtSecret(secret: string): string {
+  if (new TextEncoder().encode(secret).length < MIN_JWT_SECRET_BYTES) {
+    throw new Error(`SUPABASE_JWT_SECRET must be at least ${MIN_JWT_SECRET_BYTES} bytes`);
+  }
+  return secret;
+}
+
 export interface AuthConfig {
   jwtSecret: string;
   /** Rejects tokens issued for another project. */

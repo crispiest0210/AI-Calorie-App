@@ -4,7 +4,7 @@
  * with `createApp` directly; this file is only the deployment shape.
  *
  *   DATABASE_URL               Postgres, connecting as the non-owner API role
- *   SUPABASE_JWT_SECRET        verifies access tokens (HS256)
+ *   SUPABASE_JWT_SECRET        verifies access tokens (HS256), at least 32 bytes
  *   SUPABASE_URL               } photo storage; both or neither. Without them
  *   SUPABASE_SERVICE_ROLE_KEY  } photo analysis reports itself unavailable.
  *   PHOTO_BUCKET               bucket name, default `meal-photos`
@@ -14,6 +14,7 @@
  */
 import { serve } from '@hono/node-server';
 import { createApp } from './app';
+import { assertJwtSecret } from './auth';
 import { createPool } from './db';
 import { startRetentionSweeper } from './retention';
 import { SupabaseImageStore, type ImageStore } from './storage';
@@ -47,7 +48,7 @@ if (analyzer && !images) {
 
 const app = createApp({
   pool,
-  auth: { jwtSecret: required('SUPABASE_JWT_SECRET') },
+  auth: { jwtSecret: assertJwtSecret(required('SUPABASE_JWT_SECRET')) },
   ...(images ? { images } : {}),
   ...(analyzer ? { analyzer } : {}),
 });

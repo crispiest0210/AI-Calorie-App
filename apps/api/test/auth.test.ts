@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
-import { bearerToken, signTestToken, verifyToken, type AuthConfig } from '../src/auth';
+import { assertJwtSecret, bearerToken, signTestToken, verifyToken, type AuthConfig } from '../src/auth';
 import { ApiError } from '../src/errors';
 
 const CONFIG: AuthConfig = { jwtSecret: 'unit-test-secret-unit-test-secret' };
@@ -123,5 +123,16 @@ describe('bearerToken', () => {
     expect(() => bearerToken('Basic abc')).toThrow(ApiError);
     expect(() => bearerToken('')).toThrow(ApiError);
     expect(() => bearerToken('Bearer   ')).toThrow(ApiError);
+  });
+});
+
+describe('assertJwtSecret', () => {
+  it('returns a secret of at least 32 bytes', () => {
+    expect(assertJwtSecret(CONFIG.jwtSecret)).toBe(CONFIG.jwtSecret);
+  });
+
+  it('refuses a blank or short secret', () => {
+    expect(() => assertJwtSecret('')).toThrow(/at least 32 bytes/);
+    expect(() => assertJwtSecret('x'.repeat(31))).toThrow(/at least 32 bytes/);
   });
 });
