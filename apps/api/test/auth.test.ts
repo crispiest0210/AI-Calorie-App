@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
-import { assertJwtSecret, bearerToken, signTestToken, verifyToken, type AuthConfig } from '../src/auth';
+import { assertJwtSecret, authConfigFromEnv, bearerToken, signTestToken, verifyToken, type AuthConfig } from '../src/auth';
 import { ApiError } from '../src/errors';
 
 const CONFIG: AuthConfig = { jwtSecret: 'unit-test-secret-unit-test-secret' };
@@ -134,5 +134,30 @@ describe('assertJwtSecret', () => {
   it('refuses a blank or short secret', () => {
     expect(() => assertJwtSecret('')).toThrow(/at least 32 bytes/);
     expect(() => assertJwtSecret('x'.repeat(31))).toThrow(/at least 32 bytes/);
+  });
+});
+
+describe('authConfigFromEnv', () => {
+  const SECRET = CONFIG.jwtSecret;
+
+  it('pins the authenticated audience and leaves the issuer open when none is set', () => {
+    expect(authConfigFromEnv({ SUPABASE_JWT_SECRET: SECRET })).toEqual({ jwtSecret: SECRET, audience: 'authenticated' });
+    expect(authConfigFromEnv({ SUPABASE_JWT_SECRET: SECRET, SUPABASE_JWT_ISSUER: '' })).not.toHaveProperty('issuer');
+  });
+
+  it('pins the issuer when SUPABASE_JWT_ISSUER is set', () => {
+    expect(authConfigFromEnv({ SUPABASE_JWT_SECRET: SECRET, SUPABASE_JWT_ISSUER: 'https://p.supabase.co/auth/v1' })).toMatchObject({
+      issuer: 'https://p.supabase.co/auth/v1',
+    });
+  });
+
+  it('refuses a missing or short secret', () => {
+    expect(() => authConfigFromEnv({})).toThrow(/at least 32 bytes/);
+  });
+
+  it('rejects an anon-role token under the deployment config', async () => {
+    const key = new TextEncoder().encode(SECRET);
+    const anon = await new SignJWT({ sub: U1 }).setProtectedHeader({ alg: 'HS256' }).setAudience('anon').setExpirationTime('1h').sign(key);
+    expect((await rejection(verifyToken(anon, authConfigFromEnv({ SUPABASE_JWT_SECRET: SECRET })))).code).toBe('unauthorized');
   });
 });

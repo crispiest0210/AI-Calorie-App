@@ -19,6 +19,22 @@ export function assertJwtSecret(secret: string): string {
   return secret;
 }
 
+/** Supabase stamps every signed-in user's access token with this audience; anon and service tokens carry other roles. */
+export const SUPABASE_USER_AUDIENCE = 'authenticated';
+
+/**
+ * Deployment auth config: pins the audience so a non-user token is refused, and
+ * the issuer too when SUPABASE_JWT_ISSUER is set (`https://<project>.supabase.co/auth/v1`).
+ */
+export function authConfigFromEnv(env: Record<string, string | undefined>): AuthConfig {
+  const issuer = env.SUPABASE_JWT_ISSUER;
+  return {
+    jwtSecret: assertJwtSecret(env.SUPABASE_JWT_SECRET ?? ''),
+    audience: SUPABASE_USER_AUDIENCE,
+    ...(issuer ? { issuer } : {}),
+  };
+}
+
 export interface AuthConfig {
   jwtSecret: string;
   /** Rejects tokens issued for another project. */
