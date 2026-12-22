@@ -249,7 +249,7 @@ None of these is configured or documented in the repository.
 | F8 Offline logging and search | No network in local paths; `apps/mobile/src/config.ts` local mode | Code reading; bundle passes | Impl-unverified | Needs an on-device run (WP-10). |
 | F9 Barcode → branded food | `apps/api/src/routes/foods.ts:137-173`; `apps/mobile/app/scan.tsx` | api tests with a stubbed upstream | Partial | AUD-017 (no upstream, empty catalog), AUD-012 (provenance), AUD-022 (cache poisoning), AUD-035 (scanner UX). |
 | F10 Account, multi-device sync | `apps/api/src/routes/sync.ts`; `packages/db/src/sync/*`; `apps/mobile/src/sync/provider.tsx` | convergence tests (one user, fake transport); lead reproduced AUD-001, AUD-002, AUD-005 | Partial | AUD-001 to AUD-006, AUD-016, AUD-021. |
-| F11 Recipes | `packages/core/src/recipe.ts`; `packages/db/src/repositories/recipes.ts` | recipes tests; probe | Partial | AUD-011. |
+| F11 Recipes | `packages/core/src/recipe.ts`; `packages/db/src/repositories/recipes.ts` | recipes tests; probe | Verified (local) | AUD-011 fixed. |
 | F12 History, 7/30-day trends | `apps/mobile/app/(tabs)/history.tsx`; `TrendChart.tsx` | trends.test.tsx | Partial | AUD-010. |
 | F13 Photo → draft → confirm | photo routes, adapter, `photo.tsx`, `photo-review.tsx`, `draft.ts` | Mocked tests only | Partial | AUD-015, AUD-016, AUD-018, AUD-023 to AUD-026. |
 | F14 Export and deletion | `apps/api/src/routes/me.ts` | convergence round-trip; deletion test counts `log_entry` only | Partial | AUD-019, AUD-020. |
@@ -539,7 +539,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** a trends test with an incomplete day.
 - **Dependencies:** none.
 
-#### AUD-011 — Deleting a food used by a recipe silently changes the recipe; self-reference is accepted
+#### AUD-011 — ~~Deleting a food used by a recipe silently changes the recipe; self-reference is accepted~~ (fixed)
 - **Category:** data integrity
 - **Severity:** medium
 - **MVP blocker:** no (Phase 3)
@@ -552,6 +552,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Fix direction:** block deleting a food used by a recipe (or keep it as a tombstoned ingredient and flag the recipe); reject self and cyclic ingredients.
 - **Acceptance:** tests for delete-in-use and cycles.
 - **Dependencies:** D-6 (desired behaviour).
+- **Status:** fixed — deleting a food that a live recipe uses is refused, and `addIngredient` rejects a recipe as its own ingredient and any cycle through another recipe (`packages/db/src/repositories/recipes.ts`, `foods.ts`; `packages/db/test/recipes.test.ts`). A food deleted on another device is still skipped on read.
 
 #### AUD-012 — Provenance is wrong or vague for scanned foods, releases and past entries
 - **Category:** traceability (non-functional requirement)
