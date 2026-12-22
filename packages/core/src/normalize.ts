@@ -236,7 +236,7 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
     }
     if (code === 'energy_kcal') {
       const r = NUTRIENT_DEFS[code].fdcNutrientIds.indexOf(row.nutrientId);
-      if (energyKcal !== null && r >= rank[code]!) continue; // best-priority id wins
+      if (energyKcal !== null && r >= (rank[code] ?? Infinity)) continue; // best-priority id wins
       rank[code] = r;
       energyKcal = converted.value;
       energyDerivation = converted.converted ? 'converted' : 'reported';
@@ -249,7 +249,7 @@ export function normalizeFdcFood(record: FdcFoodRecord): NormalizeResult {
       derivation: converted.converted ? 'converted' : perServing ? 'converted' : 'reported',
     };
     if (raw[code] !== undefined) {
-      if (r >= rank[code]!) continue;
+      if (r >= (rank[code] ?? Infinity)) continue;
       nutrients[nutrients.findIndex((n) => n.code === code)] = entry;
     } else {
       nutrients.push(entry);
