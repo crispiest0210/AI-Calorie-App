@@ -6,8 +6,16 @@ set -uo pipefail
 DEADLINE=570 # under the 10-minute limit of one tool call
 
 [ -z "$(git status --porcelain)" ] || die "commit or discard your changes first"
-branch=
-cleanup() { [ -z "$branch" ] || git push -q origin --delete "$branch" >/dev/null 2>&1; }
+# One scratch branch is reused, because the sandbox may not delete branches. It
+# only ever holds copies, so it is overwritten when a dropped commit left it
+# diverged. Nothing else is ever force-pushed.
+stage() {
+  branch=claude/ship-next
+  git push -q --force origin "HEAD:refs/heads/$branch" 2>"$LOG/push.log" && return 0
+  branch="claude/ship-${sha:0:12}"
+  git push -q origin "HEAD:refs/heads/$branch" 2>"$LOG/push.log"
+}
+cleanup() { [ "$branch" = claude/ship-next ] || git push -q origin --delete "$branch" >/dev/null 2>&1; }
 
 while :; do
   retry 3 git fetch -q origin main || die "git fetch failed"
@@ -18,8 +26,7 @@ while :; do
   [ "$count" -gt 0 ] || { echo "nothing to ship"; exit 0; }
 
   sha="$(git rev-parse HEAD)"
-  branch="claude/ship-${sha:0:12}"
-  retry 3 git push -q origin "HEAD:refs/heads/$branch" || die "push failed"
+  retry 3 stage || { failure_lines <"$LOG/push.log"; die "push failed"; }
   ci_green "$sha" "$branch"
   case $? in
     1) echo "CI RED on $branch. main is untouched."; ci_failure "$RUN_ID"; cleanup; exit 1 ;;
