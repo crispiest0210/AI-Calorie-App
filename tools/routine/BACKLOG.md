@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/(tabs)/settings.tsx `deleteAccount`: no timeout, so a stalled connection leaves "Deleting…" forever. Abort after 30 s and say the account may or may not be deleted. Test: settings-screen.test.tsx.
 - [ ] fix: packages/db/src/sync/transport.ts `call`: a 200 with a malformed body throws a raw SyntaxError or ZodError whose text reaches the user. Throw `SyncError('server', …)`. Test: transport.test.ts.
 - [ ] fix: apps/mobile/app/sign-in.tsx: errors are not announced to screen readers. Add `accessibilityRole="alert"` as quick-add does. Test: sign-in-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: the save error is not announced to screen readers, though the hint is. Same fix. Test: custom-food-screen.test.tsx.

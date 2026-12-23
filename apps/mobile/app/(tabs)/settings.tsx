@@ -96,6 +96,9 @@ export default function SettingsScreen() {
           onPress: () => {
             void (async () => {
               setBusy('delete');
+              // A stalled connection must not leave "Deleting…" forever.
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 30_000);
               try {
                 const token = await getAccessToken();
                 if (token === null) {
@@ -105,6 +108,7 @@ export default function SettingsScreen() {
                 const response = await fetch(`${config.apiBaseUrl}/v1/me`, {
                   method: 'DELETE',
                   headers: { authorization: `Bearer ${token}` },
+                  signal: controller.signal,
                 });
                 if (response.status === 401) {
                   Alert.alert('Sign in again', DELETE_NEEDS_SIGN_IN_COPY);
@@ -117,8 +121,13 @@ export default function SettingsScreen() {
                 await signOut();
                 Alert.alert('Account deleted', 'Your data on this device is still here. Delete the app to remove it.');
               } catch {
-                Alert.alert('Could not delete', 'Check your connection and try again.');
+                if (controller.signal.aborted) {
+                  Alert.alert('No answer from the server', 'Your account may or may not have been deleted. Check your connection, then try again.');
+                } else {
+                  Alert.alert('Could not delete', 'Check your connection and try again.');
+                }
               } finally {
+                clearTimeout(timer);
                 setBusy(null);
               }
             })();

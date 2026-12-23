@@ -283,9 +283,30 @@ describe('SettingsScreen', () => {
       expect(fetchMock).toHaveBeenCalledWith('https://api.test/v1/me', {
         method: 'DELETE',
         headers: { authorization: 'Bearer tok' },
+        signal: expect.anything(),
       });
       expect(mockSignOut).toHaveBeenCalled();
       expect(alertSpy).toHaveBeenCalledWith('Account deleted', expect.any(String));
+    });
+
+    it('gives up on a stalled delete after 30 seconds and says it may not have gone through', async () => {
+      jest.useFakeTimers();
+      try {
+        fetchMock.mockImplementation(
+          (_url: string, init: { signal: AbortSignal }) =>
+            new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))),
+        );
+        await confirmDelete();
+        expect(screen.getByRole('button', { name: 'Deleting…' })).toBeTruthy();
+        await act(async () => {
+          jest.advanceTimersByTime(30_000);
+        });
+        expect(alertSpy).toHaveBeenCalledWith('No answer from the server', expect.stringContaining('may or may not'));
+        expect(mockSignOut).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Delete account' })).toBeTruthy();
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     it('asks for a fresh sign-in on 401 and stays signed in', async () => {
