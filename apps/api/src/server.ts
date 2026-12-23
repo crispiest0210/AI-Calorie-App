@@ -18,6 +18,7 @@ import { assertValidMinAppVersion, createApp } from './app';
 import { authConfigFromEnv } from './auth';
 import { createPool } from './db';
 import { startRetentionSweeper } from './retention';
+import { createShutdown } from './shutdown';
 import { SupabaseImageStore, type ImageStore } from './storage';
 import { ClaudeMealImageAnalyzer } from './vision/claude';
 
@@ -74,10 +75,10 @@ const server = serve({ fetch: app.fetch, port }, (info) => {
   console.info(`api listening on :${info.port}`, { photos: images !== undefined, analysis: analyzer !== undefined });
 });
 
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, () => {
-    stopSweeper();
-    server.close();
-    void pool.end();
-  });
-}
+const shutdown = createShutdown({
+  stopSweeper,
+  server,
+  pool,
+  onError: () => console.error('closing the database pool failed'),
+});
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, shutdown);

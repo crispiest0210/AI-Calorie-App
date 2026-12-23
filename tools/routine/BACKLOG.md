@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/api/src/server.ts: shutdown ends the pool while requests are still in flight, and a second signal calls `pool.end()` twice, which rejects. End the pool in the `server.close` callback, once. Extract the handler so it can be tested.
 - [ ] fix: apps/mobile/app/entry/[id].tsx `saveAmount`: if the food is gone or the unit does not resolve, Save does nothing. Say why. Test: entry-detail-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: the save error stays on screen after the user edits the field it complained about. Clear it on any change. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: Save is disabled with no reason when the name or energy is missing but other fields are filled. Extend `hint`. Test: custom-food-screen.test.tsx.
