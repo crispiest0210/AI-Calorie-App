@@ -33,6 +33,8 @@ export interface AppDeps {
    * every deletion (delete-now, the sweeper, account deletion).
    */
   images?: ImageStore;
+  /** Oldest app version allowed to call the API; older clients get a 426. Unset means no gate. */
+  minAppVersion?: string;
 }
 
 type Env = { Variables: { user: AuthenticatedUser } };
@@ -43,6 +45,24 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function idParam(value: string): string {
   if (!UUID.test(value)) throw new ApiError('not_found', 'no such resource');
   return value;
+}
+
+/** Dotted numeric version ("1.2.3") as numbers, or null when it is not in that shape. */
+function parseVersion(value: string): number[] | null {
+  return /^\d+(\.\d+)*$/.test(value.trim()) ? value.trim().split('.').map(Number) : null;
+}
+
+/** True when `version` is strictly older than `minimum`; unparseable input is never "older". */
+export function isOlderVersion(version: string, minimum: string): boolean {
+  const have = parseVersion(version);
+  const need = parseVersion(minimum);
+  if (!have || !need) return false;
+  for (let i = 0; i < Math.max(have.length, need.length); i++) {
+    const a = have[i] ?? 0;
+    const b = need[i] ?? 0;
+    if (a !== b) return a < b;
+  }
+  return false;
 }
 
 const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
@@ -66,6 +86,10 @@ export function createApp(deps: AppDeps) {
     if (c.req.path === '/v1/health') return next();
     const declared = Number(c.req.header('content-length') ?? 0);
     if (declared > MAX_BODY_BYTES) throw new ApiError('payload_too_large', `bodies are limited to ${MAX_BODY_BYTES} bytes`);
+    const appVersion = c.req.header('x-app-version');
+    if (deps.minAppVersion !== undefined && appVersion !== undefined && isOlderVersion(appVersion, deps.minAppVersion)) {
+      throw new ApiError('upgrade_required', `update the app to ${deps.minAppVersion} or newer`);
+    }
     const user = await verifyToken(bearerToken(c.req.header('authorization')), deps.auth);
     c.set('user', user);
     await next();

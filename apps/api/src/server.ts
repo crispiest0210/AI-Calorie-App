@@ -52,6 +52,7 @@ const app = createApp({
   auth: authConfigFromEnv({ ...process.env, SUPABASE_JWT_SECRET: required('SUPABASE_JWT_SECRET') }),
   ...(images ? { images } : {}),
   ...(analyzer ? { analyzer } : {}),
+  ...(process.env.MIN_APP_VERSION ? { minAppVersion: process.env.MIN_APP_VERSION } : {}),
 });
 
 // Counts only: no paths, ids or content in server logs (spec 2.8).
