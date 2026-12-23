@@ -68,6 +68,18 @@ export default function EntryDetailScreen() {
   const parsed = parseUserNumber(value);
   const dirty = amount !== null && parsed !== null && isPositive(parsed) && parsed !== entry.amountValue;
 
+  // Say why Save is hidden once the amount has been edited into something unusable.
+  const hint =
+    amount === null
+      ? null
+      : value.trim() === ''
+        ? 'Enter an amount.'
+        : parsed === null
+          ? 'That is not a number yet.'
+          : !isPositive(parsed)
+            ? 'Amount must be greater than zero.'
+            : null;
+
   const saveAmount = () => {
     if (!dirty || parsed === null) return;
     if (entry.entryKind === 'quick_add') {
@@ -121,6 +133,11 @@ export default function EntryDetailScreen() {
           value={entry.mealSlot}
           onChange={(slot: MealSlot) => entriesRepo.updateEntry(db, entry.id, { mealSlot: slot })}
         />
+        {hint !== null && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            {hint}
+          </Text>
+        )}
         {dirty && <Button label="Save amount" onPress={saveAmount} />}
       </Card>
 

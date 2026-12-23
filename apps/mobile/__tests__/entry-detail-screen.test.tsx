@@ -119,6 +119,17 @@ describe('EntryDetailScreen', () => {
     expect(mockUpdateEntry).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['', /Enter an amount/],
+    ['.', /not a number yet/],
+    ['0', /greater than zero/],
+  ])('says why Save is hidden for %j', (text, message) => {
+    render(<EntryDetailScreen />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.changeText(screen.getByLabelText('Amount (g)'), text);
+    expect(screen.getByText(message)).toBeTruthy();
+  });
+
   it.each(['', '.', 'abc', '-5'])('does not offer to save the unusable amount %j', (text) => {
     render(<EntryDetailScreen />);
     fireEvent.changeText(screen.getByLabelText('Amount (g)'), text);
