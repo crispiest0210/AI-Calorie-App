@@ -54,13 +54,19 @@ export default function SettingsScreen() {
 
   const exportData = async () => {
     setBusy('export');
+    // A stalled connection must not leave "Preparing…" forever; the catch below explains.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60_000);
     try {
       const token = await getAccessToken();
       if (token === null) {
         Alert.alert('Sign in first', 'Export runs from your account so it includes every device.');
         return;
       }
-      const response = await fetch(`${config.apiBaseUrl}/v1/me/export`, { headers: { authorization: `Bearer ${token}` } });
+      const response = await fetch(`${config.apiBaseUrl}/v1/me/export`, {
+        headers: { authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      });
       if (response.status === 401) {
         Alert.alert('Sign in again', 'Your session has expired. Sign out, sign back in, then try the export again.');
         return;
@@ -73,6 +79,7 @@ export default function SettingsScreen() {
     } catch {
       Alert.alert('Export failed', 'Check your connection and try again.');
     } finally {
+      clearTimeout(timer);
       setBusy(null);
     }
   };

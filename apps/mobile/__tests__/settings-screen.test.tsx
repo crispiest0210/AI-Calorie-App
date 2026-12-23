@@ -170,7 +170,10 @@ describe('SettingsScreen', () => {
     await act(async () => {
       fireEvent.press(screen.getByRole('button', { name: 'Export everything' }));
     });
-    expect(fetchMock).toHaveBeenCalledWith('https://api.test/v1/me/export', { headers: { authorization: 'Bearer tok' } });
+    expect(fetchMock).toHaveBeenCalledWith('https://api.test/v1/me/export', {
+      headers: { authorization: 'Bearer tok' },
+      signal: expect.anything(),
+    });
     expect(share).toHaveBeenCalledWith({ message: '{"foods":[]}', title: 'Nutrition Tracker export' });
     expect(screen.getByRole('button', { name: 'Export everything' })).toBeTruthy();
   });
@@ -232,6 +235,29 @@ describe('SettingsScreen', () => {
     expect(alertSpy).toHaveBeenCalledWith('Export failed', 'Check your connection and try again.');
     expect(share).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Export everything' })).toBeTruthy();
+  });
+
+  it('gives up on a stalled export after 60 seconds and re-enables the button', async () => {
+    mockSession = signedIn;
+    jest.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))),
+      );
+      render(<SettingsScreen />);
+      await act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Export everything' }));
+      });
+      expect(screen.getByRole('button', { name: 'Preparing…' })).toBeTruthy();
+      await act(async () => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(alertSpy).toHaveBeenCalledWith('Export failed', 'Check your connection and try again.');
+      expect(screen.getByRole('button', { name: 'Export everything' })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   describe('delete account', () => {
