@@ -14,7 +14,7 @@
  *   PORT                       default 8787
  */
 import { serve } from '@hono/node-server';
-import { createApp } from './app';
+import { assertValidMinAppVersion, createApp } from './app';
 import { authConfigFromEnv } from './auth';
 import { createPool } from './db';
 import { startRetentionSweeper } from './retention';
@@ -47,6 +47,7 @@ if (analyzer && !images) {
   console.warn('photo analysis disabled: ANTHROPIC_API_KEY is set but photo storage is not configured');
 }
 
+assertValidMinAppVersion(process.env.MIN_APP_VERSION);
 const app = createApp({
   pool,
   auth: authConfigFromEnv({ ...process.env, SUPABASE_JWT_SECRET: required('SUPABASE_JWT_SECRET') }),

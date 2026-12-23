@@ -1,6 +1,6 @@
 /** An app older than the configured minimum is refused with 426 before auth work. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isOlderVersion } from '../src/app';
+import { assertValidMinAppVersion, isOlderVersion } from '../src/app';
 import { startHarness, USER_A, type Harness } from './harness';
 
 let h: Harness;
@@ -19,6 +19,19 @@ describe('isOlderVersion', () => {
     expect(isOlderVersion('1.2', '1.2.0')).toBe(false);
     expect(isOlderVersion('1.2.0', '1.2.0')).toBe(false);
     expect(isOlderVersion('beta', '1.2.0')).toBe(false);
+  });
+});
+
+describe('assertValidMinAppVersion', () => {
+  it('accepts an unset, empty or dotted-number minimum', () => {
+    expect(() => assertValidMinAppVersion(undefined)).not.toThrow();
+    expect(() => assertValidMinAppVersion('')).not.toThrow();
+    expect(() => assertValidMinAppVersion('1.2.0')).not.toThrow();
+  });
+
+  it('refuses a minimum that would silently disable the gate', () => {
+    expect(() => assertValidMinAppVersion('v1.2')).toThrow(/MIN_APP_VERSION/);
+    expect(() => assertValidMinAppVersion('latest')).toThrow(/MIN_APP_VERSION/);
   });
 });
 

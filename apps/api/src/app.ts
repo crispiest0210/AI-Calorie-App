@@ -65,6 +65,13 @@ export function isOlderVersion(version: string, minimum: string): boolean {
   return false;
 }
 
+/** Startup check for `MIN_APP_VERSION`: an unparseable value would silently switch the gate off. */
+export function assertValidMinAppVersion(value: string | undefined): void {
+  if (value !== undefined && value !== '' && parseVersion(value) === null) {
+    throw new Error('MIN_APP_VERSION must be dotted numbers such as 1.2.0');
+  }
+}
+
 const MAX_IDEMPOTENCY_KEY_LENGTH = 255;
 /** Every JSON body is small; photos go straight to storage through a signed URL. */
 export const MAX_BODY_BYTES = 1024 * 1024;
