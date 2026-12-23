@@ -174,6 +174,15 @@ describe('ScanScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('says to wait when the lookup is rate limited (429), not to check the connection', async () => {
+    render();
+    mockFetch.mockResolvedValueOnce({ status: 429, ok: false });
+    await act(async () => mockOnScanned?.({ data: '12345678' }));
+    expect(screen.getByText(/Too many lookups/)).toBeTruthy();
+    expect(screen.queryByText(/Check your connection/)).toBeNull();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('reports a failed lookup when the request itself throws (offline)', async () => {
     render();
     mockFetch.mockRejectedValueOnce(new TypeError('Network request failed'));

@@ -71,6 +71,11 @@ export default function ScanScreen() {
           setStatus('Your session has expired. Sign out and back in, then scan again. You can still add the food from its label.');
           return;
         }
+        if (response.status === 429) {
+          lastFailure.current = { gtin, at: Date.now() };
+          setStatus('Too many lookups. Wait a minute, then scan again, or add it from the label.');
+          return;
+        }
         if (!response.ok) {
           lastFailure.current = { gtin, at: Date.now() };
           setStatus('Lookup failed. Check your connection, or add it from the label.');
