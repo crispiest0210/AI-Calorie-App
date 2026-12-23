@@ -248,7 +248,7 @@ None of these is configured or documented in the repository.
 | F7 Custom food from label | `packages/core/src/custom-food.ts`; `apps/mobile/app/custom-food.tsx` | core tests | Partial | No edit path (AUD-007 input handling fixed). |
 | F8 Offline logging and search | No network in local paths; `apps/mobile/src/config.ts` local mode | Code reading; bundle passes | Impl-unverified | Needs an on-device run (WP-10). |
 | F9 Barcode → branded food | `apps/api/src/routes/foods.ts:137-173`; `apps/mobile/app/scan.tsx` | api tests with a stubbed upstream | Partial | AUD-017 (no upstream, empty catalog), AUD-012 (provenance), AUD-022 (cache poisoning), AUD-035 (scanner UX). |
-| F10 Account, multi-device sync | `apps/api/src/routes/sync.ts`; `packages/db/src/sync/*`; `apps/mobile/src/sync/provider.tsx` | convergence tests (one user, fake transport); lead reproduced AUD-001, AUD-002, AUD-005 | Partial | AUD-001 to AUD-006, AUD-016, AUD-021. |
+| F10 Account, multi-device sync | `apps/api/src/routes/sync.ts`; `packages/db/src/sync/*`; `apps/mobile/src/sync/provider.tsx` | convergence tests (one user, fake transport); lead reproduced AUD-001, AUD-002, AUD-005 | Partial | AUD-001 to AUD-006, AUD-016, AUD-021 (HS256 hardening fixed; JWKS open). |
 | F11 Recipes | `packages/core/src/recipe.ts`; `packages/db/src/repositories/recipes.ts` | recipes tests; probe | Verified (local) | AUD-011 fixed. |
 | F12 History, 7/30-day trends | `apps/mobile/app/(tabs)/history.tsx`; `TrendChart.tsx` | trends.test.tsx | Partial | AUD-010. |
 | F13 Photo → draft → confirm | photo routes, adapter, `photo.tsx`, `photo-review.tsx`, `draft.ts` | Mocked tests only | Partial | AUD-015 (search-and-pick fixed; add-item and server-only candidates open), AUD-016, AUD-018, AUD-023 to AUD-026. |
@@ -718,7 +718,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** an export completeness test over all tables; a local export in local mode.
 - **Dependencies:** D-7 (whether local export is in the offline MVP).
 
-#### AUD-021 — Auth verification is unsafe by configuration; offline token expiry signs users out
+#### AUD-021 — Auth verification is unsafe by configuration; offline token expiry signs users out (partly fixed)
 - **Category:** security
 - **Severity:** medium-high (latent until AUD-016)
 - **MVP blocker:** conditional (Track B)
@@ -737,6 +737,8 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
   - Pin algorithms; require `exp`, `aud: authenticated` and `iss`; validate `sub` as a uuid.
   - Sign out only on an invalid grant.
 - **Acceptance:** JWT probe cases become tests; an offline expired-token launch stays signed in.
+- **Fixed since this audit:** the API refuses to boot with a JWT secret under 32 bytes, accepts only HS256, requires `exp` and the `authenticated` audience (optional issuer pin), and rejects a `sub` that is not a uuid. The mobile app signs out only on an invalid refresh grant or a server 401; an offline or tokenless sync shows as offline.
+- **Still open:** JWKS (asymmetric) tokens, pending Q-1.
 - **Dependencies:** AUD-016.
 
 #### AUD-022 — Any user can poison the shared barcode cache
