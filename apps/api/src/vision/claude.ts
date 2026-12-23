@@ -87,6 +87,9 @@ export class ClaudeMealImageAnalyzer implements MealImageAnalyzer {
       if (error instanceof Anthropic.APIConnectionTimeoutError) {
         throw new AnalysisError('timeout', 'the model took longer than the analysis budget');
       }
+      if (error instanceof Anthropic.APIConnectionError) {
+        throw new AnalysisError('upstream', 'could not reach the model service');
+      }
       if (error instanceof Anthropic.APIError) {
         throw new AnalysisError('upstream', `the model service returned ${error.status}`);
       }

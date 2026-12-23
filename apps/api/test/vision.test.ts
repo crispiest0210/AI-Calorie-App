@@ -190,6 +190,15 @@ describe('the response', () => {
     await expect(analyzer.analyzeMealImage(IMAGE)).rejects.toMatchObject({ kind: 'timeout' });
   });
 
+  it('reports a dropped connection without a status', async () => {
+    const create = vi.fn().mockRejectedValue(new Anthropic.APIConnectionError({ message: 'ECONNRESET secret' }));
+    const analyzer = new ClaudeMealImageAnalyzer({ client: { messages: { create } } as unknown as Anthropic });
+    const failure = await analyzer.analyzeMealImage(IMAGE).catch((e: unknown) => e);
+    expect(failure).toMatchObject({ kind: 'upstream' });
+    expect((failure as Error).message).toContain('could not reach');
+    expect((failure as Error).message).not.toContain('undefined');
+  });
+
   it('reports an API error by status only', async () => {
     const error = new Anthropic.APIError(529, { message: 'secret detail' }, 'secret detail', new Headers());
     const create = vi.fn().mockRejectedValue(error);
