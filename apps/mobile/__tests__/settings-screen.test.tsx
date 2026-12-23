@@ -160,6 +160,21 @@ describe('SettingsScreen', () => {
     expect(screen.getByRole('button', { name: 'Export everything' })).toBeTruthy();
   });
 
+  it('ignores Export and Delete taps while a request is in flight', async () => {
+    mockSession = signedIn;
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    render(<SettingsScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Export everything' }));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Preparing…' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(alertSpy).not.toHaveBeenCalled();
+  });
+
   it('asks to sign in when there is no access token, and reports a failed export', async () => {
     mockSession = signedIn;
     mockGetAccessToken.mockResolvedValueOnce(null);

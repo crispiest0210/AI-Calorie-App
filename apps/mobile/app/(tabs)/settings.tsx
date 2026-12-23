@@ -165,8 +165,8 @@ export default function SettingsScreen() {
         </Text>
         {accountsEnabled && session !== null && (
           <>
-            <Button label={busy === 'export' ? 'Preparing…' : 'Export everything'} variant="secondary" onPress={() => void exportData()} />
-            <Button label={busy === 'delete' ? 'Deleting…' : 'Delete account'} variant="ghost" onPress={deleteAccount} />
+            <Button label={busy === 'export' ? 'Preparing…' : 'Export everything'} variant="secondary" disabled={busy !== null} onPress={() => void exportData()} />
+            <Button label={busy === 'delete' ? 'Deleting…' : 'Delete account'} variant="ghost" disabled={busy !== null} onPress={deleteAccount} />
           </>
         )}
       </Card>
