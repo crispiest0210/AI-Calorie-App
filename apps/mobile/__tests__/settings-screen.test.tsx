@@ -17,6 +17,7 @@ let mockCatalog: { quality_tier: string; n: number }[] = [];
 let mockReleases: { provider: string; dataset: string | null; version: string | null }[] = [];
 let mockQueued = 0;
 let mockCursor = 0;
+let mockLastSyncedAt: number | null = null;
 
 jest.mock('@/db/provider', () => ({
   useDbQuery: (read: (db: unknown) => unknown) =>
@@ -33,7 +34,7 @@ jest.mock('@/auth/provider', () => ({
   useSession: () => ({ session: mockSession, signOut: mockSignOut, getAccessToken: mockGetAccessToken }),
 }));
 jest.mock('@/sync/provider', () => ({
-  useSync: () => ({ state: 'idle', pending: mockQueued, message: null, lastSyncedAt: null, syncNow: mockSyncNow }),
+  useSync: () => ({ state: 'idle', pending: mockQueued, message: null, lastSyncedAt: mockLastSyncedAt, syncNow: mockSyncNow }),
 }));
 jest.mock('@/config', () => ({
   get accountsEnabled() {
@@ -70,6 +71,7 @@ describe('SettingsScreen', () => {
     mockReleases = [];
     mockQueued = 0;
     mockCursor = 0;
+    mockLastSyncedAt = null;
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     fetchMock = jest.fn();
     (globalThis as { fetch: unknown }).fetch = fetchMock;
@@ -113,6 +115,19 @@ describe('SettingsScreen', () => {
     expect(mockSyncNow).toHaveBeenCalled();
     fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
     expect(mockSignOut).toHaveBeenCalled();
+  });
+
+  it('shows only the time for a sync today, and the date too for an older one', () => {
+    mockSession = signedIn;
+    const now = new Date();
+    mockLastSyncedAt = now.getTime();
+    const { unmount } = render(<SettingsScreen />);
+    expect(screen.getByText(new RegExp(`Last synced ${now.toLocaleTimeString()}`))).toBeTruthy();
+    unmount();
+    const old = new Date(now.getTime() - 2 * 86_400_000);
+    mockLastSyncedAt = old.getTime();
+    render(<SettingsScreen />);
+    expect(screen.getByText(new RegExp(`Last synced ${old.toLocaleDateString()} ${old.toLocaleTimeString()}`))).toBeTruthy();
   });
 
   it('falls back to the user id when the account has no email', () => {

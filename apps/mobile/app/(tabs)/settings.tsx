@@ -23,6 +23,14 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
 
 const DELETE_NEEDS_SIGN_IN_COPY = 'Deleting an account needs a fresh sign-in. Sign out, sign back in, then try again.';
 
+/** Time only for today; yesterday's sync must not read as today's, so older ones carry the date. */
+function formatSyncedAt(at: number): string {
+  const date = new Date(at);
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString()
+    : `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+}
+
 export default function SettingsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -141,7 +149,7 @@ export default function SettingsScreen() {
             <Text tone="muted">Signed in as {session.email ?? session.userId}</Text>
             <SyncBadge onPress={() => void syncNow()} />
             <Text variant="caption" tone="faint" numeric>
-              {lastSyncedAt === null ? 'Not synced yet' : `Last synced ${new Date(lastSyncedAt).toLocaleTimeString()}`} ·
+              {lastSyncedAt === null ? 'Not synced yet' : `Last synced ${formatSyncedAt(lastSyncedAt)}`} ·
               cursor {cursor}
             </Text>
             {message !== null && (
