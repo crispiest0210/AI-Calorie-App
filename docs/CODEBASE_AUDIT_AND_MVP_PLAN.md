@@ -271,7 +271,7 @@ None of these is configured or documented in the repository.
 | §2.12 Upload validation, 5 MB, magic bytes | — | — | Missing | AUD-018. |
 | §2.12 Rate limits | `apps/api/src/rate-limit.ts` (in-memory); photo quota in Postgres | api tests | Partial | AUD-029. |
 | §2.13 Performance budgets | `packages/db/test/performance.test.ts` | Search p95 12.3 ms vs 10 ms gate (fails under load) | Partial | AUD-028; real-device measurement (WP-10). |
-| §4.4 X-App-Version / 426 | Client sends the header only | — | Missing | AUD-029. |
+| §4.4 X-App-Version / 426 | Client sends the header; the API answers older apps with a 426 when `MIN_APP_VERSION` is set (`apps/api/src/app.ts`) | `apps/api/test/app-version.test.ts` | Verified | AUD-029 (fixed). |
 | §5.3 Photo review gating | `draft.ts:57-58,71-77` | photo-draft tests | Partial | AUD-015. |
 | §5.4 Speed targets | Recent = 2 taps (`log.tsx:182`) | Tap count from code | Impl-unverified | AUD-008 wrong-day defect on that path; time on device. |
 | §5.6 Accessibility | Labels, ring/chart text, 44 pt on Button | a11y tests | Partial | AUD-035; VoiceOver/TalkBack not run. |
@@ -844,7 +844,7 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
 - **Acceptance:** CI green on a PR from a clean clone.
 - **Dependencies:** none.
 
-#### AUD-029 — Operational capabilities missing (observability, recovery, purges, version gating, limits)
+#### AUD-029 — Operational capabilities missing (observability, recovery, purges, version gating, limits) (partly fixed)
 - **Category:** release readiness
 - **Severity:** medium
 - **MVP blocker:** conditional (Tracks B and C; spec Phase 5)
@@ -862,6 +862,8 @@ Findings are ordered by severity, then by dependency. "MVP blocker" refers to th
   - RLS is `enable` but not `force` (`0001_init.sql:201-208`). This is acceptable with `SET ROLE`, but hardening is cheap.
 - **Fix direction:** as itemized; prioritized in WP-11.
 - **Acceptance:** a Phase 5 checklist item for each.
+- **Fixed since this audit:** unhandled errors are logged as name, message and stack only; request bodies over 1 MiB get a 413, including chunked bodies with no declared length; search text is capped; non-uuid path ids return a 4xx; setting `MIN_APP_VERSION` makes the API answer older apps with a 426.
+- **Still open:** Sentry, backups and a restore drill, tombstone and idempotency purges, durable rate limits, FORCE RLS.
 - **Dependencies:** AUD-016.
 
 #### AUD-030 — Build and distribution configuration absent
