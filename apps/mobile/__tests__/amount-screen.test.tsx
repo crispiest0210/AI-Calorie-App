@@ -106,6 +106,7 @@ describe('AmountScreen', () => {
     render(<AmountScreen />);
     fireEvent.changeText(screen.getByLabelText('Amount'), '0');
     expect(screen.getByText('Enter an amount above zero.')).toBeTruthy();
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter an amount above zero.');
     expect(screen.getByRole('button', { name: 'Add to log' }).props.accessibilityState?.disabled).toBe(true);
   });
 

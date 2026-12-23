@@ -199,7 +199,7 @@ export default function AmountScreen() {
         />
 
         {resolved !== null && !resolved.ok && (
-          <Text variant="label" tone="over">
+          <Text variant="label" tone="over" accessibilityRole="alert">
             {FAILURE_COPY[resolved.reason] ?? 'That amount cannot be resolved.'}
           </Text>
         )}
