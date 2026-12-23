@@ -191,6 +191,28 @@ describe('ScanScreen', () => {
     jest.restoreAllMocks();
   });
 
+  it('gives up on a stalled lookup after 15 seconds and frees the scanner', async () => {
+    jest.useFakeTimers();
+    try {
+      mockFetch.mockImplementationOnce(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+          }),
+      );
+      render();
+      await act(async () => mockOnScanned?.({ data: '12345678' }));
+      expect(screen.getByText(/Looking it up/)).toBeTruthy();
+      await act(async () => {
+        jest.advanceTimersByTime(15_000);
+      });
+      expect(screen.getByText(/Lookup failed/)).toBeTruthy();
+      expect(screen.queryByText(/Looking it up/)).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not hammer the API when the same code stays in view after a failed lookup', async () => {
     mockFetch.mockResolvedValue({ status: 500, ok: false });
     render();
@@ -219,6 +241,7 @@ describe('ScanScreen', () => {
     await act(async () => mockOnScanned?.({ data: '12345678' }));
     expect(mockFetch).toHaveBeenCalledWith('https://api.test/v1/foods/barcode/12345678', {
       headers: { authorization: 'Bearer token' },
+      signal: expect.any(AbortSignal),
     });
     expect(mockCreateCustomFood).toHaveBeenCalledTimes(1);
     const [, input, options] = mockCreateCustomFood.mock.calls[0]!;

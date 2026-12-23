@@ -25,6 +25,9 @@ const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e'] as const;
 /** After a failed lookup (offline, server error) the same code in view waits this long before the camera retries it. */
 const RETRY_AFTER_FAILURE_MS = 3000;
 
+/** A stalled connection must not leave "Looking it up…" showing and block every further scan. */
+const LOOKUP_TIMEOUT_MS = 15_000;
+
 export default function ScanScreen() {
   const db = useDb();
   const router = useRouter();
@@ -47,6 +50,8 @@ export default function ScanScreen() {
       busy.current = true;
       setStatus('Looking it up…');
       lastFailure.current = null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
       try {
         const token = await getAccessToken();
         if (token === null) {
@@ -55,6 +60,7 @@ export default function ScanScreen() {
         }
         const response = await fetch(`${config.apiBaseUrl}/v1/foods/barcode/${gtin}`, {
           headers: { authorization: `Bearer ${token}` },
+          signal: controller.signal,
         });
         if (response.status === 404) {
           unknownCode.current = gtin;
@@ -109,6 +115,7 @@ export default function ScanScreen() {
         lastFailure.current = { gtin, at: Date.now() };
         setStatus('Lookup failed. Check your connection, or add it from the label.');
       } finally {
+        clearTimeout(timer);
         busy.current = false;
       }
     },
