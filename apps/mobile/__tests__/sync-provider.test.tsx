@@ -19,9 +19,11 @@ jest.mock('@nt/db', () => ({
   sync: {
     SyncError: class SyncError extends Error {
       kind: string;
-      constructor(kind: string, message: string) {
+      status?: number;
+      constructor(kind: string, message: string, status?: number) {
         super(message);
         this.kind = kind;
+        this.status = status;
       }
     },
     HttpTransport: class {},
@@ -76,10 +78,17 @@ describe('SyncProvider', () => {
   });
 
   it('signs the user out on an auth failure', async () => {
-    mockSync.mockRejectedValue(new syncClient.SyncError('auth' as never, 'expired'));
+    mockSync.mockRejectedValue(new syncClient.SyncError('auth' as never, 'expired', 401));
     renderProvider();
     await waitFor(() => expect(mockSignOut).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('signed_out|Signed out. Sign in again to keep syncing.|3'));
+  });
+
+  it('stays signed in and offline when no token could be produced', async () => {
+    mockSync.mockRejectedValue(new syncClient.SyncError('auth' as never, 'not signed in'));
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('offline||3'));
+    expect(mockSignOut).not.toHaveBeenCalled();
   });
 
   it.each(['offline', 'timeout'])('treats a %s failure as quietly offline', async (kind) => {

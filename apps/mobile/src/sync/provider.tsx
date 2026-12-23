@@ -58,11 +58,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setLastSyncedAt(Date.now());
     } catch (error) {
       if (error instanceof syncClient.SyncError) {
-        if (error.kind === 'auth') {
+        // An auth error with no HTTP status means no token could be produced (an
+        // expired token that couldn't be refreshed offline, or a session already
+        // ended). Only a 401 from the server is a reason to sign out.
+        if (error.kind === 'auth' && error.status !== undefined) {
           await signOut();
           setState('signed_out');
           setMessage('Signed out. Sign in again to keep syncing.');
-        } else if (error.kind === 'offline' || error.kind === 'timeout') {
+        } else if (error.kind === 'auth' || error.kind === 'offline' || error.kind === 'timeout') {
           setState('offline');
           setMessage(null);
         } else {
