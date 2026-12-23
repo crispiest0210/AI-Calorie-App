@@ -117,6 +117,23 @@ describe('barcode', () => {
     expect(cached.rows[0].gtin).toBe('00049000028911');
   });
 
+  it('clears an old miss when the product is later found in the catalog', async () => {
+    await insertCatalogFood(h.pool, {
+      id: '44444444-4444-4444-8444-444444444442',
+      name: 'Late bar',
+      gtin: '00049000028928',
+      energy: '300',
+    });
+    await h.pool.query(
+      `insert into barcode_cache (gtin, provider, not_found, looked_up) values ('00049000028928','off',true, now() - interval '31 days')`,
+    );
+    expect((await h.request(USER_A, '/v1/foods/barcode/049000028928')).status).toBe(200);
+    const cached = await h.pool.query("select food_id, not_found from barcode_cache where gtin = '00049000028928'");
+    expect(cached.rows[0].not_found).toBe(false);
+    expect(cached.rows[0].food_id).toBe('44444444-4444-4444-8444-444444444442');
+    expect((await h.request(USER_A, '/v1/foods/barcode/049000028928')).status).toBe(200);
+  });
+
   it('remembers a miss so the upstream is not asked twice', async () => {
     let calls = 0;
     const solo = await startHarness({

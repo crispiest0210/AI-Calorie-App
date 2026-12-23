@@ -157,7 +157,7 @@ export async function lookupBarcode(sql: Sql, rawGtin: string, options: BarcodeL
   if (local.rows[0] !== undefined) {
     await sql.query(
       `insert into barcode_cache (gtin, food_id, provider) values ($1,$2,'fdc')
-       on conflict (gtin) do update set food_id = excluded.food_id`,
+       on conflict (gtin) do update set food_id = excluded.food_id, not_found = false, looked_up = now()`,
       [gtin, local.rows[0].id],
     );
     return detail(sql, local.rows[0].id);
