@@ -60,6 +60,14 @@ describe('QuickAddScreen', () => {
     expect(screen.getByText('One of the amounts is not a number yet.')).toBeTruthy();
   });
 
+  it('says energy is needed when only a macro is typed', () => {
+    render(<QuickAddScreen />);
+    typeInto('Protein (optional)', '20');
+    expect(screen.getByText('Energy is needed.')).toBeTruthy();
+    typeInto('Energy', '300');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('logs only the filled nutrients, defaulting to the snack slot', () => {
     render(<QuickAddScreen />);
     typeInto('Energy', '450');

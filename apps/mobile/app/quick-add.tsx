@@ -43,7 +43,9 @@ export default function QuickAddScreen() {
     ? 'One of the amounts is not a number yet.'
     : (values.energy_kcal ?? '').trim() !== '' && !canSave
       ? 'Energy must be greater than zero.'
-      : null;
+      : (values.energy_kcal ?? '').trim() === '' && FIELDS.some((code) => (values[code] ?? '').trim() !== '')
+        ? 'Energy is needed.'
+        : null;
 
   const save = () => {
     if (!canSave) return;

@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/quick-add.tsx: typing only a macro leaves Add disabled with no reason. Say energy is needed. Test: quick-add.test.tsx.
 - [ ] fix: apps/mobile/app/(tabs)/settings.tsx: "Last synced" shows only a time, so yesterday's sync looks like today's. Include the day when it is not today. Test: settings-screen.test.tsx.
 - [ ] fix: apps/mobile/app/(tabs)/settings.tsx `exportData`: no timeout, so a stalled connection leaves "Preparing…" forever. Abort after 60 s; the catch already explains. Test: settings-screen.test.tsx.
 - [ ] fix: apps/mobile/app/(tabs)/settings.tsx `deleteAccount`: no timeout, so a stalled connection leaves "Deleting…" forever. Abort after 30 s and say the account may or may not be deleted. Test: settings-screen.test.tsx.
