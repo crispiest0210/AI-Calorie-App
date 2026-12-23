@@ -23,6 +23,25 @@ describe('request body limit', () => {
     expect(((await response.json()) as { code: string }).code).toBe('payload_too_large');
   });
 
+  it('refuses an oversized body that declares no length', async () => {
+    const chunk = new TextEncoder().encode('x'.repeat(64 * 1024));
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent >= MAX_BODY_BYTES + chunk.length) return controller.close();
+        sent += chunk.length;
+        controller.enqueue(chunk);
+      },
+    });
+    const response = await h.request(USER_A, '/v1/sync/push', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    expect(response.status).toBe(413);
+  });
+
   it('still accepts a small body', async () => {
     const response = await h.request(USER_A, '/v1/photo-analyses/55555555-5555-4555-8555-555555555551/resolve', {
       method: 'POST',

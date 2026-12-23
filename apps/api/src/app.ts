@@ -4,6 +4,7 @@
  * inside a transaction that declares the caller so RLS applies.
  */
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { Pool } from 'pg';
 import { MATCH_THRESHOLD, pullResponse, pushRequest } from '@nt/core';
 import { bearerToken, verifyToken, type AuthConfig, type AuthenticatedUser } from './auth';
@@ -69,6 +70,17 @@ export function createApp(deps: AppDeps) {
     c.set('user', user);
     await next();
   });
+
+  // A chunked body declares no length, so also count the bytes as they are read.
+  app.use(
+    '/v1/*',
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: () => {
+        throw new ApiError('payload_too_large', `bodies are limited to ${MAX_BODY_BYTES} bytes`);
+      },
+    }),
+  );
 
   app.get('/v1/foods/search', async (c) => {
     const user = c.get('user');
