@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/api/src/server.ts: the sweeper only starts when photo storage is configured, so without it expired idempotency keys are never purged. Purge them on the same interval either way. Test: apps/api/test/retention.test.ts.
 - [ ] fix: apps/mobile/app/scan.tsx `lookup`: the fetch has no timeout, so a stalled connection leaves "Looking it up…" showing and blocks further scans. Abort after 15 s; the existing catch already shows the right copy. Test: scan-screen.test.tsx.
 - [ ] fix: apps/mobile/app/scan.tsx `lookup`: a 429 says "Check your connection". Say there were too many lookups and to wait a minute. Test: scan-screen.test.tsx.
 - [ ] fix: apps/mobile/app/(tabs)/settings.tsx: Export and Delete can be tapped again while `busy`, which starts a second request. Disable both while `busy !== null`. Test: settings-screen.test.tsx.

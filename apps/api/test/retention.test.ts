@@ -169,6 +169,19 @@ describe('the scheduled sweep', () => {
     stop();
   });
 
+  it('still purges expired idempotency keys when photo storage is not configured', async () => {
+    await withService(h.pool, (sql) =>
+      sql.query(
+        `insert into idempotency_key (user_id, key, response, created_at)
+         values ($1, 'no-store-key', '{}', now() - interval '48 hours')`,
+        [USER_A],
+      ),
+    );
+    const report = await runRetentionSweep(h.pool, undefined);
+    expect(report).toMatchObject({ abandoned: 0, deleted: 0, failed: 0 });
+    expect(report.idempotencyPurged).toBeGreaterThan(0);
+  });
+
   it('reports a failed run and keeps its schedule going', async () => {
     let attempts = 0;
     const brokenPool = {

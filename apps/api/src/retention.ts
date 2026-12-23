@@ -26,7 +26,11 @@ export interface RetentionReport {
   idempotencyPurged: number;
 }
 
-export async function runRetentionSweep(pool: Pool, store: ImageStore, now = new Date()): Promise<RetentionReport> {
+export async function runRetentionSweep(pool: Pool, store: ImageStore | undefined, now = new Date()): Promise<RetentionReport> {
+  // Without photo storage there are no images to expire, but idempotency keys still pile up.
+  if (!store) {
+    return { abandoned: 0, deleted: 0, failed: 0, idempotencyPurged: await withService(pool, purgeExpired) };
+  }
   const sweep = await withService(pool, (sql) => sweepExpiredImages(sql, now));
 
   let deleted = 0;
@@ -54,7 +58,7 @@ export async function runRetentionSweep(pool: Pool, store: ImageStore, now = new
  */
 export function startRetentionSweeper(
   pool: Pool,
-  store: ImageStore,
+  store: ImageStore | undefined,
   options: { intervalMs?: number; onReport?: (report: RetentionReport) => void; onError?: (error: unknown) => void } = {},
 ): () => void {
   let running = false;

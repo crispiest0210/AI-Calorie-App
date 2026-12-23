@@ -56,14 +56,12 @@ const app = createApp({
 });
 
 // Counts only: no paths, ids or content in server logs (spec 2.8).
-const stopSweeper = images
-  ? startRetentionSweeper(pool, images, {
-      onReport: (report) => {
-        if (report.abandoned + report.deleted + report.failed + report.idempotencyPurged > 0) console.info('retention sweep', report);
-      },
-      onError: () => console.error('retention sweep failed'),
-    })
-  : () => undefined;
+const stopSweeper = startRetentionSweeper(pool, images, {
+  onReport: (report) => {
+    if (report.abandoned + report.deleted + report.failed + report.idempotencyPurged > 0) console.info('retention sweep', report);
+  },
+  onError: () => console.error('retention sweep failed'),
+});
 
 const rawPort = process.env.PORT ?? '8787';
 const port = /^\d+$/.test(rawPort) ? Number(rawPort) : Number.NaN;
