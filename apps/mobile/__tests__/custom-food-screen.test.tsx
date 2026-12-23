@@ -126,6 +126,7 @@ describe('CustomFoodScreen', () => {
     typeInto('Energy', '9000');
     fireEvent.press(saveButton());
     expect(screen.getByText(/^Check those numbers/)).toBeTruthy();
+    expect(screen.getByRole('alert')).toHaveTextContent(/^Check those numbers/);
     typeInto('Energy', '480');
     expect(screen.queryByText(/^Check those numbers/)).toBeNull();
   });

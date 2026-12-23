@@ -140,7 +140,7 @@ export default function CustomFoodScreen() {
           </Text>
         )}
         {error !== null && (
-          <Text variant="label" tone="over">
+          <Text variant="label" tone="over" accessibilityRole="alert">
             {error}
           </Text>
         )}
