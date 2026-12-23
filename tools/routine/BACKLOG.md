@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/sign-in.tsx: errors are not announced to screen readers. Add `accessibilityRole="alert"` as quick-add does. Test: sign-in-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: the save error is not announced to screen readers, though the hint is. Same fix. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/amount.tsx: the "cannot be resolved" reason is not announced to screen readers. Same fix. Test: amount-screen.test.tsx.
 - [ ] fix: apps/mobile/app/recipe/[id].tsx: the ingredient Remove control is bare text, smaller than the 44 pt target. Use the Pressable pattern from water.tsx. Test: recipe-screen.test.tsx.

@@ -111,6 +111,7 @@ describe('SignInScreen', () => {
     expect(screen.queryByText(/The code has six digits/)).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('That code has expired.')).toBeTruthy();
+    expect(screen.getByRole('alert')).toHaveTextContent('That code has expired.');
     expect(mockBack).not.toHaveBeenCalled();
   });
 

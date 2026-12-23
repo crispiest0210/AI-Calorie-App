@@ -132,7 +132,7 @@ export default function SignInScreen() {
         )}
 
         {error !== null && (
-          <Text variant="label" tone="over">
+          <Text variant="label" tone="over" accessibilityRole="alert">
             {error}
           </Text>
         )}
