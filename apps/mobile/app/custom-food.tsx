@@ -59,7 +59,11 @@ export default function CustomFoodScreen() {
     ? 'One of the amounts is not a number yet.'
     : basis === 'per_serving' && servingGrams.trim() !== '' && (serving === null || !isPositive(serving))
       ? 'Serving weight must be greater than zero.'
-      : null;
+      : name.trim() === '' && parsed.energy_kcal !== null
+        ? 'Add a name for this food.'
+        : name.trim() !== '' && parsed.energy_kcal === null
+          ? 'Energy is needed.'
+          : null;
 
   const save = () => {
     if (!canSave) return;

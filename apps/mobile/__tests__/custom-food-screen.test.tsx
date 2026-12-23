@@ -73,6 +73,15 @@ describe('CustomFoodScreen', () => {
     expect(screen.getByText('One of the amounts is not a number yet.')).toBeTruthy();
   });
 
+  it('says what is missing when only the name or only the energy is filled', () => {
+    render(<CustomFoodScreen />);
+    typeInto('Energy', '200');
+    expect(screen.getByText('Add a name for this food.')).toBeTruthy();
+    typeInto('Energy', '');
+    typeInto('Name', 'Granola');
+    expect(screen.getByText('Energy is needed.')).toBeTruthy();
+  });
+
   it('does not need a serving weight for per-100 g labels', () => {
     render(<CustomFoodScreen />);
     fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));
