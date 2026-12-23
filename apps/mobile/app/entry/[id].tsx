@@ -39,6 +39,7 @@ export default function EntryDetailScreen() {
   const food = useDbQuery((database) => (entry?.foodId == null ? null : foodsRepo.foodDetail(database, entry.foodId)), [entry?.foodId]);
   const [amount, setAmount] = useState<string | null>(null);
   const [deletedHere, setDeletedHere] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   if (entry === null) {
     return (
@@ -82,14 +83,21 @@ export default function EntryDetailScreen() {
 
   const saveAmount = () => {
     if (!dirty || parsed === null) return;
+    setSaveError(null);
     if (entry.entryKind === 'quick_add') {
       entriesRepo.updateEntry(db, entry.id, { amountValue: parsed, nutrientsAbsolute: { ...contributed, energy_kcal: parsed } });
       setAmount(null);
       return;
     }
-    if (food === null) return;
+    if (food === null) {
+      setSaveError('This food is no longer available, so the amount cannot be changed.');
+      return;
+    }
     const resolved = resolveGrams({ value: parsed, unit: entry.amountUnit, portionId: entry.portionId }, food);
-    if (!resolved.ok) return;
+    if (!resolved.ok) {
+      setSaveError('That amount cannot be converted to grams for this food.');
+      return;
+    }
     entriesRepo.updateEntry(db, entry.id, {
       amountValue: parsed,
       grams: resolved.grams,
@@ -123,7 +131,10 @@ export default function EntryDetailScreen() {
         <NumberField
           label={entry.entryKind === 'quick_add' ? 'Energy' : `Amount (${entry.portionLabel ?? entry.amountUnit})`}
           value={value}
-          onChange={setAmount}
+          onChange={(next) => {
+            setSaveError(null);
+            setAmount(next);
+          }}
           suffix={entry.entryKind === 'quick_add' ? 'cal' : entry.amountUnit}
           step={entry.amountUnit === 'portion' ? 1 : 10}
         />
@@ -136,6 +147,11 @@ export default function EntryDetailScreen() {
         {hint !== null && (
           <Text variant="label" tone="danger" accessibilityRole="alert">
             {hint}
+          </Text>
+        )}
+        {saveError !== null && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            {saveError}
           </Text>
         )}
         {dirty && <Button label="Save amount" onPress={saveAmount} />}

@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/entry/[id].tsx `saveAmount`: if the food is gone or the unit does not resolve, Save does nothing. Say why. Test: entry-detail-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: the save error stays on screen after the user edits the field it complained about. Clear it on any change. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: Save is disabled with no reason when the name or energy is missing but other fields are filled. Extend `hint`. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/quick-add.tsx: typing only a macro leaves Add disabled with no reason. Say energy is needed. Test: quick-add.test.tsx.

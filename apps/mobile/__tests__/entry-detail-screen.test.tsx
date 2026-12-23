@@ -165,6 +165,18 @@ describe('EntryDetailScreen', () => {
     expect(patch.nutrientsAbsolute).toEqual({ energy_kcal: '450', protein_g: '10' });
   });
 
+  it('says why Save did nothing when the food is gone, and clears it on the next edit', () => {
+    mockEntry = makeEntry();
+    mockFood = null;
+    render(<EntryDetailScreen />);
+    fireEvent.changeText(screen.getByLabelText('Amount (g)'), '80');
+    fireEvent.press(screen.getByRole('button', { name: 'Save amount' }));
+    expect(screen.getByText('This food is no longer available, so the amount cannot be changed.')).toBeTruthy();
+    expect(mockUpdateEntry).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByLabelText('Amount (g)'), '90');
+    expect(screen.queryByText(/no longer available/)).toBeNull();
+  });
+
   it('changes the meal slot', () => {
     render(<EntryDetailScreen />);
     fireEvent.press(screen.getByText('Dinner'));
