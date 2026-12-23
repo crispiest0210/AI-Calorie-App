@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/custom-food.tsx: the save error stays on screen after the user edits the field it complained about. Clear it on any change. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: Save is disabled with no reason when the name or energy is missing but other fields are filled. Extend `hint`. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/quick-add.tsx: typing only a macro leaves Add disabled with no reason. Say energy is needed. Test: quick-add.test.tsx.
 - [ ] fix: apps/mobile/app/(tabs)/settings.tsx: "Last synced" shows only a time, so yesterday's sync looks like today's. Include the day when it is not today. Test: settings-screen.test.tsx.

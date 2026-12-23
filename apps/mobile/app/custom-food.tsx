@@ -37,6 +37,14 @@ export default function CustomFoodScreen() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
+  // The save error described the old values, so any edit clears it.
+  const edit =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      setError(null);
+      set(value);
+    };
+
   const parsed = Object.fromEntries(FIELDS.map((code) => [code, parseUserNumber(values[code] ?? '')])) as Record<(typeof FIELDS)[number], string | null>;
   // Half-typed text (".") is neither a value nor blank, so it blocks saving rather than being dropped.
   const halfTyped = FIELDS.some((code) => parsed[code] === null && (values[code] ?? '').trim() !== '');
@@ -91,8 +99,8 @@ export default function CustomFoodScreen() {
   return (
     <Screen>
       <Card style={{ gap: spacing.lg }}>
-        <LabelledTextInput label="Name" value={name} onChangeText={setName} placeholder="Oat granola" autoFocus />
-        <LabelledTextInput label="Brand (optional)" value={brand} onChangeText={setBrand} placeholder="Acme" />
+        <LabelledTextInput label="Name" value={name} onChangeText={edit(setName)} placeholder="Oat granola" autoFocus />
+        <LabelledTextInput label="Brand (optional)" value={brand} onChangeText={edit(setBrand)} placeholder="Acme" />
         <SegmentedControl
           label="Label values are"
           options={[
@@ -100,12 +108,12 @@ export default function CustomFoodScreen() {
             { value: 'per_100g', label: 'Per 100 g' },
           ]}
           value={basis}
-          onChange={setBasis}
+          onChange={edit(setBasis)}
         />
         {basis === 'per_serving' && (
           <>
-            <NumberField label="Serving weight" value={servingGrams} onChange={setServingGrams} suffix="g" step={5} />
-            <LabelledTextInput label="Serving name (optional)" value={servingLabel} onChangeText={setServingLabel} placeholder="1 bar" />
+            <NumberField label="Serving weight" value={servingGrams} onChange={edit(setServingGrams)} suffix="g" step={5} />
+            <LabelledTextInput label="Serving name (optional)" value={servingLabel} onChangeText={edit(setServingLabel)} placeholder="1 bar" />
           </>
         )}
       </Card>
@@ -117,7 +125,7 @@ export default function CustomFoodScreen() {
             key={code}
             label={`${NUTRIENT_DEFS[code].displayName}${code === 'energy_kcal' ? '' : ' (optional)'}`}
             value={values[code] ?? ''}
-            onChange={(next) => setValues((prev) => ({ ...prev, [code]: next }))}
+            onChange={edit((next: string) => setValues((prev) => ({ ...prev, [code]: next })))}
             suffix={NUTRIENT_DEFS[code].unit}
             step={code === 'energy_kcal' ? 10 : code === 'sodium_mg' ? 50 : 1}
           />

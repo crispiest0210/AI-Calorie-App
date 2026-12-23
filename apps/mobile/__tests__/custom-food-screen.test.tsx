@@ -110,6 +110,17 @@ describe('CustomFoodScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('clears the save error once the user edits a field', () => {
+    render(<CustomFoodScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));
+    typeInto('Name', 'Typo bar');
+    typeInto('Energy', '9000');
+    fireEvent.press(saveButton());
+    expect(screen.getByText(/^Check those numbers/)).toBeTruthy();
+    typeInto('Energy', '480');
+    expect(screen.queryByText(/^Check those numbers/)).toBeNull();
+  });
+
   it('asks the user to wait while the food catalog is still loading', () => {
     mockReleaseId = null;
     render(<CustomFoodScreen />);
