@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/photo-review.tsx `confirm`: `mealSlot` from the route is cast, not checked, so a bad value is stored. Validate against `MEAL_SLOTS` as amount.tsx does. Test: photo-review-screen.test.tsx.
 - [ ] fix: apps/api/src/server.ts: an unparseable `MIN_APP_VERSION` silently turns the version gate off. Refuse to start instead, as `authConfigFromEnv` does for a short secret. Put the check in a function that can be tested. Test: app-version.test.ts.
 - [ ] fix: apps/api/src/server.ts: shutdown ends the pool while requests are still in flight, and a second signal calls `pool.end()` twice, which rejects. End the pool in the `server.close` callback, once. Extract the handler so it can be tested.
 - [ ] fix: apps/mobile/app/entry/[id].tsx `saveAmount`: if the food is gone or the unit does not resolve, Save does nothing. Say why. Test: entry-detail-screen.test.tsx.

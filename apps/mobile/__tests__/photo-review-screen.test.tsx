@@ -186,6 +186,15 @@ describe('PhotoReviewScreen', () => {
     expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ grams: '150', gramsProvenance: 'ai_adjusted' });
   });
 
+  it('logs to lunch when the meal slot param is not a real slot', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    mockParams = { ...mockParams, mealSlot: 'brunch' };
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm and log' }));
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ mealSlot: 'lunch' });
+  });
+
   it('stamps entries at a valid time when the date param is not a real date', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockParams = { ...mockParams, date: '2020-13-45' };

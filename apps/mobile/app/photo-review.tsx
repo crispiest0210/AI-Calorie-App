@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { formatEnergy, formatGrams, formatRange, instantForLogging, isLocalDate, type MealSlot } from '@nt/core';
+import { MEAL_SLOTS, formatEnergy, formatGrams, formatRange, instantForLogging, isLocalDate, type MealSlot } from '@nt/core';
 import { entries as entriesRepo, foods as foodsRepo } from '@nt/db';
 import { useUiStore } from '@/state/ui';
 import { useDb, useDbQuery } from '@/db/provider';
@@ -90,7 +90,7 @@ export default function PhotoReviewScreen() {
         foodId: entry.foodId,
         foodName: entry.foodName,
         sourceReleaseId: entry.sourceReleaseId,
-        mealSlot: (params.mealSlot as MealSlot | undefined) ?? 'lunch',
+        mealSlot: MEAL_SLOTS.includes(params.mealSlot as MealSlot) ? (params.mealSlot as MealSlot) : 'lunch',
         amountValue: entry.grams,
         amountUnit: 'g',
         grams: entry.grams,
