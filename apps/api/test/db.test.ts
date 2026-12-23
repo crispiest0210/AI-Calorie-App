@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { withService, withUser } from '../src/db';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createPool, withService, withUser } from '../src/db';
 import { remember, replay } from '../src/idempotency';
 import { startHarness, USER_A, USER_B, type Harness } from './harness';
 
@@ -72,5 +72,16 @@ describe('type parsers', () => {
       sql.query<{ n: unknown; big: unknown }>(`select 0.1::numeric + 0.2::numeric as n, 42::int8 as big`),
     );
     expect(rows[0]).toEqual({ n: '0.3', big: 42 });
+  });
+});
+
+describe('createPool', () => {
+  it('survives an idle client error instead of crashing the process', async () => {
+    const pool = createPool({ connectionString: 'postgres://u:p@127.0.0.1:1/none' });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => pool.emit('error', new Error('terminated unexpectedly'))).not.toThrow();
+    expect(spy).toHaveBeenCalledWith('pg pool error: terminated unexpectedly');
+    spy.mockRestore();
+    await pool.end();
   });
 });

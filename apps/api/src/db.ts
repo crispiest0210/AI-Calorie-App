@@ -21,7 +21,13 @@ export interface DbConfig {
 }
 
 export function createPool(config: DbConfig): Pool {
-  return new Pool({ connectionString: config.connectionString, max: 10 });
+  const pool = new Pool({ connectionString: config.connectionString, max: 10 });
+  // An idle client that Postgres drops emits `error` on the pool; with no
+  // listener Node throws it and the server dies. Log the message only.
+  pool.on('error', (error) => {
+    console.error(`pg pool error: ${error.message}`);
+  });
+  return pool;
 }
 
 export type Sql = PoolClient;
