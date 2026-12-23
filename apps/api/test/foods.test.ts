@@ -112,7 +112,7 @@ describe('lookupBarcode', () => {
   });
 
   it('answers a cached miss without asking upstream again', async () => {
-    const sql = { query: async () => ({ rows: [{ food_id: null, not_found: true }] }) } as unknown as Sql;
+    const sql = { query: async () => ({ rows: [{ food_id: null, not_found: true, fresh: true }] }) } as unknown as Sql;
     const fetchUpstream = vi.fn(async () => null);
     expect(await lookupBarcode(sql, '3017620422003', { fetchUpstream })).toBeNull();
     expect(fetchUpstream).not.toHaveBeenCalled();

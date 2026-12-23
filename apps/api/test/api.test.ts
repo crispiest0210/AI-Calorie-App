@@ -134,6 +134,27 @@ describe('barcode', () => {
     }
   });
 
+  it('asks the upstream again when a remembered miss is over 30 days old', async () => {
+    let calls = 0;
+    const solo = await startHarness({
+      fetchBarcode: async () => {
+        calls += 1;
+        return null;
+      },
+    });
+    try {
+      await solo.pool.query(
+        `insert into barcode_cache (gtin, provider, not_found, looked_up) values ('1234567890123','off',true, now() - interval '31 days')`,
+      );
+      expect((await solo.request(USER_A, '/v1/foods/barcode/1234567890123')).status).toBe(404);
+      expect(calls).toBe(1);
+      expect((await solo.request(USER_A, '/v1/foods/barcode/1234567890123')).status).toBe(404);
+      expect(calls).toBe(1);
+    } finally {
+      await solo.stop();
+    }
+  });
+
   it("does not cache or serve one user's custom food under its barcode", async () => {
     const solo = await startHarness({ fetchBarcode: async () => null });
     try {

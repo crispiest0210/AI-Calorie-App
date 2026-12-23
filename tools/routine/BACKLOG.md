@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/api/src/routes/foods.ts `lookupBarcode`: a barcode miss is cached forever, so a product added upstream later is never found. Ignore misses whose `looked_up` is over 30 days old. Test: apps/api/test/api.test.ts ("barcode").
 - [ ] fix: apps/api/src/routes/foods.ts `lookupBarcode`: caching a catalog hit over an old miss leaves `not_found` true, so the next scan still misses. Reset it in the upsert. Test: apps/api/test/api.test.ts ("barcode").
 - [ ] fix: apps/api/src/vision/claude.ts: a dropped connection is an `APIError` with no status, so the message reads "returned undefined". Handle `APIConnectionError` separately. Test: vision.test.ts.
 - [ ] fix: apps/mobile/app/photo-review.tsx `confirm`: `mealSlot` from the route is cast, not checked, so a bad value is stored. Validate against `MEAL_SLOTS` as amount.tsx does. Test: photo-review-screen.test.tsx.

@@ -139,11 +139,12 @@ export async function lookupBarcode(sql: Sql, rawGtin: string, options: BarcodeL
   const gtin = normalizeGtin(rawGtin);
   if (gtin === null) throw new ApiError('validation_failed', 'not a barcode');
 
-  const cached = await sql.query<{ food_id: string | null; not_found: boolean }>(
-    'select food_id, not_found from barcode_cache where gtin = $1',
+  const cached = await sql.query<{ food_id: string | null; not_found: boolean; fresh: boolean }>(
+    `select food_id, not_found, looked_up > now() - interval '30 days' as fresh from barcode_cache where gtin = $1`,
     [gtin],
   );
-  if (cached.rows[0]?.not_found === true) return null;
+  // A miss older than 30 days is asked again: the product may have been added upstream since.
+  if (cached.rows[0]?.not_found === true && cached.rows[0].fresh) return null;
   if (cached.rows[0]?.food_id != null) return detail(sql, cached.rows[0].food_id);
 
   const local = await sql.query<{ id: string }>(
