@@ -56,6 +56,13 @@ describe('HttpTransport', () => {
     expect(error).toMatchObject({ kind: 'server', status: 502, message: 'server returned 502' });
   });
 
+  it('turns an unreadable or wrongly shaped 200 body into a server error without raw parser text', async () => {
+    const notJson = await kindOf(transport((async () => new Response('<html>')) as typeof fetch).pull(0));
+    expect(notJson).toMatchObject({ kind: 'server', status: 200, message: 'the server sent an unreadable response' });
+    const wrongShape = await kindOf(transport((async () => new Response('{"changes":"x"}')) as typeof fetch).pull(0));
+    expect(wrongShape).toMatchObject({ kind: 'server', status: 200, message: 'the server sent an unexpected response' });
+  });
+
   it('reports offline for network failures and timeout for aborts', async () => {
     const offline = await kindOf(transport((async () => { throw new TypeError('fail'); }) as typeof fetch).pull(0));
     expect(offline.kind).toBe('offline');

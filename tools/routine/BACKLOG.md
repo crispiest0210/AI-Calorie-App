@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: packages/db/src/sync/transport.ts `call`: a 200 with a malformed body throws a raw SyntaxError or ZodError whose text reaches the user. Throw `SyncError('server', …)`. Test: transport.test.ts.
 - [ ] fix: apps/mobile/app/sign-in.tsx: errors are not announced to screen readers. Add `accessibilityRole="alert"` as quick-add does. Test: sign-in-screen.test.tsx.
 - [ ] fix: apps/mobile/app/custom-food.tsx: the save error is not announced to screen readers, though the hint is. Same fix. Test: custom-food-screen.test.tsx.
 - [ ] fix: apps/mobile/app/amount.tsx: the "cannot be resolved" reason is not announced to screen readers. Same fix. Test: amount-screen.test.tsx.

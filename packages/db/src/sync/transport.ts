@@ -84,9 +84,14 @@ export class HttpTransport implements Transport {
         json = await response.json();
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') throw networkError(error);
-        throw error;
+        throw new SyncError('server', 'the server sent an unreadable response', response.status);
       }
-      return parse(json);
+      // A body that is not the shape we expect must not leak a raw ZodError to the UI.
+      try {
+        return parse(json);
+      } catch {
+        throw new SyncError('server', 'the server sent an unexpected response', response.status);
+      }
     } finally {
       clearTimeout(timeout);
     }
