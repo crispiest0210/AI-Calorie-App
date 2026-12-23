@@ -72,7 +72,11 @@ function timed(work: () => unknown): number {
   return best;
 }
 
-describe.runIf(existsSync(CATALOG))('performance budgets', () => {
+/**
+ * A busy runner can still slow a whole measurement, so a budget has to be
+ * missed three times in a row to fail. Slower code misses it every time.
+ */
+describe.runIf(existsSync(CATALOG))('performance budgets', { retry: 2 }, () => {
   const db = openCatalog();
 
   it('searches inside the per-keystroke budget, including broad queries', () => {

@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # claude/ship-*: tools/routine/ship.sh tests commits there before main moves.
+    branches: [main, 'claude/ship-*']
 
 jobs:
   check:
