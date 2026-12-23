@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: packages/db/src/sync/transport.ts `call`: the timeout is cleared once headers arrive, so a stalled body hangs sync forever. Keep it armed until the body is read. Test: transport.test.ts.
 - [ ] fix: apps/mobile/app/entry/[id].tsx: a blank, zero or half-typed amount hides Save without a reason. Show the same kind of hint quick-add does. Test: entry-detail-screen.test.tsx.
 - [ ] fix: apps/api/src/routes/foods.ts `lookupBarcode`: a barcode miss is cached forever, so a product added upstream later is never found. Ignore misses whose `looked_up` is over 30 days old. Test: apps/api/test/api.test.ts ("barcode").
 - [ ] fix: apps/api/src/routes/foods.ts `lookupBarcode`: caching a catalog hit over an old miss leaves `not_found` true, so the next scan still misses. Reset it in the upsert. Test: apps/api/test/api.test.ts ("barcode").

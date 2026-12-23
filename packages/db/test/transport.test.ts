@@ -67,4 +67,32 @@ describe('HttpTransport', () => {
     const timeout = await kindOf(transport(hang).pull(0));
     expect(timeout.kind).toBe('timeout');
   });
+
+  it('times out when the headers arrive but the body stalls', async () => {
+    const stalled = ((_url: string, init: RequestInit) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+          }),
+      })) as unknown as typeof fetch;
+    const error = await kindOf(transport(stalled).pull(0));
+    expect(error.kind).toBe('timeout');
+  });
+
+  it('times out when the headers arrive but the body stalls', async () => {
+    const stalled = ((_url: string, init: RequestInit) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+          }),
+      })) as unknown as typeof fetch;
+    const error = await kindOf(transport(stalled).pull(0));
+    expect(error.kind).toBe('timeout');
+  });
 });

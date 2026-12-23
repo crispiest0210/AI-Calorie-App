@@ -39,6 +39,11 @@ const PROBLEM_TO_KIND: Partial<Record<ProblemCode, SyncErrorKind>> = {
   upgrade_required: 'upgrade_required',
 };
 
+function networkError(error: unknown): SyncError {
+  const aborted = error instanceof Error && error.name === 'AbortError';
+  return new SyncError(aborted ? 'timeout' : 'offline', aborted ? 'the request timed out' : 'no connection');
+}
+
 export class HttpTransport implements Transport {
   constructor(private readonly options: HttpTransportOptions) {}
 
@@ -50,32 +55,41 @@ export class HttpTransport implements Transport {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.options.timeoutMs ?? 30_000);
 
-    let response: Response;
     try {
-      response = await fetchImpl(`${this.options.baseUrl}${path}`, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${token}`,
-          'X-App-Version': this.options.appVersion,
-          ...(init.headers ?? {}),
-        },
-      });
-    } catch (error) {
-      const aborted = error instanceof Error && error.name === 'AbortError';
-      throw new SyncError(aborted ? 'timeout' : 'offline', aborted ? 'the request timed out' : 'no connection');
+      let response: Response;
+      try {
+        response = await fetchImpl(`${this.options.baseUrl}${path}`, {
+          ...init,
+          signal: controller.signal,
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${token}`,
+            'X-App-Version': this.options.appVersion,
+            ...(init.headers ?? {}),
+          },
+        });
+      } catch (error) {
+        throw networkError(error);
+      }
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const problem = problemDetails.safeParse(body);
+        const kind = problem.success ? (PROBLEM_TO_KIND[problem.data.code] ?? 'server') : 'server';
+        throw new SyncError(kind, problem.success ? problem.data.title : `server returned ${response.status}`, response.status);
+      }
+      // The timer stays armed until the body is read: a stalled body must time out too.
+      let json: unknown;
+      try {
+        json = await response.json();
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') throw networkError(error);
+        throw error;
+      }
+      return parse(json);
     } finally {
       clearTimeout(timeout);
     }
-
-    if (!response.ok) {
-      const body = await response.json().catch(() => null);
-      const problem = problemDetails.safeParse(body);
-      const kind = problem.success ? (PROBLEM_TO_KIND[problem.data.code] ?? 'server') : 'server';
-      throw new SyncError(kind, problem.success ? problem.data.title : `server returned ${response.status}`, response.status);
-    }
-    return parse(await response.json());
   }
 
   push(request: PushRequest, idempotencyKey: string): Promise<PushResponse> {
