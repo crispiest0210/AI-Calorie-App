@@ -411,6 +411,15 @@ describe('logging', () => {
     expect(entries.entryById(db, id)).toMatchObject({ grams: '150', mealSlot: 'lunch', amountUnit: 'g' });
   });
 
+  it('edits the unit and provenance of an entry and re-queues it', () => {
+    const { db, rice } = seeded();
+    const id = logRice(db, rice, '150');
+    const queued = outbox.pendingCount(db);
+    entries.updateEntry(db, id, { amountUnit: 'ml', gramsProvenance: 'ai_estimate' });
+    expect(entries.entryById(db, id)).toMatchObject({ amountUnit: 'ml', gramsProvenance: 'ai_estimate', grams: '150' });
+    expect(outbox.pendingCount(db)).toBeGreaterThan(queued);
+  });
+
   it('ignores deleting an unknown or already-deleted entry instead of queueing a tombstone', () => {
     const { db, rice } = seeded();
     const id = logRice(db, rice, '150');

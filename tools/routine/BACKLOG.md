@@ -17,7 +17,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/mobile/app/entry/[id].tsx: lines 98-99 and 122 are uncovered. Read them, then test. Test: entry-screen test.
 - [ ] test: apps/mobile/src/db/provider.tsx: lines 55-56 are uncovered (open failure). Read them, then test. Test: provider test.
 - [ ] test: apps/mobile/src/sync/provider.tsx: lines 39-40 are uncovered. Read them, then test. Test: sync provider test.
-- [ ] test: packages/db/src/repositories/entries.ts: branches 244-247 are uncovered. Read them, then test. Test: packages/db/test/repositories.test.ts.
 - [ ] docs: README.md "Status": the AUD paragraph is one block of about 30 lines. Turn it into a table (finding, state, what is left) without changing any claim.
 
 ## Blocked
