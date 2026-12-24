@@ -7,8 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/mobile/app/log.tsx: picking a meal category filters the list, and tapping it again clears the filter. Test: log-screen.test.tsx.
-- [ ] test: apps/mobile/app/amount.tsx: changing unit converts the typed amount so the grams stay the same. Test: amount-screen.test.tsx.
 - [ ] test: apps/api/src/routes/foods.ts: an upstream barcode hit is returned to the caller. Test: apps/api/test/api.test.ts ("barcode").
 - [ ] test: packages/db/src/sync/engine.ts: lines 66-68 and 100-102 (the batch/outbox bookkeeping around a failed or partial push) are uncovered. Read them, then test them. Test: packages/db/test/ (sync engine test).
 - [ ] test: packages/db/src/sync/apply.ts: branches 37-38, 59-60, 117 (conflict handling on pull) are uncovered; a wrong branch would drop remote edits. Test: packages/db/test/.

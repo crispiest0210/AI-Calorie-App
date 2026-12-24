@@ -18,6 +18,7 @@ let mockLast: unknown = null;
 let mockDetail: unknown = null;
 let mockRecents: unknown[] = [];
 let mockMine: unknown[] = [];
+let mockCategoryFoods: unknown[] = [];
 
 jest.mock('@/db/provider', () => ({
   useDb: () => ({ marker: 'db' }),
@@ -59,8 +60,8 @@ jest.mock('@nt/db', () => ({
     recentFoods: () => mockRecents,
     frequentFoods: () => [],
     myFoods: () => mockMine,
-    mealCategories: () => [],
-    foodsInCategory: () => [],
+    mealCategories: () => [{ category: 'Pasta', count: 1, featured: true }],
+    foodsInCategory: () => mockCategoryFoods,
     lastAmountFor: () => mockLast,
     foodDetail: () => mockDetail,
   },
@@ -93,6 +94,7 @@ describe('LogSheet', () => {
     mockDetail = null;
     mockRecents = [oats];
     mockMine = [];
+    mockCategoryFoods = [];
   });
 
   it('shows the empty state when the selected tab has nothing', () => {
@@ -137,6 +139,19 @@ describe('LogSheet', () => {
     render(<LogSheet />);
     fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
     expect(mockReplace).toHaveBeenCalledWith({ pathname, params: { mealSlot: 'dinner', date: '2026-03-02' } });
+  });
+
+  it('lists a meal category when it is picked and clears the filter on a second tap', () => {
+    mockCategoryFoods = [{ id: 'food-2', name: 'Lasagne', brand: null, qualityTier: 'reference', energyPer100g: 150 }];
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Meals' }));
+    expect(screen.queryByText(/Lasagne/)).toBeNull();
+    fireEvent.press(screen.getByRole('radio', { name: /^Pasta/ }));
+    expect(screen.getByRole('radio', { name: /^Pasta/ }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByText(/Lasagne/)).toBeTruthy();
+    fireEvent.press(screen.getByRole('radio', { name: /^Pasta/ }));
+    expect(screen.getByRole('radio', { name: /^Pasta/ }).props.accessibilityState.selected).toBe(false);
+    expect(screen.queryByText(/Lasagne/)).toBeNull();
   });
 
   it('opens the amount screen for a recent that was never logged', () => {
