@@ -3,7 +3,7 @@
  * this screen only has to deal with what makes it a recipe: its ingredients
  * and its yield.
  */
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatEnergy, formatGrams } from '@nt/core';
 import { foods as foodsRepo, recipes as recipesRepo } from '@nt/db';
@@ -52,15 +52,15 @@ export default function RecipesScreen() {
         </Card>
       ) : (
         list.map((recipe) => (
-          <Card key={recipe.id} style={{ gap: spacing.xs }}>
-            <Text
-              variant="heading"
-              accessibilityRole="button"
-              accessibilityHint="Opens the recipe"
-              onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
-            >
-              {recipe.name}
-            </Text>
+          <Pressable
+            key={recipe.id}
+            accessibilityRole="button"
+            accessibilityLabel={recipe.name}
+            accessibilityHint="Opens the recipe"
+            onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+          >
+          <Card style={{ gap: spacing.xs }}>
+            <Text variant="heading">{recipe.name}</Text>
             <Text variant="caption" tone="faint" numeric>
               {recipe.energyPer100g === null
                 ? 'No ingredients yet'
@@ -69,6 +69,7 @@ export default function RecipesScreen() {
                   }`}
             </Text>
           </Card>
+          </Pressable>
         ))
       )}
 

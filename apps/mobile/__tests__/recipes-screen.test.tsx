@@ -61,10 +61,10 @@ describe('RecipesScreen', () => {
     expect(screen.queryByText('Nothing yet.')).toBeNull();
   });
 
-  it('opens a recipe when its name is pressed', () => {
+  it('opens a recipe when its card is pressed', () => {
     mockRecipes = [{ id: 'a', name: 'Soup', energyPer100g: null, portions: [] }];
     render(<RecipesScreen />);
-    fireEvent.press(screen.getByText('Soup'));
+    fireEvent.press(screen.getByRole('button', { name: 'Soup' }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/recipe/[id]', params: { id: 'a' } });
   });
 
