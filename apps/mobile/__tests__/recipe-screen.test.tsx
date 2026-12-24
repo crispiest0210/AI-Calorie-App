@@ -3,7 +3,7 @@
  * clearing, ingredient edit/remove, per-serving figures and the incomplete
  * nutrient caveat, and the log/delete actions.
  */
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -115,7 +115,9 @@ describe('RecipeScreen', () => {
     fireEvent.changeText(grams, '0');
     expect(mockUpdateIngredient).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByRole('button', { name: 'Remove Carrot' }));
+    const remove = screen.getByRole('button', { name: 'Remove Carrot' });
+    expect(StyleSheet.flatten(remove.props.style).minHeight).toBeGreaterThanOrEqual(44);
+    fireEvent.press(remove);
     expect(mockRemoveIngredient).toHaveBeenCalledWith({ marker: 'db' }, 'r1', 'i1');
   });
 

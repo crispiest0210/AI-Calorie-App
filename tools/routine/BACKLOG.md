@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/recipe/[id].tsx: the ingredient Remove control is bare text, smaller than the 44 pt target. Use the Pressable pattern from water.tsx. Test: recipe-screen.test.tsx.
 - [ ] fix: apps/mobile/app/recipe/[id].tsx: a servings value of 0 or blank stays on screen but is silently not saved. Say it must be above zero. Test: recipe-screen.test.tsx.
 - [ ] fix: apps/mobile/app/recipes.tsx: the recipe name is bare text acting as a button, smaller than 44 pt. Make the whole card pressable. Test: recipes-screen.test.tsx.
 - [ ] fix: apps/mobile/app/water.tsx: adding a custom amount gives no haptic, unlike every other logging action. Call `successFeedback()`. Test: water-screen.test.tsx.

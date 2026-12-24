@@ -4,7 +4,7 @@
  * which is what makes a recipe traceable to the same sources as its parts.
  */
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   CORE_CODES,
@@ -18,7 +18,7 @@ import {
 } from '@nt/core';
 import { foods as foodsRepo, recipes as recipesRepo } from '@nt/db';
 import { useDb, useDbQuery } from '@/db/provider';
-import { spacing, useTheme } from '@/theme';
+import { MIN_TOUCH_TARGET, spacing, useTheme } from '@/theme';
 import { successFeedback } from '@/hooks/useHaptics';
 import { Card, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -115,15 +115,16 @@ export default function RecipeScreen() {
                   step={10}
                 />
               </View>
-              <Text
+              <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${ingredient.name}`}
-                variant="label"
-                tone="accent"
+                style={{ minHeight: MIN_TOUCH_TARGET, minWidth: MIN_TOUCH_TARGET, alignItems: 'flex-end', justifyContent: 'center' }}
                 onPress={() => recipesRepo.removeIngredient(db, recipe.id, ingredient.id)}
               >
-                Remove
-              </Text>
+                <Text variant="label" tone="accent">
+                  Remove
+                </Text>
+              </Pressable>
             </View>
           </View>
         ))}
