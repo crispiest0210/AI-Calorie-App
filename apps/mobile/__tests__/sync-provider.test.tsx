@@ -117,6 +117,27 @@ describe('SyncProvider', () => {
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('error|Sync failed|3'));
   });
 
+  it('does nothing and reports signed out when syncNow is called without a session', async () => {
+    mockSession = null;
+    let syncNow: () => Promise<void> = async () => {};
+    function Capture() {
+      syncNow = useSync().syncNow;
+      return null;
+    }
+    render(
+      <SyncProvider>
+        <Capture />
+        <Probe />
+      </SyncProvider>,
+    );
+    await act(async () => {
+      await syncNow();
+    });
+    expect(screen.getByTestId('status')).toHaveTextContent('signed_out||3');
+    expect(mockActiveSourceRelease).not.toHaveBeenCalled();
+    expect(mockSync).not.toHaveBeenCalled();
+  });
+
   it('syncs again when the app returns to the foreground', async () => {
     let onChange: (next: string) => void = () => {};
     const remove = jest.fn();
