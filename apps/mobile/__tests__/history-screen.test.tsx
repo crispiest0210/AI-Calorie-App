@@ -163,6 +163,13 @@ describe('HistoryScreen', () => {
     expect(screen.queryByText(/over target/)).toBeNull();
   });
 
+  it('opens the day tapped on the energy chart', () => {
+    mockEntries = [oats];
+    render(<HistoryScreen />);
+    fireEvent.press(screen.getByLabelText('Today, 800 calories'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/day/[date]', params: { date: today } });
+  });
+
   it('opens the tapped day', () => {
     mockEntries = [oats];
     render(<HistoryScreen />);

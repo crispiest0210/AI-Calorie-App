@@ -8,7 +8,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 ## Ready
 
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: lines 25, 28-29, 31 are uncovered. Read them, then test. Test: components tests.
-- [ ] test: apps/mobile/app/(tabs)/history.tsx: line 135 is uncovered. Read it, then test. Test: history test.
 - [ ] test: apps/mobile/app/entry/[id].tsx: lines 98-99 and 122 are uncovered. Read them, then test. Test: entry-screen test.
 - [ ] test: apps/mobile/src/db/provider.tsx: lines 55-56 are uncovered (open failure). Read them, then test. Test: provider test.
 - [ ] test: apps/mobile/src/sync/provider.tsx: lines 39-40 are uncovered. Read them, then test. Test: sync provider test.
