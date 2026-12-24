@@ -77,6 +77,27 @@ describe('applyRow', () => {
     expect(outbox.pendingCount(db)).toBe(0);
   });
 
+  it('serializes a food-based log entry and updates its per-100g map on a later pull', () => {
+    const { db } = freshDb();
+    const foodId = catalogFood(db, 'Oats', { energy_kcal: '380' });
+    const entry = {
+      id: ID, updatedAt: 5, deletedAt: null, localDate: '2026-03-01', loggedAt: 1000, tzOffsetMin: -480, mealSlot: 'lunch',
+      entryKind: 'food', foodId, amountValue: '50', amountUnit: 'g', portionId: null, grams: '50',
+      gramsProvenance: 'user', foodNameSnapshot: 'Oats', sourceReleaseId: RELEASE_ID,
+      nutrientsPer100g: { energy_kcal: '380' }, nutrientsAbsolute: null, note: null,
+    };
+    apply(db, { table: 'log_entry', row: entry } as never, 1);
+    let row = db.select().from(logEntry).get()!;
+    expect(JSON.parse(row.nutrientsPer100g!)).toEqual({ energy_kcal: '380' });
+    expect(row.nutrientsAbsolute).toBeNull();
+
+    apply(db, { table: 'log_entry', row: { ...entry, updatedAt: 9, nutrientsPer100g: { energy_kcal: '400' } } } as never, 2);
+    row = db.select().from(logEntry).get()!;
+    expect(JSON.parse(row.nutrientsPer100g!)).toEqual({ energy_kcal: '400' });
+    expect(row.nutrientsAbsolute).toBeNull();
+    expect(row.serverRev).toBe(2);
+  });
+
   it('replaces a recipe’s ingredients wholesale and updates its meta', () => {
     const { db } = freshDb();
     const base = catalogFood(db, 'Carrot', { energy_kcal: '41' });

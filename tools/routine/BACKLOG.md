@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: packages/db/src/sync/apply.ts: branches 37-38, 59-60, 117 (conflict handling on pull) are uncovered; a wrong branch would drop remote edits. Test: packages/db/test/.
 - [ ] test: packages/db/src/sync/transport.ts lines 101-106: `pull` and the push error path beyond the happy case. Check coverage, then test. Test: transport.test.ts.
 - [ ] test: apps/api/src/routes/sync.ts: lines 66-68, 75-78 and 154-155 are uncovered. Read them, then add request-level tests. Test: apps/api/test/api.test.ts.
 - [ ] test: apps/api/src/routes/foods.ts: lines 177-178 are uncovered. Read them, then test. Test: apps/api/test/api.test.ts.
