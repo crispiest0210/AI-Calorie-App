@@ -10,6 +10,7 @@ import { useUiStore } from '@/state/ui';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
 const mockLogFood = jest.fn();
 const mockAddIngredient = jest.fn();
 let mockParams: Record<string, string> = {};
@@ -24,7 +25,7 @@ jest.mock('@/db/provider', () => ({
 }));
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ push: mockPush, back: mockBack, replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace }),
 }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
@@ -84,6 +85,7 @@ describe('LogSheet', () => {
   beforeEach(() => {
     mockPush.mockClear();
     mockBack.mockClear();
+    mockReplace.mockClear();
     mockLogFood.mockClear();
     mockAddIngredient.mockClear();
     mockParams = { date: '2026-03-02', mealSlot: 'dinner' };
@@ -124,6 +126,17 @@ describe('LogSheet', () => {
     );
     expect(mockBack).toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Scan', '/scan'],
+    ['Photo', '/photo'],
+    ['Quick add', '/quick-add'],
+    ['New food', '/custom-food'],
+  ])('%s carries the meal and the viewed date', (label, pathname) => {
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('button', { name: new RegExp(`^${label}`) }));
+    expect(mockReplace).toHaveBeenCalledWith({ pathname, params: { mealSlot: 'dinner', date: '2026-03-02' } });
   });
 
   it('opens the amount screen for a recent that was never logged', () => {

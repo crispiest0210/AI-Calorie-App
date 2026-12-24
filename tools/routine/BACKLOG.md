@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/mobile/app/log.tsx: Scan, Photo, Quick add and New food must pass on the meal and the viewed date. Test: log-screen.test.tsx.
 - [ ] test: apps/mobile/app/log.tsx: picking a meal category filters the list, and tapping it again clears the filter. Test: log-screen.test.tsx.
 - [ ] test: apps/mobile/app/amount.tsx: changing unit converts the typed amount so the grams stay the same. Test: amount-screen.test.tsx.
 - [ ] test: apps/api/src/routes/foods.ts: an upstream barcode hit is returned to the caller. Test: apps/api/test/api.test.ts ("barcode").
