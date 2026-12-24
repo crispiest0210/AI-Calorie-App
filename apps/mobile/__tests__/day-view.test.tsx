@@ -123,6 +123,18 @@ describe('DayView', () => {
     expect(mockAddWater).toHaveBeenCalledWith({ marker: 'db' }, 500, new Date('2026-10-17T12:00:00'));
   });
 
+  it('opens the water entries for the viewed day from the water row', () => {
+    renderDay([]);
+    fireEvent.press(screen.getByLabelText('Water: 0 millilitres, no target set'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/water', params: { date: '2026-10-17' } });
+  });
+
+  it('opens the log sheet for the meal whose Add button was pressed', () => {
+    renderDay([]);
+    fireEvent.press(screen.getByLabelText('Add food to Lunch'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/log', params: { date: '2026-10-17', mealSlot: 'lunch' } });
+  });
+
   it('says so when yesterday has nothing to copy, with no undo action', () => {
     mockCopyMeal.mockReturnValue([]);
     renderDay([]);
