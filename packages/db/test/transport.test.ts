@@ -51,6 +51,24 @@ describe('HttpTransport', () => {
     expect(error.message).toBe('why');
   });
 
+  it('posts the batch as JSON with its idempotency key and parses the reply', async () => {
+    const id = '0190a0a0-0000-7000-8000-000000000001';
+    const reply = { assigned: [{ table: 'water_entry', id, serverRev: 4 }], cursor: 9 };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify(reply)));
+    const result = await transport(fetchImpl as unknown as typeof fetch).push({ changes: [] }, 'key-1');
+    expect(result).toEqual(reply);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.test/v1/sync/push');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ changes: [] });
+    expect(init.headers).toMatchObject({ authorization: 'Bearer tok', 'idempotency-key': 'key-1', 'content-type': 'application/json' });
+  });
+
+  it('rejects a push reply of the wrong shape as a server error', async () => {
+    const fetchImpl = (async () => new Response(JSON.stringify({ assigned: 'nope' }))) as typeof fetch;
+    expect((await kindOf(transport(fetchImpl).push({ changes: [] }, 'k'))).kind).toBe('server');
+  });
+
   it('treats a non-problem error body as a generic server error', async () => {
     const error = await kindOf(transport((async () => new Response('<html>', { status: 502 })) as typeof fetch).pull(0));
     expect(error).toMatchObject({ kind: 'server', status: 502, message: 'server returned 502' });

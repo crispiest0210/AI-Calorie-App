@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: packages/db/src/sync/transport.ts `push`: untested. It must POST the batch with its idempotency key and parse the reply. Test: transport.test.ts.
 - [ ] test: apps/mobile/app/log.tsx: Scan, Photo, Quick add and New food must pass on the meal and the viewed date. Test: log-screen.test.tsx.
 - [ ] test: apps/mobile/app/log.tsx: picking a meal category filters the list, and tapping it again clears the filter. Test: log-screen.test.tsx.
 - [ ] test: apps/mobile/app/amount.tsx: changing unit converts the typed amount so the grams stay the same. Test: amount-screen.test.tsx.
