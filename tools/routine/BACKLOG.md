@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/routes/sync.ts: lines 66-68, 75-78 and 154-155 are uncovered. Read them, then add request-level tests. Test: apps/api/test/api.test.ts.
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: lines 25, 28-29, 31 are uncovered. Read them, then test. Test: components tests.
 - [ ] test: apps/mobile/src/components/DayView.tsx: lines 123 and 133 are uncovered. Read them, then test. Test: DayView tests.
 - [ ] test: apps/mobile/app/(tabs)/history.tsx: line 135 is uncovered. Read it, then test. Test: history test.

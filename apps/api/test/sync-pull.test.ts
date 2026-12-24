@@ -15,6 +15,49 @@ const waterRow = (n: number) => ({
   },
 });
 
+describe('sync push limits and upserts', () => {
+  let h: Harness;
+  beforeAll(async () => {
+    h = await startHarness();
+  });
+  afterAll(async () => {
+    await h.stop();
+  });
+  beforeEach(async () => {
+    await h.reset();
+  });
+
+  it('refuses a batch above the row cap before writing anything', async () => {
+    const changes = Array.from({ length: 501 }, (_, n) => waterRow(n + 1));
+    await expect(withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes }))).rejects.toMatchObject({
+      code: 'validation_failed',
+    });
+    const page = await withUser(h.pool, USER_A, (sql) => pull(sql, USER_A, 0));
+    expect(page.changes).toEqual([]);
+  });
+
+  it('re-pushing a water preset updates it in place and gives it a newer revision', async () => {
+    const row = (label: string, updatedAt: number) => ({
+      table: 'water_preset' as const,
+      row: {
+        id: '44444444-4444-4444-8444-0000000000aa',
+        updatedAt,
+        deletedAt: null,
+        label,
+        amountMl: 330,
+        position: 0,
+      },
+    });
+    const first = await withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes: [row('Glass', 1_789_000_000_001)] }));
+    const second = await withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes: [row('Bottle', 1_789_000_000_002)] }));
+    expect(second.assigned[0]!.serverRev).toBeGreaterThan(first.assigned[0]!.serverRev);
+    const page = await withUser(h.pool, USER_A, (sql) => pull(sql, USER_A, 0));
+    const presets = page.changes.filter((c) => c.table === 'water_preset');
+    expect(presets).toHaveLength(1);
+    expect(presets[0]!.row).toMatchObject({ label: 'Bottle', amountMl: 330 });
+  });
+});
+
 describe('sync pull paging', () => {
   let h: Harness;
   beforeAll(async () => {
