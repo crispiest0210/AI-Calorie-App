@@ -14,6 +14,7 @@ import {
   formatWithUnit,
   isPositive,
   num,
+  parseUserNumber,
   type Num,
 } from '@nt/core';
 import { foods as foodsRepo, recipes as recipesRepo } from '@nt/db';
@@ -52,6 +53,7 @@ export default function RecipeScreen() {
     );
   }
 
+  const servingsInvalid = drafts.servings !== undefined && !positive(parseUserNumber(drafts.servings));
   const per100g = recipe.computed?.per100g ?? {};
   const servingGrams = recipe.computed?.servingGrams ?? null;
 
@@ -76,6 +78,11 @@ export default function RecipeScreen() {
           }}
           step={1}
         />
+        {servingsInvalid && (
+          <Text variant="label" tone="danger" accessibilityRole="alert">
+            Servings must be above zero.
+          </Text>
+        )}
         <NumberField
           label="Cooked weight (optional)"
           value={drafts.cooked ?? recipe.totalCookedGrams ?? ''}

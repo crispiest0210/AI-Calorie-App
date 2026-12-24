@@ -95,6 +95,18 @@ describe('RecipeScreen', () => {
     expect(mockUpdateRecipe).not.toHaveBeenCalled();
   });
 
+  it('says servings must be above zero when the value is blank or zero, and clears it once valid', () => {
+    render(<RecipeScreen />);
+    const servings = screen.getByLabelText('Servings');
+    expect(screen.queryByText('Servings must be above zero.')).toBeNull();
+    fireEvent.changeText(servings, '0');
+    expect(screen.getByText('Servings must be above zero.')).toBeTruthy();
+    fireEvent.changeText(servings, '');
+    expect(screen.getByText('Servings must be above zero.')).toBeTruthy();
+    fireEvent.changeText(servings, '2');
+    expect(screen.queryByText('Servings must be above zero.')).toBeNull();
+  });
+
   it('sets and clears the cooked weight', () => {
     render(<RecipeScreen />);
     const cooked = screen.getByLabelText('Cooked weight (optional)');
