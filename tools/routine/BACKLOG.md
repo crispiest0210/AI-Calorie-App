@@ -9,7 +9,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: lines 25, 28-29, 31 are uncovered. Read them, then test. Test: components tests.
 - [ ] test: apps/mobile/app/entry/[id].tsx: lines 98-99 and 122 are uncovered. Read them, then test. Test: entry-screen test.
-- [ ] test: apps/mobile/src/db/provider.tsx: lines 55-56 are uncovered (open failure). Read them, then test. Test: provider test.
 - [ ] test: apps/mobile/src/sync/provider.tsx: lines 39-40 are uncovered. Read them, then test. Test: sync provider test.
 - [ ] test: apps/api/src/routes/sync.ts: branches at lines 102, 224, 230, 239, 254, 260, 271, 288 are uncovered. Read them, then test the rejected-input paths. Test: api sync route tests.
 - [ ] test: apps/api/src/app.ts: line 227 and branches 62, 86, 93, 119, 180, 205 are uncovered. Read them, then test. Test: api app tests.

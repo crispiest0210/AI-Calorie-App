@@ -11,9 +11,10 @@ const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlit
 const mockCopy = jest.fn();
 const mockMove = jest.fn();
 const mockCreateDirectory = jest.fn();
+const mockCloseSync = jest.fn();
 
 jest.mock('expo-sqlite', () => ({
-  openDatabaseSync: () => ({ execSync: jest.fn(), getAllSync: jest.fn(() => []) }),
+  openDatabaseSync: () => ({ execSync: jest.fn(), getAllSync: jest.fn(() => []), closeSync: mockCloseSync }),
   addDatabaseChangeListener: () => ({ remove: jest.fn() }),
 }));
 
@@ -60,6 +61,7 @@ jest.mock('@nt/db', () => ({
   water: { ensureDefaultPresets: jest.fn() },
 }));
 
+import { runMigrations } from '@nt/db';
 import { DatabaseProvider, useDb, useDbQuery } from '@/db/provider';
 
 function Probe() {
@@ -124,6 +126,24 @@ describe('DatabaseProvider first launch', () => {
     await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('bundled catalog asset is missing'));
     expect(mockCopy).not.toHaveBeenCalled();
     jest.restoreAllMocks();
+  });
+});
+
+describe('DatabaseProvider open failure', () => {
+  it('closes the half-opened database and shows the error fallback when a migration fails', async () => {
+    mockCloseSync.mockClear();
+    mockState.localUri = 'file:///bundle/catalog.sqlite';
+    mockState.targetExists = false;
+    (runMigrations as jest.Mock).mockImplementationOnce(() => {
+      throw new Error('migration failed');
+    });
+    render(
+      <DatabaseProvider fallback={<Text>loading</Text>} errorFallback={(error) => <Text testID="error">{error.message}</Text>}>
+        <Probe />
+      </DatabaseProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('migration failed'));
+    expect(mockCloseSync).toHaveBeenCalledTimes(1);
   });
 });
 
