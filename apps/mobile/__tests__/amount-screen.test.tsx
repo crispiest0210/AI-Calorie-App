@@ -80,6 +80,14 @@ describe('AmountScreen', () => {
     expect(screen.getByText(/Source record FDC 123/)).toBeTruthy();
   });
 
+  it('shows the brand, and labels a food with no source record as the user\'s own', () => {
+    mockFood = makeFood({ brand: 'Acme', sourceRef: null });
+    render(<AmountScreen />);
+    expect(screen.getByText('Acme')).toBeTruthy();
+    expect(screen.getByText('Your own entry')).toBeTruthy();
+    expect(screen.queryByText(/Source record/)).toBeNull();
+  });
+
   it('prefers the last logged amount over the default seed', () => {
     mockLast = { amountValue: '250', amountUnit: 'g', portionId: null, grams: '250' };
     render(<AmountScreen />);

@@ -11,7 +11,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/api/src/routes/sync.ts: lines 66-68, 75-78 and 154-155 are uncovered. Read them, then add request-level tests. Test: apps/api/test/api.test.ts.
 - [ ] test: apps/api/src/routes/foods.ts: lines 177-178 are uncovered. Read them, then test. Test: apps/api/test/api.test.ts.
 - [ ] test: apps/api/src/routes/photos.ts: lines 128-129 are uncovered. Read them, then test. Test: apps/api/test/.
-- [ ] test: apps/mobile/app/amount.tsx: lines 151 and 166 are uncovered. Read them, then test. Test: amount-screen.test.tsx.
 - [ ] test: apps/mobile/app/goals.tsx: branches 88-89, 97, 100, 103, 110 are uncovered (validation messages). Test: goals-screen test.
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: lines 25, 28-29, 31 are uncovered. Read them, then test. Test: components tests.
 - [ ] test: apps/mobile/src/components/DayView.tsx: lines 123 and 133 are uncovered. Read them, then test. Test: DayView tests.
