@@ -151,4 +151,40 @@ describe('ProvenanceScreen', () => {
     expect(screen.getByText('derived from other values in the record')).toBeTruthy();
     expect(screen.queryByText('reported by the source')).toBeNull();
   });
+
+  it('shows the food category when the catalog has one and hides the row otherwise', () => {
+    const { unmount } = render(<ProvenanceScreen />);
+    expect(screen.getByText('Cereals')).toBeTruthy();
+    unmount();
+    mockFood = makeFood({ category: null });
+    render(<ProvenanceScreen />);
+    expect(screen.queryByText('Category')).toBeNull();
+  });
+
+  it.each([
+    ['ai_estimate', 'estimated from a photo, not yet edited'],
+    ['ai_adjusted', 'estimated from a photo, then adjusted'],
+    ['portion', 'a serving from the source'],
+  ])('explains a %s amount in plain words', (gramsProvenance, copy) => {
+    mockParams = { entryId: 'e1' };
+    mockEntry = {
+      id: 'e1',
+      foodId: 'food-1',
+      foodName: 'Oats',
+      entryKind: 'food',
+      qualityTier: 'reference',
+      loggedAt: '2024-05-01T12:00:00.000Z',
+      amountValue: '2',
+      amountUnit: 'portion',
+      portionLabel: 'cup',
+      grams: '80',
+      gramsProvenance,
+      nutrientsPer100g: { energy_kcal: '400' },
+      nutrientsAbsolute: null,
+    };
+    render(<ProvenanceScreen />);
+    expect(screen.getByText(copy)).toBeTruthy();
+    expect(screen.getByText('2 cup')).toBeTruthy();
+    expect(screen.getByText('80 g')).toBeTruthy();
+  });
 });
