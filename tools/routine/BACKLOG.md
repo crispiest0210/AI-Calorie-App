@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/mobile/src/components/EntryRow.tsx: lines 25, 28-29, 31 are uncovered. Read them, then test. Test: components tests.
 - [ ] test: apps/api/src/routes/sync.ts: branches at lines 102, 224, 230, 239, 254, 260, 271, 288 are uncovered. Read them, then test the rejected-input paths. Test: api sync route tests.
 - [ ] test: apps/api/src/app.ts: branches 62, 86, 93, 119, 205 are uncovered. Read them, then test. Test: api app tests.
 - [ ] test: apps/mobile/app/amount.tsx: lines 151 and 166 and branches 124, 175-180, 189, 203 are uncovered. Read them, then test. Test: amount screen test.

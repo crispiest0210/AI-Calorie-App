@@ -9,9 +9,13 @@ import { EntryRow } from '@/components/EntryRow';
 
 // The swipe wiring needs reanimated's native event hooks, which jest-expo does
 // not provide; the row's rendering and handlers are what is under test here.
+const mockGesture: { current: { handlers: Record<string, (event?: unknown) => void> } | null } = { current: null };
 jest.mock('react-native-gesture-handler', () => ({
   ...jest.requireActual('react-native-gesture-handler'),
-  GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+  GestureDetector: ({ children, gesture }: { children: React.ReactNode; gesture: (typeof mockGesture)['current'] }) => {
+    mockGesture.current = gesture;
+    return children;
+  },
 }));
 
 const entry: EntryView = {
@@ -84,6 +88,27 @@ describe('EntryRow', () => {
     const onDelete = jest.fn();
     render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={onDelete} />);
     fireEvent(screen.getByRole('button'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  function swipe(translationX: number) {
+    const { handlers } = mockGesture.current!;
+    handlers.onUpdate!({ translationX });
+    handlers.onEnd!();
+  }
+
+  it('deletes when swiped left past the threshold', () => {
+    const onDelete = jest.fn();
+    render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={onDelete} />);
+    swipe(-200);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not delete on a short swipe or a rightward drag', () => {
+    const onDelete = jest.fn();
+    render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={onDelete} />);
+    swipe(-40);
+    swipe(300);
     expect(onDelete).not.toHaveBeenCalled();
   });
 });
