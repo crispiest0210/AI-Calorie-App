@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { customFoodFromLabel, dayTotals, localDateOf, totalOf } from '@nt/core';
 import { readDay } from '../src/day';
 import { waterPreset } from '../src/schema';
@@ -187,6 +187,19 @@ describe('food detail', () => {
     expect(detail.nutrientsPer100g).toEqual({ energy_kcal: '400', protein_g: '40' });
     expect(detail.portions).toEqual([{ id: expect.any(String), label: '1 bar', gramWeight: '50', source: 'user' }]);
     expect(detail.qualityTier).toBe('user');
+  });
+
+  it('drops a portion whose stored gram weight is unreadable and warns without the value', () => {
+    const { db, sqlite } = freshDb();
+    const { food } = customFoodFromLabel({ name: 'Protein bar', basis: 'per_serving', servingGrams: 50, servingLabel: '1 bar', values: { energy_kcal: '200' } });
+    const id = db.transaction((tx) => insertFood(tx, food, { sourceReleaseId: RELEASE_ID }));
+    sqlite.prepare("update food_portion set gram_weight = 'lots' where food_id = ?").run(id);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(foods.foodDetail(db, id)!.portions).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]![0])).toContain('food_portion.gram_weight');
+    expect(String(warn.mock.calls[0]![0])).not.toContain('lots');
+    warn.mockRestore();
   });
 
   it('records a custom food in the outbox but never a catalog food', () => {
