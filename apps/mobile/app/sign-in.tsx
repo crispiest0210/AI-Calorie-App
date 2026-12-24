@@ -27,6 +27,7 @@ export default function SignInScreen() {
   const [stage, setStage] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   if (!accountsEnabled) {
     return (
@@ -44,6 +45,7 @@ export default function SignInScreen() {
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       await work();
     } catch (err) {
@@ -120,6 +122,7 @@ export default function SignInScreen() {
               onPress={() => run(async () => {
                 await requestEmailCode(email.trim());
                 setCode('');
+                setNotice('A new code is on its way.');
               })}
             />
             <Button
@@ -129,6 +132,12 @@ export default function SignInScreen() {
               onPress={() => { setStage('email'); setCode(''); setError(null); }}
             />
           </>
+        )}
+
+        {notice !== null && error === null && (
+          <Text variant="label" tone="muted" accessibilityLiveRegion="polite">
+            {notice}
+          </Text>
         )}
 
         {error !== null && (

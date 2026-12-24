@@ -159,6 +159,7 @@ describe('SignInScreen', () => {
     await waitFor(() => expect(mockRequestCode).toHaveBeenCalledTimes(2));
     expect(mockRequestCode).toHaveBeenLastCalledWith('me@example.com');
     await waitFor(() => expect(screen.getByLabelText('Code').props.value).toBe(''));
+    expect(await screen.findByText('A new code is on its way.')).toBeTruthy();
   });
 
   it('shows the error when resending fails and stays on the code stage', async () => {
@@ -167,6 +168,7 @@ describe('SignInScreen', () => {
     mockRequestCode.mockRejectedValueOnce(new AuthError('Too many requests'));
     fireEvent.press(screen.getByRole('button', { name: 'Resend code' }));
     expect(await screen.findByText('Too many requests')).toBeTruthy();
+    expect(screen.queryByText('A new code is on its way.')).toBeNull();
     expect(screen.getByLabelText('Code')).toBeTruthy();
   });
 });
