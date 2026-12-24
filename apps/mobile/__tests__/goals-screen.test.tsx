@@ -99,6 +99,16 @@ describe('GoalsScreen', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
+  it('names every invalid field and explains the water rule', () => {
+    render(<GoalsScreen />);
+    fireEvent.changeText(screen.getByLabelText('Energy target'), '.');
+    fireEvent.changeText(screen.getByLabelText('Water target'), '1.5');
+    expect(screen.getByText(/Check the energy, water values/)).toBeTruthy();
+    expect(screen.getByText(/water is whole mL up to/)).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    expect(mockSaveGoals).not.toHaveBeenCalled();
+  });
+
   it('explains a macro over 100% of energy and stays on the screen', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new ValidationError('targets', 'macros exceed 100 percent of energy');
