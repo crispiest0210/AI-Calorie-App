@@ -3,6 +3,7 @@ import type { PullResponse, PushRequest, PushResponse } from '@nt/core';
 import * as outbox from '../src/repositories/outbox';
 import * as water from '../src/repositories/water';
 import * as settings from '../src/repositories/settings';
+import { goalProfile, waterPreset } from '../src/schema';
 import { CURSOR_KEY, pull, pullCursor, push, sync } from '../src/sync/engine';
 import { SyncError, type Transport } from '../src/sync/transport';
 import { RELEASE_ID, freshDb } from './helpers';
@@ -61,6 +62,36 @@ describe('push', () => {
     const transport = fakeTransport();
     expect(await push(db, transport)).toBe(0);
     expect(transport.push).not.toHaveBeenCalled();
+  });
+
+  it('drops queued rows that no longer exist without calling the server', async () => {
+    const { db } = freshDb();
+    db.transaction((tx) => outbox.enqueue(tx, 'water_entry', 'gone-1', 'upsert'));
+    expect(outbox.pendingCount(db)).toBe(1);
+    const transport = fakeTransport();
+    expect(await push(db, transport)).toBe(0);
+    expect(transport.push).not.toHaveBeenCalled();
+    expect(outbox.pendingCount(db)).toBe(0);
+  });
+
+  it('records the server revision on preset and goal profile rows', async () => {
+    const { db } = freshDb();
+    db.insert(waterPreset).values({ id: 'preset-1', label: null, amountMl: 330, position: 0, updatedAt: 1 }).run();
+    db.insert(goalProfile).values({ id: 'profile-1', effectiveFrom: '2026-03-01', waterTargetMl: null, updatedAt: 1 }).run();
+    db.transaction((tx) => {
+      outbox.enqueue(tx, 'water_preset', 'preset-1', 'upsert');
+      outbox.enqueue(tx, 'goal_profile', 'profile-1', 'upsert');
+    });
+    const transport = fakeTransport({
+      push: vi.fn(async (request: PushRequest): Promise<PushResponse> => ({
+        assigned: request.changes.map((c) => ({ table: c.table, id: c.row.id, serverRev: c.table === 'water_preset' ? 7 : 9 })),
+        cursor: 0,
+      })),
+    });
+    expect(await push(db, transport)).toBe(2);
+    expect(db.select().from(waterPreset).get()?.serverRev).toBe(7);
+    expect(db.select().from(goalProfile).get()?.serverRev).toBe(9);
+    expect(outbox.pendingCount(db)).toBe(0);
   });
 
   it('keeps the queue and reuses the idempotency key after a failed push', async () => {
