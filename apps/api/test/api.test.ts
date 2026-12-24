@@ -151,6 +151,30 @@ describe('barcode', () => {
     }
   });
 
+  it('returns an upstream hit to the caller', async () => {
+    const upstream = {
+      id: '44444444-4444-4444-8444-444444444450',
+      name: 'Upstream bar',
+      brand: null,
+      kind: 'packaged',
+      qualityTier: 'crowdsourced',
+      energyPer100g: '450',
+      gtin: '01234567890128',
+      densityGPerMl: null,
+      nutrientsPer100g: { energy_kcal: '450' },
+      portions: [],
+      source: { provider: 'off', dataset: null, version: null, sourceRef: null, citationUrl: null },
+    };
+    const solo = await startHarness({ fetchBarcode: async () => upstream as never });
+    try {
+      const res = await solo.request(USER_A, '/v1/foods/barcode/1234567890128');
+      expect(res.status).toBe(200);
+      expect(await json<FoodRow>(res)).toMatchObject({ name: 'Upstream bar', nutrientsPer100g: { energy_kcal: '450' } });
+    } finally {
+      await solo.stop();
+    }
+  });
+
   it('asks the upstream again when a remembered miss is over 30 days old', async () => {
     let calls = 0;
     const solo = await startHarness({

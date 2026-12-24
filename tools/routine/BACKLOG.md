@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/routes/foods.ts: an upstream barcode hit is returned to the caller. Test: apps/api/test/api.test.ts ("barcode").
 - [ ] test: packages/db/src/sync/engine.ts: lines 66-68 and 100-102 (the batch/outbox bookkeeping around a failed or partial push) are uncovered. Read them, then test them. Test: packages/db/test/ (sync engine test).
 - [ ] test: packages/db/src/sync/apply.ts: branches 37-38, 59-60, 117 (conflict handling on pull) are uncovered; a wrong branch would drop remote edits. Test: packages/db/test/.
 - [ ] test: packages/db/src/sync/transport.ts lines 101-106: `pull` and the push error path beyond the happy case. Check coverage, then test. Test: transport.test.ts.
