@@ -18,6 +18,7 @@ jest.mock('@/db/provider', () => ({
   useDbQuery: (query: (db: unknown) => unknown) => query({ marker: 'db' }),
 }));
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams }));
+jest.mock('@/hooks/useHaptics', () => ({ successFeedback: jest.fn() }));
 jest.mock('@nt/db', () => ({
   ...jest.requireActual('@nt/db'),
   water: {
@@ -29,6 +30,7 @@ jest.mock('@nt/db', () => ({
   },
 }));
 
+import { successFeedback } from '@/hooks/useHaptics';
 import WaterScreen from '../app/water';
 
 const metrics = {
@@ -43,6 +45,7 @@ function render(ui: React.ReactElement) {
 describe('WaterScreen', () => {
   beforeEach(() => {
     mockAddWater.mockClear();
+    (successFeedback as jest.Mock).mockClear();
     mockDeleteWater.mockClear();
     mockRestoreWater.mockClear();
     mockParams = {};
@@ -79,6 +82,7 @@ describe('WaterScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Add 300 mL' }));
     expect(mockAddWater).toHaveBeenCalledTimes(1);
     expect(mockAddWater.mock.calls[0]![1]).toBe(300);
+    expect(successFeedback).toHaveBeenCalledTimes(1);
   });
 
   it('disables Add when the amount is blank or above 5000 mL', () => {

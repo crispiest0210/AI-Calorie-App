@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { dec, formatDayLabel, formatTimeOfDay, instantForLogging, isLocalDate, localDateOf, parseUserNumber } from '@nt/core';
 import { WATER_ML_MAX, WATER_ML_MIN, water as waterRepo } from '@nt/db';
 import { useDb, useDbQuery } from '@/db/provider';
+import { successFeedback } from '@/hooks/useHaptics';
 import { MIN_TOUCH_TARGET, spacing, useTheme } from '@/theme';
 import { Card, Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -45,7 +46,10 @@ export default function WaterScreen() {
         <Button
           label={`Add ${valid ? amount : 0} mL`}
           disabled={!valid}
-          onPress={() => waterRepo.addWater(db, amount, instantForLogging(date))}
+          onPress={() => {
+            waterRepo.addWater(db, amount, instantForLogging(date));
+            successFeedback();
+          }}
         />
       </Card>
 

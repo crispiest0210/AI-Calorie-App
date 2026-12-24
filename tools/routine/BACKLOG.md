@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] fix: apps/mobile/app/water.tsx: adding a custom amount gives no haptic, unlike every other logging action. Call `successFeedback()`. Test: water-screen.test.tsx.
 - [ ] fix: apps/mobile/app/sign-in.tsx: Resend code gives no sign that it worked. Confirm a new code was sent. Test: sign-in-screen.test.tsx.
 - [ ] test: packages/db/src/sync/serialize.ts: the `goal_profile` branch is untested; a wrong field would corrupt synced goals. Test: serialize.test.ts.
 - [ ] test: packages/db/src/sync/serialize.ts: recipes are untested (servings, cooked grams, ingredient order). Test: serialize.test.ts.
