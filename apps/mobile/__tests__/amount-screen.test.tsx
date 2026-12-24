@@ -158,4 +158,29 @@ describe('AmountScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
     expect(Number.isNaN((mockLogFood.mock.calls[0]![1].at as Date).getTime())).toBe(false);
   });
+
+  it('logs from the keyboard submit key only when the amount is valid', () => {
+    render(<AmountScreen />);
+    fireEvent(screen.getByLabelText('Amount'), 'submitEditing');
+    expect(mockLogFood).toHaveBeenCalledTimes(1);
+    expect(mockDismissAll).toHaveBeenCalledTimes(1);
+
+    mockLogFood.mockClear();
+    fireEvent.changeText(screen.getByLabelText('Amount'), '0');
+    fireEvent(screen.getByLabelText('Amount'), 'submitEditing');
+    expect(mockLogFood).not.toHaveBeenCalled();
+  });
+
+  it('resolves grams from the serving that is picked', () => {
+    mockFood = makeFood({
+      portions: [
+        { id: 'p1', label: '1 cup', gramWeight: '40', source: 'source' },
+        { id: 'p2', label: '1 tbsp', gramWeight: '15', source: 'source' },
+      ],
+    });
+    render(<AmountScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: '1 tbsp · 15 g' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ portionId: 'p2', grams: '15', gramsProvenance: 'portion' });
+  });
 });
