@@ -177,6 +177,15 @@ describe('EntryDetailScreen', () => {
     expect(screen.queryByText(/no longer available/)).toBeNull();
   });
 
+  it('says the amount cannot be converted when a millilitre entry has no food density', () => {
+    mockEntry = makeEntry({ amountUnit: 'ml', amountValue: '100', grams: '100' });
+    render(<EntryDetailScreen />);
+    fireEvent.changeText(screen.getByLabelText('Amount (ml)'), '150');
+    fireEvent.press(screen.getByRole('button', { name: 'Save amount' }));
+    expect(screen.getByText('That amount cannot be converted to grams for this food.')).toBeTruthy();
+    expect(mockUpdateEntry).not.toHaveBeenCalled();
+  });
+
   it('changes the meal slot', () => {
     render(<EntryDetailScreen />);
     fireEvent.press(screen.getByText('Dinner'));
