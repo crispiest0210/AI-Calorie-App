@@ -4,7 +4,7 @@
  * rather than leave the app on the loading fallback forever.
  */
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null };
@@ -144,6 +144,29 @@ describe('DatabaseProvider open failure', () => {
     );
     await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('migration failed'));
     expect(mockCloseSync).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DatabaseProvider retry', () => {
+  it('retries from the start after a failed open and then shows the children', async () => {
+    mockState.localUri = null;
+    mockState.targetExists = false;
+    render(
+      <DatabaseProvider
+        fallback={<Text>loading</Text>}
+        errorFallback={(error, retry) => (
+          <Text testID="error" onPress={retry}>
+            {error.message}
+          </Text>
+        )}
+      >
+        <Probe />
+      </DatabaseProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('bundled catalog asset is missing'));
+    mockState.localUri = 'file:///bundle/catalog.sqlite';
+    fireEvent.press(screen.getByTestId('error'));
+    await waitFor(() => expect(screen.getByTestId('db')).toHaveTextContent('db'));
   });
 });
 
