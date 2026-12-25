@@ -153,6 +153,19 @@ describe('the draft', () => {
   it('turns a timeout into its own error code, not a generic one', async () => {
     await expect(run(analyzerSaying(new AnalysisError('timeout', 'slow')))).rejects.toMatchObject({ code: 'analysis_timeout' });
   });
+
+  it('reports an upstream failure as unavailable and records it', async () => {
+    await expect(run(analyzerSaying(new AnalysisError('upstream', 'down')))).rejects.toMatchObject({ code: 'upstream_unavailable' });
+    const { rows } = await h.pool.query('select status, failure_kind from photo_analysis where id = $1', [ANALYSIS]);
+    expect(rows[0]).toMatchObject({ status: 'failed', failure_kind: 'upstream' });
+  });
+
+  it('treats an unexpected analyzer error as an upstream failure', async () => {
+    const analyzer: MealImageAnalyzer = { analyzeMealImage: vi.fn().mockRejectedValue(new Error('socket hang up')) };
+    await expect(run(analyzer)).rejects.toMatchObject({ code: 'upstream_unavailable' });
+    const { rows } = await h.pool.query('select failure_kind from photo_analysis where id = $1', [ANALYSIS]);
+    expect(rows[0]).toMatchObject({ failure_kind: 'upstream' });
+  });
 });
 
 describe('running a resolved analysis', () => {
