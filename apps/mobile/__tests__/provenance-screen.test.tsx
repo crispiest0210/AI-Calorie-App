@@ -152,6 +152,13 @@ describe('ProvenanceScreen', () => {
     expect(screen.queryByText('reported by the source')).toBeNull();
   });
 
+  it('shows an unrecognised derivation as-is and folds it into the row label', () => {
+    mockFood = makeFood({ derivations: { energy_kcal: 'imputed' } });
+    render(<ProvenanceScreen />);
+    expect(screen.getByText('imputed')).toBeTruthy();
+    expect(screen.getByLabelText(/per 100 grams, imputed$/)).toBeTruthy();
+  });
+
   it('shows the food category when the catalog has one and hides the row otherwise', () => {
     const { unmount } = render(<ProvenanceScreen />);
     expect(screen.getByText('Cereals')).toBeTruthy();
