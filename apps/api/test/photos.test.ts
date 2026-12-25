@@ -312,6 +312,19 @@ describe('running through the API surface', () => {
     expect(await json<{ code: string }>(res)).toMatchObject({ code: 'upstream_unavailable' });
   });
 
+  it('answers 404 when running an analysis that does not exist, without calling the model', async () => {
+    const analyzer = analyzerSaying(MODEL_SAID);
+    const app = createApp({ pool: h.pool, auth: AUTH, analyzer, images: new MemoryImageStore() });
+    const token = await h.tokenFor(USER_A);
+    const res = await app.request('/v1/photo-analyses/55555555-5555-4555-8555-555555555599/run', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.status).toBe(404);
+    expect(await json<{ code: string }>(res)).toMatchObject({ code: 'not_found' });
+    expect(analyzer.analyzeMealImage).not.toHaveBeenCalled();
+  });
+
   it('returns the pending draft for the owner over the API', async () => {
     const res = await h.request(USER_A, `/v1/photo-analyses/${ANALYSIS}`);
     expect(res.status).toBe(200);
