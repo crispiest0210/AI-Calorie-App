@@ -108,6 +108,14 @@ describe('PhotoReviewScreen', () => {
     expect(screen.getByRole('button', { name: 'Confirm and log' })).toBeEnabled();
   });
 
+  it('shows the model notes, the preparation and a partly-hidden marker', () => {
+    setDraft([draftItem('i1', 'rice', { preparation: 'fried', occluded: true })], { notes: 'Rice is under the sauce.' });
+    render();
+    expect(screen.getByText('Rice is under the sauce.')).toBeTruthy();
+    expect(screen.getByText('the photo looks like “rice”, fried')).toBeTruthy();
+    expect(screen.getByText('partly hidden')).toBeTruthy();
+  });
+
   it('holds Confirm for an unsure item until a candidate is chosen', () => {
     setDraft([draftItem('i1', 'stew', { identification: { confidence: 0.3, band: 'unsure' } })]);
     render();
