@@ -186,6 +186,26 @@ describe('EntryDetailScreen', () => {
     expect(mockUpdateEntry).not.toHaveBeenCalled();
   });
 
+  it('shows the brand and labels the amount field with the portion', () => {
+    mockEntry = makeEntry({ foodBrand: 'Quaker', amountUnit: 'portion', portionLabel: '1 cup', amountValue: '2' });
+    render(<EntryDetailScreen />);
+    expect(screen.getByText('Quaker')).toBeTruthy();
+    expect(screen.getByLabelText('Amount (1 cup)')).toBeTruthy();
+  });
+
+  it('marks nutrients the source did not report', () => {
+    render(<EntryDetailScreen />);
+    expect(screen.getAllByText('not reported').length).toBeGreaterThan(0);
+  });
+
+  it('badges a quick add as user-entered and opens provenance from the badge', () => {
+    mockEntry = makeEntry({ entryKind: 'quick_add', foodId: null, qualityTier: null, amountUnit: 'cal', amountValue: '250' });
+    mockFood = null;
+    render(<EntryDetailScreen />);
+    fireEvent.press(screen.getByRole('button', { name: /Data source/ }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/provenance', params: { entryId: 'e1' } });
+  });
+
   it('changes the meal slot', () => {
     render(<EntryDetailScreen />);
     fireEvent.press(screen.getByText('Dinner'));
