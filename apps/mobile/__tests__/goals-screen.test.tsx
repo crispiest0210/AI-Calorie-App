@@ -134,6 +134,38 @@ describe('GoalsScreen', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
+  it('rejects a water target of zero or above the maximum', () => {
+    render(<GoalsScreen />);
+    for (const bad of ['0', '20001']) {
+      fireEvent.changeText(screen.getByLabelText('Water target'), bad);
+      expect(screen.getByText(/water is whole mL up to/)).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    }
+    fireEvent.changeText(screen.getByLabelText('Water target'), '20000');
+    expect(screen.queryByText(/water is whole mL up to/)).toBeNull();
+    expect(mockSaveGoals).not.toHaveBeenCalled();
+  });
+
+  it('seeds from the saved goals and leaves a goal the saved profile omitted blank', () => {
+    mockCurrent = {
+      waterTargetMl: null,
+      targets: [
+        { nutrientCode: 'energy_kcal', kind: 'target', value: '1800', valueLow: null, valueHigh: null, basis: 'absolute' },
+        { nutrientCode: 'protein_g', kind: 'target', value: '120', valueLow: null, valueHigh: null, basis: 'absolute' },
+        { nutrientCode: 'sodium_mg', kind: 'max', value: null, valueLow: null, valueHigh: '1500', basis: 'absolute' },
+      ],
+    };
+    render(<GoalsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    const { targets, waterTargetMl } = saved();
+    expect(waterTargetMl).toBeNull();
+    expect(targets.map((t) => [t.nutrientCode, t.value, t.basis])).toEqual([
+      ['energy_kcal', '1800', 'absolute'],
+      ['protein_g', '120', 'absolute'],
+      ['sodium_mg', null, 'absolute'],
+    ]);
+  });
+
   it('shows a generic message for any other validation failure', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new ValidationError('water', 'is out of range');
