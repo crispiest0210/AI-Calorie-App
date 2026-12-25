@@ -180,6 +180,27 @@ describe('LogSheet', () => {
     expect(forwarded).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('opens the amount screen when a last amount exists but the food detail is gone', () => {
+    mockLast = { amountValue: '50', amountUnit: 'g', portionId: null, grams: '50' };
+    mockDetail = null;
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('button', { name: /^Oats/ }));
+    expect(mockLogFood).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/amount',
+      params: { foodId: 'food-1', mealSlot: 'dinner', date: '2026-03-02' },
+    });
+  });
+
+  it('opens the amount screen when the last amount has no grams', () => {
+    mockLast = { amountValue: '1', amountUnit: 'serving', portionId: 'p1', grams: null };
+    mockDetail = { name: 'Oats', sourceReleaseId: 'rel-1', nutrientsPer100g: { energy_kcal: '380' } };
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('button', { name: /^Oats/ }));
+    expect(mockLogFood).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/amount' }));
+  });
+
   it('opens the amount screen on long press even when a last amount exists', () => {
     mockLast = { amountValue: '50', amountUnit: 'g', portionId: null, grams: '50' };
     render(<LogSheet />);

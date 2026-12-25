@@ -8,7 +8,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 ## Ready
 
 - [ ] test: apps/api/src/routes/sync.ts: branches at lines 102, 224, 230, 239, 254, 260, 271, 288 are uncovered. Read them, then test the rejected-input paths. Test: api sync route tests.
-- [ ] test: apps/mobile/app/log.tsx: lines 190, 199 and branches 53, 55, 69, 71, 115 are uncovered. Read them, then test. Test: log-screen test.
 - [ ] test: apps/mobile/app/photo-review.tsx: branches 63, 87, 142, 155, 172 are uncovered. Read them, then test. Test: photo-review-screen test.
 - [ ] test: packages/db/src/repositories/recipes.ts: branches 76, 118, 223, 237, 248, 301 are uncovered. Read them, then test. Test: recipes repository tests.
 - [ ] test: apps/mobile/app/goals.tsx: branches 88-89, 97, 100, 103, 110 are uncovered. Read them, then test. Test: goals-screen test.
