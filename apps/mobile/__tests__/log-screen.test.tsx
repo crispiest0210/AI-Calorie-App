@@ -130,6 +130,23 @@ describe('LogSheet', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it('re-logs a portion-based amount with portion provenance', () => {
+    mockLast = { amountValue: '2', amountUnit: 'portion', portionId: 'p1', grams: '80' };
+    mockDetail = { name: 'Oats', sourceReleaseId: 'rel-1', nutrientsPer100g: { energy_kcal: '380' } };
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('button', { name: /^Oats/ }));
+    expect(mockLogFood).toHaveBeenCalledWith(
+      { marker: 'db' },
+      expect.objectContaining({ portionId: 'p1', gramsProvenance: 'portion' }),
+    );
+  });
+
+  it('prompts to pick a kind of meal on the empty Meals tab', () => {
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Meals' }));
+    expect(screen.getByText('Pick a kind of meal above.')).toBeTruthy();
+  });
+
   it.each([
     ['Scan', '/scan'],
     ['Photo', '/photo'],
