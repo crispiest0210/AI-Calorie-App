@@ -395,6 +395,15 @@ describe('logging', () => {
     expect(entries.entrySourceReleaseId(db, 'missing')).toBeNull();
   });
 
+  it('names a quick add by its trimmed label, or "Quick add" when the label is blank, and defaults energy to zero', () => {
+    const { db } = freshDb();
+    const labelled = entries.logQuickAdd(db, { mealSlot: 'snack', label: '  Coffee  ', nutrients: { energy_kcal: '5' } });
+    const blank = entries.logQuickAdd(db, { mealSlot: 'snack', label: '   ', nutrients: { protein_g: '3' } });
+    expect(entries.entryById(db, labelled)).toMatchObject({ foodName: 'Coffee', amountValue: '5' });
+    expect(entries.entryById(db, blank)).toMatchObject({ foodName: 'Quick add', amountValue: '0' });
+    expect(entries.entryById(db, 'missing')).toBeNull();
+  });
+
   it('rejects edited quick-add nutrients the sync contract would refuse, without queueing anything', () => {
     const { db } = freshDb();
     const id = entries.logQuickAdd(db, { mealSlot: 'snack', nutrients: { energy_kcal: '100' } });
