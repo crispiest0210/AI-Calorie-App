@@ -20,6 +20,17 @@ describe('isOlderVersion', () => {
     expect(isOlderVersion('1.2.0', '1.2.0')).toBe(false);
     expect(isOlderVersion('beta', '1.2.0')).toBe(false);
   });
+
+  it('treats a missing trailing part as zero in both directions', () => {
+    expect(isOlderVersion('1.2', '1.2.1')).toBe(true);
+    expect(isOlderVersion('1.2.1', '1.2')).toBe(false);
+    expect(isOlderVersion(' 1.1 ', '1.2')).toBe(true);
+  });
+
+  it('never calls a version older when the minimum cannot be parsed', () => {
+    expect(isOlderVersion('1.0.0', 'v2')).toBe(false);
+    expect(isOlderVersion('1.0.0', '')).toBe(false);
+  });
 });
 
 describe('assertValidMinAppVersion', () => {
