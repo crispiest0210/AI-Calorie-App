@@ -83,6 +83,21 @@ describe('GoalsScreen', () => {
     expect(protein).toMatchObject({ value: '60', basis: 'absolute' });
   });
 
+  it('saves fiber as a minimum and sodium as a maximum, and omits them when blank', () => {
+    render(<GoalsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    const full = saved().targets as unknown as { nutrientCode: string; kind: string; value: string | null; valueLow: string | null; valueHigh: string | null }[];
+    expect(full.find((t) => t.nutrientCode === 'fiber_g')).toMatchObject({ kind: 'min', value: null, valueLow: '30', valueHigh: null });
+    expect(full.find((t) => t.nutrientCode === 'sodium_mg')).toMatchObject({ kind: 'max', value: null, valueLow: null, valueHigh: '2300' });
+    mockSaveGoals.mockClear();
+    fireEvent.changeText(screen.getByLabelText('Fiber, at least'), '');
+    fireEvent.changeText(screen.getByLabelText('Sodium, at most'), '');
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    const codes = saved().targets.map((t) => t.nutrientCode);
+    expect(codes).not.toContain('fiber_g');
+    expect(codes).not.toContain('sodium_mg');
+  });
+
   it('saves a null water target when the amount is blank', () => {
     render(<GoalsScreen />);
     fireEvent.changeText(screen.getByLabelText('Water target'), '');
