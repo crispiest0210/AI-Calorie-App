@@ -3,10 +3,12 @@ import type { PullResponse, PushRequest, PushResponse } from '@nt/core';
 import * as outbox from '../src/repositories/outbox';
 import * as water from '../src/repositories/water';
 import * as settings from '../src/repositories/settings';
-import { goalProfile, waterPreset } from '../src/schema';
+import { eq } from 'drizzle-orm';
+import { food, goalProfile, logEntry, waterEntry, waterPreset } from '../src/schema';
+import * as entries from '../src/repositories/entries';
 import { CURSOR_KEY, pull, pullCursor, push, sync } from '../src/sync/engine';
 import { SyncError, type Transport } from '../src/sync/transport';
-import { RELEASE_ID, freshDb } from './helpers';
+import { RELEASE_ID, customFood, freshDb } from './helpers';
 
 const options = { userSourceReleaseId: RELEASE_ID };
 
@@ -91,6 +93,25 @@ describe('push', () => {
     expect(await push(db, transport)).toBe(2);
     expect(db.select().from(waterPreset).get()?.serverRev).toBe(7);
     expect(db.select().from(goalProfile).get()?.serverRev).toBe(9);
+    expect(outbox.pendingCount(db)).toBe(0);
+  });
+
+  it('records the server revision on log entry, water entry and custom food rows', async () => {
+    const { db } = freshDb();
+    const waterId = water.addWater(db, 250);
+    const foodId = customFood(db, 'My granola', { energy_kcal: '450' });
+    const entryId = entries.logQuickAdd(db, { mealSlot: 'snack', nutrients: { energy_kcal: '100' } });
+    const revs: Record<string, number> = { water_entry: 11, food: 12, log_entry: 13 };
+    const transport = fakeTransport({
+      push: vi.fn(async (request: PushRequest): Promise<PushResponse> => ({
+        assigned: request.changes.map((c) => ({ table: c.table, id: c.row.id, serverRev: revs[c.table]! })),
+        cursor: 0,
+      })),
+    });
+    await push(db, transport);
+    expect(db.select().from(waterEntry).where(eq(waterEntry.id, waterId)).get()?.serverRev).toBe(11);
+    expect(db.select().from(food).where(eq(food.id, foodId)).get()?.serverRev).toBe(12);
+    expect(db.select().from(logEntry).where(eq(logEntry.id, entryId)).get()?.serverRev).toBe(13);
     expect(outbox.pendingCount(db)).toBe(0);
   });
 
