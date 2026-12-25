@@ -104,6 +104,22 @@ describe('AmountScreen', () => {
     expect(screen.getByLabelText('Amount').props.value).toBe('80');
   });
 
+  it('keeps the typed text when the unit changes while the amount cannot be resolved', () => {
+    mockLast = { amountValue: '100', amountUnit: 'g', portionId: null, grams: '100' };
+    render(<AmountScreen />);
+    fireEvent.changeText(screen.getByLabelText('Amount'), '0');
+    fireEvent.press(screen.getByRole('radio', { name: 'servings' }));
+    expect(screen.getByLabelText('Amount').props.value).toBe('0');
+    expect(screen.getByRole('radio', { name: 'servings' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  it('converts grams back to servings using the first serving', () => {
+    mockLast = { amountValue: '80', amountUnit: 'g', portionId: null, grams: '80' };
+    render(<AmountScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: 'servings' }));
+    expect(screen.getByLabelText('Amount').props.value).toBe('2');
+  });
+
   it('hides the mL unit when the food has no density', () => {
     render(<AmountScreen />);
     expect(screen.queryByRole('radio', { name: 'mL' })).toBeNull();
