@@ -29,6 +29,23 @@ describe('HttpTransport', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('reports a thrown non-Error value as offline', async () => {
+    const error = await kindOf(transport((async () => { throw 'down'; }) as unknown as typeof fetch).pull(0));
+    expect(error.kind).toBe('offline');
+  });
+
+  it('uses the global fetch when no fetchImpl is given', async () => {
+    const globalFetch = vi.fn(async () => new Response(JSON.stringify({ changes: [], nextCursor: 1, hasMore: false })));
+    vi.stubGlobal('fetch', globalFetch);
+    try {
+      const plain = new HttpTransport({ baseUrl: 'https://api.test', getToken: async () => 'tok', appVersion: '1.2.3' });
+      await expect(plain.pull(0)).resolves.toMatchObject({ nextCursor: 1 });
+      expect(globalFetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('sends the bearer token, app version and cursor, and parses the response', async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ changes: [], nextCursor: 7, hasMore: false })));
     const result = await transport(fetchImpl as unknown as typeof fetch).pull(5);

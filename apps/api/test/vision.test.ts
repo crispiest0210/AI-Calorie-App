@@ -184,6 +184,12 @@ describe('the response', () => {
     await expect(analyzer.analyzeMealImage(IMAGE)).rejects.toMatchObject({ kind: 'upstream' });
   });
 
+  it('reports a thrown non-Error value as an upstream failure with a fixed message', async () => {
+    const create = vi.fn().mockRejectedValue('boom');
+    const analyzer = new ClaudeMealImageAnalyzer({ client: { messages: { create } } as unknown as Anthropic });
+    await expect(analyzer.analyzeMealImage(IMAGE)).rejects.toMatchObject({ kind: 'upstream', message: 'unknown failure' });
+  });
+
   it('reports a model timeout as a timeout, not a generic upstream failure', async () => {
     const create = vi.fn().mockRejectedValue(new Anthropic.APIConnectionTimeoutError());
     const analyzer = new ClaudeMealImageAnalyzer({ client: { messages: { create } } as unknown as Anthropic });
