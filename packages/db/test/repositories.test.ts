@@ -189,6 +189,16 @@ describe('food detail', () => {
     expect(detail.qualityTier).toBe('user');
   });
 
+  it('uses the ids and sync flag the caller supplies', () => {
+    const { db } = freshDb();
+    const { food } = customFoodFromLabel({ name: 'Protein bar', basis: 'per_serving', servingGrams: 50, servingLabel: '1 bar', values: { energy_kcal: '200' } });
+    const id = db.transaction((tx) =>
+      insertFood(tx, food, { sourceReleaseId: RELEASE_ID, id: 'food-fixed', synced: false, now: 1_000, portionId: (i) => `portion-${i}` }),
+    );
+    expect(id).toBe('food-fixed');
+    expect(foods.foodDetail(db, id)!.portions).toEqual([{ id: 'portion-0', label: '1 bar', gramWeight: '50', source: 'user' }]);
+  });
+
   it('drops a portion whose stored gram weight is unreadable and warns without the value', () => {
     const { db, sqlite } = freshDb();
     const { food } = customFoodFromLabel({ name: 'Protein bar', basis: 'per_serving', servingGrams: 50, servingLabel: '1 bar', values: { energy_kcal: '200' } });
