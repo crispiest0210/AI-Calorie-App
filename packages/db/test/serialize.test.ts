@@ -61,6 +61,13 @@ describe('serializeRow', () => {
     expect(wire.row.recipe.ingredients.map((i) => i.position)).toEqual([0, 1]);
   });
 
+  it('ships a never-synced row with no update time as updatedAt 0', () => {
+    const { db, sqlite } = freshDb();
+    const id = customFood(db, 'My granola', { energy_kcal: '450' });
+    sqlite.prepare('update food set updated_at = null where id = ?').run(id);
+    expect(serializeRow(db, 'food', id)).toMatchObject({ row: { id, updatedAt: 0 } });
+  });
+
   it('shapes water and log entries, parsing stored nutrient JSON', () => {
     const { db } = freshDb();
     const waterId = water.addWater(db, 250, new Date('2026-03-01T12:00:00Z'));
