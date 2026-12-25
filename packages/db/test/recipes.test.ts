@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { localDateOf, totalOf } from '@nt/core';
 import { eq } from 'drizzle-orm';
-import { food } from '../src/schema';
+import { food, recipeMeta } from '../src/schema';
 import { readDay } from '../src/day';
 import * as entries from '../src/repositories/entries';
 import * as foods from '../src/repositories/foods';
@@ -250,5 +250,14 @@ describe('recipes', () => {
     // softDeleteFood refuses this, but a pulled tombstone can still arrive.
     db.update(food).set({ deletedAt: 1 }).where(eq(food.id, rice)).run();
     expect(recipes.readRecipe(db, id)!.ingredients).toEqual([]);
+  });
+
+  it('reads unreadable servings and cooked weight as 1 serving and no cooked weight', () => {
+    const { db, rice, id } = kitchen();
+    recipes.addIngredient(db, id, rice, '200');
+    db.update(recipeMeta).set({ servings: 'abc', totalCookedGrams: '-5' }).where(eq(recipeMeta.foodId, id)).run();
+    const view = recipes.readRecipe(db, id)!;
+    expect(view.servings).toBe('1');
+    expect(view.totalCookedGrams).toBeNull();
   });
 });
