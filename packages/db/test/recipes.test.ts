@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { localDateOf, totalOf } from '@nt/core';
 import { eq } from 'drizzle-orm';
-import { food, recipeMeta } from '../src/schema';
+import { food, recipeIngredient, recipeMeta } from '../src/schema';
 import { readDay } from '../src/day';
 import * as entries from '../src/repositories/entries';
 import * as foods from '../src/repositories/foods';
@@ -259,5 +259,14 @@ describe('recipes', () => {
     const view = recipes.readRecipe(db, id)!;
     expect(view.servings).toBe('1');
     expect(view.totalCookedGrams).toBeNull();
+  });
+
+  it('skips an ingredient whose stored grams are unreadable instead of failing the recipe', () => {
+    const { db, rice, chicken, id } = kitchen();
+    const bad = recipes.addIngredient(db, id, rice, '200');
+    recipes.addIngredient(db, id, chicken, '300');
+    db.update(recipeIngredient).set({ grams: 'abc' }).where(eq(recipeIngredient.id, bad)).run();
+    const view = recipes.readRecipe(db, id)!;
+    expect(view.ingredients.map((i) => i.ingredientFoodId)).toEqual([chicken]);
   });
 });
