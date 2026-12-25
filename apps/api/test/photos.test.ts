@@ -306,6 +306,12 @@ describe('running through the API surface', () => {
     expect(await json<{ code: string }>(res)).toMatchObject({ code: 'upstream_unavailable' });
   });
 
+  it('reports photo deletion unavailable when no image store is configured', async () => {
+    const res = await h.request(USER_A, `/v1/photos/${ANALYSIS}`, { method: 'DELETE' });
+    expect(res.status).toBe(502);
+    expect(await json<{ code: string }>(res)).toMatchObject({ code: 'upstream_unavailable' });
+  });
+
   it('reports upload unavailable when no image store is configured', async () => {
     const res = await h.request(USER_A, '/v1/photos/upload-url', { method: 'POST' });
     expect(res.status).toBe(502);
