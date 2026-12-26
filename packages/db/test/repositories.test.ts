@@ -396,6 +396,14 @@ describe('logging', () => {
     expect(outbox.pending(db)).toHaveLength(2);
   });
 
+  it('edits a quick add to zero energy and keeps its grams null', () => {
+    const { db } = seeded();
+    entries.logQuickAdd(db, { mealSlot: 'snack', nutrients: { energy_kcal: '100' } });
+    const quick = entries.entriesForDate(db, localDateOf()).find((e) => e.entryKind === 'quick_add')!;
+    entries.updateEntry(db, quick.id, { amountValue: '0', grams: null });
+    expect(entries.entryById(db, quick.id)).toMatchObject({ amountValue: '0', grams: null });
+  });
+
   it('reads the release an entry was logged from, and none for a quick add or an unknown id', () => {
     const { db, rice } = seeded();
     const id = logRice(db, rice, '150');
