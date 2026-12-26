@@ -141,4 +141,22 @@ describe('CustomFoodScreen', () => {
     expect(screen.getByText('The food catalog is still loading. Try again in a moment.')).toBeTruthy();
     expect(mockCreateCustomFood).not.toHaveBeenCalled();
   });
+
+  it('shows the database message when saving throws, and a fixed one for a non-Error', () => {
+    render(<CustomFoodScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));
+    typeInto('Name', 'Granola');
+    typeInto('Energy', '480');
+    mockCreateCustomFood.mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+    fireEvent.press(saveButton());
+    expect(screen.getByText('disk full')).toBeTruthy();
+    mockCreateCustomFood.mockImplementationOnce(() => {
+      throw 'boom';
+    });
+    fireEvent.press(saveButton());
+    expect(screen.getByText('That food could not be saved.')).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
 });
