@@ -1,6 +1,6 @@
 /** The Supabase Storage adapter, against a recorded fake of its REST API. */
 import { describe, expect, it } from 'vitest';
-import { MAX_IMAGE_BYTES, SUPABASE_UPLOAD_URL_TTL_MS, SupabaseImageStore } from '../src/storage';
+import { MAX_IMAGE_BYTES, MemoryImageStore, SUPABASE_UPLOAD_URL_TTL_MS, SupabaseImageStore } from '../src/storage';
 
 interface Call {
   url: string;
@@ -111,5 +111,26 @@ describe('SupabaseImageStore', () => {
     await expect(new SupabaseImageStore({ ...OPTIONS, fetch: down.fetch }).remove([PATH])).rejects.toMatchObject({
       code: 'upstream_unavailable',
     });
+  });
+});
+
+describe('MemoryImageStore', () => {
+  it('reads back what was put, reports a missing object as not found, and removes objects', async () => {
+    const store = new MemoryImageStore();
+    store.put('a/1.jpg', new Uint8Array([1, 2]), 'image/webp');
+    await expect(store.read('a/1.jpg')).resolves.toMatchObject({ mediaType: 'image/webp' });
+    await expect(store.read('a/2.jpg')).rejects.toMatchObject({ code: 'not_found' });
+    await store.remove(['a/1.jpg', 'a/never.jpg']);
+    await expect(store.read('a/1.jpg')).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('fails every call with upstream_unavailable while it is set to fail', async () => {
+    const store = new MemoryImageStore();
+    store.put('a/1.jpg', new Uint8Array([1]));
+    store.failing = true;
+    await expect(store.read('a/1.jpg')).rejects.toMatchObject({ code: 'upstream_unavailable' });
+    await expect(store.remove(['a/1.jpg'])).rejects.toMatchObject({ code: 'upstream_unavailable' });
+    await expect(store.createUploadUrl('a/2.jpg')).rejects.toMatchObject({ code: 'upstream_unavailable' });
+    expect(store.objects.has('a/1.jpg')).toBe(true);
   });
 });
