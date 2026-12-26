@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockLogFood = jest.fn();
 const mockDismissAll = jest.fn();
+const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
 let mockFood: unknown = null;
 let mockLast: unknown = null;
@@ -18,7 +19,7 @@ jest.mock('@/db/provider', () => ({
 }));
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ dismissAll: mockDismissAll, push: jest.fn() }),
+  useRouter: () => ({ dismissAll: mockDismissAll, push: mockPush }),
 }));
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
@@ -185,6 +186,12 @@ describe('AmountScreen', () => {
     fireEvent.changeText(screen.getByLabelText('Amount'), '0');
     fireEvent(screen.getByLabelText('Amount'), 'submitEditing');
     expect(mockLogFood).not.toHaveBeenCalled();
+  });
+
+  it('opens the provenance sheet for the food from the source badge', () => {
+    render(<AmountScreen />);
+    fireEvent.press(screen.getByRole('button', { name: /^Data source:/ }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/provenance', params: { foodId: 'food-1' } });
   });
 
   it('resolves grams from the serving that is picked', () => {
