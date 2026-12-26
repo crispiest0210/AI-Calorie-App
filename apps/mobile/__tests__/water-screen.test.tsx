@@ -2,7 +2,7 @@
  * Water screen: the custom amount must be 1-5000 mL, a past date is stamped at
  * noon local time, and entries list with a labelled Remove action.
  */
-import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
+import { act, fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -154,5 +154,22 @@ describe('WaterScreen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
     expect(mockRestoreWater.mock.calls[0]![1]).toBe('w1');
     expect(screen.queryByText('Removed 250 mL')).toBeNull();
+  });
+
+  it('drops the Undo offer after its timeout without restoring the entry', () => {
+    jest.useFakeTimers();
+    try {
+      mockEntries = [{ id: 'w1', amountMl: 250, loggedAt: Date.now() }];
+      render(<WaterScreen />);
+      fireEvent.press(screen.getByLabelText('Remove 250 millilitres'));
+      expect(screen.getByText('Removed 250 mL')).toBeTruthy();
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(screen.queryByText('Removed 250 mL')).toBeNull();
+      expect(mockRestoreWater).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
