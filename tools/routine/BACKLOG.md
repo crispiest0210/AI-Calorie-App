@@ -7,8 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172, 190 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
-- [ ] test: apps/mobile/src/components/DayView.tsx: branches 48, 63, 87, 96 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] docs: README.md "Status": the AUD paragraph is one block of about 30 lines. Turn it into a table (finding, state, what is left) without changing any claim.
 - [ ] test: apps/api/src/server.ts: lines 16-58 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/app/log.tsx: lines 190, 199 and branches 53, 55, 69, 71, 203, 208 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.

@@ -180,6 +180,21 @@ describe('recipes', () => {
     expect(recipes.readRecipe(db, id)!.ingredients[0]!.grams).toBe('200');
   });
 
+  it('reads no recipe for an unknown id or a food that is not a recipe', () => {
+    const { db, rice } = kitchen();
+    expect(recipes.readRecipe(db, 'no-such-recipe')).toBeNull();
+    expect(recipes.readRecipe(db, rice)).toBeNull();
+  });
+
+  it('clears the cooked weight with null and goes back to the ingredient total', () => {
+    const { db, rice, id } = kitchen();
+    recipes.addIngredient(db, id, rice, '200');
+    recipes.updateRecipe(db, id, { totalCookedGrams: '100' });
+    expect(recipes.readRecipe(db, id)!.computed!.cookedGrams).toBe('100');
+    recipes.updateRecipe(db, id, { totalCookedGrams: null });
+    expect(recipes.readRecipe(db, id)!.computed!.cookedGrams).toBe('200');
+  });
+
   it('refuses to add an ingredient to a deleted recipe', () => {
     const { db, rice, id } = kitchen();
     foods.softDeleteFood(db, id);
