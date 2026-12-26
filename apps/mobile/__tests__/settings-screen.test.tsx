@@ -18,6 +18,7 @@ let mockReleases: { provider: string; dataset: string | null; version: string | 
 let mockQueued = 0;
 let mockCursor = 0;
 let mockLastSyncedAt: number | null = null;
+let mockSyncMessage: string | null = null;
 
 jest.mock('@/db/provider', () => ({
   useDbQuery: (read: (db: unknown) => unknown) =>
@@ -34,7 +35,7 @@ jest.mock('@/auth/provider', () => ({
   useSession: () => ({ session: mockSession, signOut: mockSignOut, getAccessToken: mockGetAccessToken }),
 }));
 jest.mock('@/sync/provider', () => ({
-  useSync: () => ({ state: 'idle', pending: mockQueued, message: null, lastSyncedAt: mockLastSyncedAt, syncNow: mockSyncNow }),
+  useSync: () => ({ state: 'idle', pending: mockQueued, message: mockSyncMessage, lastSyncedAt: mockLastSyncedAt, syncNow: mockSyncNow }),
 }));
 jest.mock('@/config', () => ({
   get accountsEnabled() {
@@ -72,6 +73,7 @@ describe('SettingsScreen', () => {
     mockQueued = 0;
     mockCursor = 0;
     mockLastSyncedAt = null;
+    mockSyncMessage = null;
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     fetchMock = jest.fn();
     (globalThis as { fetch: unknown }).fetch = fetchMock;
@@ -128,6 +130,16 @@ describe('SettingsScreen', () => {
     mockLastSyncedAt = old.getTime();
     render(<SettingsScreen />);
     expect(screen.getByText(new RegExp(`Last synced ${old.toLocaleDateString()} ${old.toLocaleTimeString()}`))).toBeTruthy();
+  });
+
+  it('shows the sync error message only when there is one', () => {
+    mockSession = signedIn;
+    const { unmount } = render(<SettingsScreen />);
+    expect(screen.queryByText('Server unreachable')).toBeNull();
+    unmount();
+    mockSyncMessage = 'Server unreachable';
+    render(<SettingsScreen />);
+    expect(screen.getByText('Server unreachable')).toBeTruthy();
   });
 
   it('falls back to the user id when the account has no email', () => {
