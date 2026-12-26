@@ -198,6 +198,43 @@ describe('the scheduled sweep', () => {
     expect(attempts).toBeGreaterThan(1);
     expect(errors[0]).toMatchObject({ message: 'database unreachable' });
   });
+
+  it('never starts a sweep while the previous one is still running', async () => {
+    let attempts = 0;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const slowPool = {
+      connect: async () => {
+        attempts += 1;
+        await gate;
+        throw new Error('finished late');
+      },
+    } as unknown as Pool;
+
+    const errors: unknown[] = [];
+    const stop = startRetentionSweeper(slowPool, store, { intervalMs: 10, onError: (error) => errors.push(error) });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(attempts).toBe(1);
+    release();
+    await expect.poll(() => errors.length).toBeGreaterThan(0);
+    stop();
+  });
+
+  it('survives a failed run when no onError callback is given', async () => {
+    let attempts = 0;
+    const brokenPool = {
+      connect: async () => {
+        attempts += 1;
+        throw new Error('database unreachable');
+      },
+    } as unknown as Pool;
+
+    const stop = startRetentionSweeper(brokenPool, store, { intervalMs: 20 });
+    await expect.poll(() => attempts).toBeGreaterThan(1);
+    stop();
+  });
 });
 
 describe('DELETE /v1/photos/:id', () => {
