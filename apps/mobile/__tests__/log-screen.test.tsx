@@ -197,6 +197,20 @@ describe('LogSheet', () => {
     expect(forwarded).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it('opens the amount screen for a tapped own food even when it was logged before', () => {
+    mockMine = [{ ...oats, id: 'mine-1', name: 'Grandma stew' }];
+    mockLast = { amountValue: '200', amountUnit: 'g', portionId: null, grams: '200' };
+    mockDetail = { name: 'Grandma stew', sourceReleaseId: 'r1', nutrientsPer100g: {} };
+    render(<LogSheet />);
+    fireEvent.press(screen.getByRole('radio', { name: 'My foods' }));
+    fireEvent.press(screen.getByRole('button', { name: /^Grandma stew/ }));
+    expect(mockLogFood).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/amount',
+      params: { foodId: 'mine-1', mealSlot: 'dinner', date: '2026-03-02' },
+    });
+  });
+
   it('opens the amount screen when a last amount exists but the food detail is gone', () => {
     mockLast = { amountValue: '50', amountUnit: 'g', portionId: null, grams: '50' };
     mockDetail = null;
