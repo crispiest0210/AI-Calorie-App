@@ -172,6 +172,7 @@ describe('ProvenanceScreen', () => {
     ['ai_estimate', 'estimated from a photo, not yet edited'],
     ['ai_adjusted', 'estimated from a photo, then adjusted'],
     ['portion', 'a serving from the source'],
+    ['user', 'you entered it'],
   ])('explains a %s amount in plain words', (gramsProvenance, copy) => {
     mockParams = { entryId: 'e1' };
     mockEntry = {
