@@ -423,6 +423,21 @@ describe('logging', () => {
     expect(outbox.pending(db)).toHaveLength(queued);
   });
 
+  it('falls back to the grams, or to zero, when a stored amount is unreadable, and warns without the value', () => {
+    const { db, sqlite, rice } = seeded();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const id = logRice(db, rice, '150');
+    sqlite.prepare("update log_entry set amount_value = 'lots', amount_unit = 'ml' where id = ?").run(id);
+    expect(entries.entryById(db, id)).toMatchObject({ amountValue: '150', amountUnit: 'g' });
+    const quick = entries.logQuickAdd(db, { mealSlot: 'lunch', label: 'Cafeteria lunch', nutrients: { energy_kcal: '600' } });
+    sqlite.prepare("update log_entry set amount_value = 'lots' where id = ?").run(quick);
+    expect(entries.entryById(db, quick)).toMatchObject({ amountValue: '0', amountUnit: 'kcal' });
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(String(warn.mock.calls[0]![0])).toContain('log_entry.amount_value');
+    expect(String(warn.mock.calls[0]![0])).not.toContain('lots');
+    warn.mockRestore();
+  });
+
   it('leaves untouched fields alone on a partial edit', () => {
     const { db, rice } = seeded();
     const id = logRice(db, rice, '150');
