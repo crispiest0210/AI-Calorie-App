@@ -102,6 +102,15 @@ describe('ScanScreen', () => {
     expect(mockTorch).toBe(false);
   });
 
+  it('sends the camera screen to the label route from its own button', () => {
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Add from label instead' }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/custom-food',
+      params: { mealSlot: 'lunch', date: '2026-03-04' },
+    });
+  });
+
   it('offers the label route when accounts are not configured', () => {
     mockAccountsEnabled = false;
     render();
