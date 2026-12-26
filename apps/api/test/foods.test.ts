@@ -96,6 +96,23 @@ describe('detail citation URL', () => {
   });
 });
 
+describe('detail density', () => {
+  function foodWithDensity(density: number | null) {
+    const food = {
+      id: 'f1', name: 'Milk', brand: null, kind: 'food', quality_tier: 'lab', gtin: null,
+      density_g_per_ml: density, source_ref: null, provider: 'fdc', dataset: 'ds', version: '1',
+    };
+    return {
+      query: async (text: string) => ({ rows: text.includes('from food f join') ? [food] : [] }),
+    } as unknown as Sql;
+  }
+
+  it('returns the density as a string, and null when the food has none', async () => {
+    expect((await detail(foodWithDensity(1.03), 'f1')).densityGPerMl).toBe('1.03');
+    expect((await detail(foodWithDensity(null), 'f1')).densityGPerMl).toBeNull();
+  });
+});
+
 describe('lookupBarcode', () => {
   it('remembers an upstream miss and returns null', async () => {
     const statements: string[] = [];
