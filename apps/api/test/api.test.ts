@@ -99,6 +99,12 @@ describe('food catalog', () => {
     const { results } = await json<{ results: FoodRow[] }>(await h.request(USER_A, '/v1/foods/search?q=%20'));
     expect(results).toEqual([]);
   });
+
+  it('answers a search with no q parameter with an empty list', async () => {
+    const res = await h.request(USER_A, '/v1/foods/search');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ results: [] });
+  });
 });
 
 describe('barcode', () => {
