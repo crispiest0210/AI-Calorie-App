@@ -108,6 +108,14 @@ describe('PhotoReviewScreen', () => {
     expect(screen.getByRole('button', { name: 'Confirm and log' })).toBeEnabled();
   });
 
+  it('shows what the portion was judged against, and drops the hint once the amount is edited', () => {
+    setDraft([draftItem('i1', 'rice', { portionGrams: { estimate: '100', low: '80', high: '120', basis: 'a fork' } })]);
+    render();
+    expect(screen.getByText(/estimated 80–120 g · judged against a fork/)).toBeTruthy();
+    fireEvent.changeText(screen.getByLabelText('Amount (estimated)'), '150');
+    expect(screen.queryByText(/judged against/)).toBeNull();
+  });
+
   it('shows the model notes, the preparation and a partly-hidden marker', () => {
     setDraft([draftItem('i1', 'rice', { preparation: 'fried', occluded: true })], { notes: 'Rice is under the sauce.' });
     render();
