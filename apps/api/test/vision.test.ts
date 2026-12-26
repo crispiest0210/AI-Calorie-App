@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import Anthropic from '@anthropic-ai/sdk';
 import { MODEL_OUTPUT_SCHEMA, findNutrientFields, ANALYSIS_PROMPT } from '@nt/core';
 import { AnalysisError } from '../src/vision/adapter';
-import { ClaudeMealImageAnalyzer, DEFAULT_MODEL } from '../src/vision/claude';
+import { ANALYSIS_TIMEOUT_MS, ClaudeMealImageAnalyzer, DEFAULT_MODEL } from '../src/vision/claude';
 
 const IMAGE = { bytes: new Uint8Array([1, 2, 3]), mediaType: 'image/jpeg' as const };
 
@@ -228,6 +228,22 @@ describe('the response', () => {
     });
     await analyzer.analyzeMealImage(IMAGE);
     expect(create.mock.calls[0]![1]).toEqual({ timeout: 1234, maxRetries: 0 });
+  });
+
+  it('uses the default model and the analysis budget when none is configured', async () => {
+    const { analyzer, create } = analyzerReturning(GOOD);
+    await analyzer.analyzeMealImage(IMAGE);
+    expect((create.mock.calls[0]![0] as { model: string }).model).toBe(DEFAULT_MODEL);
+    expect(create.mock.calls[0]![1]).toEqual({ timeout: ANALYSIS_TIMEOUT_MS, maxRetries: 0 });
+  });
+
+  it('builds its own SDK client from the environment when none is passed', () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test-key');
+    try {
+      expect(() => new ClaudeMealImageAnalyzer()).not.toThrow();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('caps text fields so a long string cannot ride along', async () => {
