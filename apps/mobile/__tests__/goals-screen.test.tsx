@@ -166,6 +166,21 @@ describe('GoalsScreen', () => {
     ]);
   });
 
+  it('does not hide an unexpected save failure behind the validation message', () => {
+    mockSaveGoals.mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+    render(<GoalsScreen />);
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(() => fireEvent.press(screen.getByRole('button', { name: 'Save goals' }))).toThrow('disk full');
+    } finally {
+      spy.mockRestore();
+    }
+    expect(screen.queryByText('Check those numbers.')).toBeNull();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
   it('shows a generic message for any other validation failure', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new ValidationError('water', 'is out of range');
