@@ -214,6 +214,21 @@ describe('recipes', () => {
     expect(outbox.pendingCount(db)).toBe(queued);
   });
 
+  it('allows a shared sub-recipe reached twice, since that is a diamond and not a cycle', () => {
+    const { db, rice, id: top } = kitchen();
+    const shared = recipes.createRecipe(db, { name: 'Stock', servings: '1', sourceReleaseId: RELEASE_ID });
+    recipes.addIngredient(db, shared, rice, '50');
+    const left = recipes.createRecipe(db, { name: 'Left', servings: '1', sourceReleaseId: RELEASE_ID });
+    const right = recipes.createRecipe(db, { name: 'Right', servings: '1', sourceReleaseId: RELEASE_ID });
+    recipes.addIngredient(db, left, shared, '100');
+    recipes.addIngredient(db, right, shared, '100');
+    const both = recipes.createRecipe(db, { name: 'Both', servings: '1', sourceReleaseId: RELEASE_ID });
+    recipes.addIngredient(db, both, left, '100');
+    recipes.addIngredient(db, both, right, '100');
+    recipes.addIngredient(db, top, both, '100');
+    expect(recipes.readRecipe(db, top)!.ingredients).toHaveLength(1);
+  });
+
   it('refuses a recipe as its own ingredient and unknown or deleted ingredient foods', () => {
     const { db, rice, id } = kitchen();
     foods.softDeleteFood(db, rice);
