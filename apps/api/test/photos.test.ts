@@ -249,6 +249,13 @@ describe('retention', () => {
     expect(rows[0].image_deleted_at).not.toBeNull();
   });
 
+  it('marks nothing deleted for an empty list, and leaves the image path alone', async () => {
+    await withService(h.pool, (sql) => photos.markImagesDeleted(sql, []));
+    const { rows } = await h.pool.query('select storage_path, image_deleted_at from photo_analysis where id = $1', [ANALYSIS]);
+    expect(rows[0].storage_path).toBe(`${USER_A}/${ANALYSIS}.jpg`);
+    expect(rows[0].image_deleted_at).toBeNull();
+  });
+
   it('does not delete an image whose retention has not run out', async () => {
     await withUser(h.pool, USER_A, (sql) => photos.resolveAnalysis(sql, USER_A, ANALYSIS, 'confirmed'));
     const sweep = await withService(h.pool, (sql) => photos.sweepExpiredImages(sql));
