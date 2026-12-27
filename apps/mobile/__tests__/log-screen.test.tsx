@@ -3,7 +3,7 @@
  * amount screen when there is no previous amount, long-press to choose an
  * amount, and picking an ingredient for a recipe.
  */
-import { fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
+import { act, fireEvent, render as rtlRender, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useUiStore } from '@/state/ui';
@@ -19,6 +19,7 @@ let mockDetail: unknown = null;
 let mockRecents: unknown[] = [];
 let mockMine: unknown[] = [];
 let mockCategoryFoods: unknown[] = [];
+let mockSearch: unknown[] = [];
 
 jest.mock('@/db/provider', () => ({
   useDb: () => ({ marker: 'db' }),
@@ -56,7 +57,7 @@ jest.mock('@shopify/flash-list', () => {
 jest.mock('@nt/db', () => ({
   foods: {
     MIN_SEARCH_LENGTH: 2,
-    searchFoods: () => [],
+    searchFoods: () => mockSearch,
     recentFoods: () => mockRecents,
     frequentFoods: () => [],
     myFoods: () => mockMine,
@@ -95,12 +96,60 @@ describe('LogSheet', () => {
     mockRecents = [oats];
     mockMine = [];
     mockCategoryFoods = [];
+    mockSearch = [];
   });
 
   it('shows the empty state when the selected tab has nothing', () => {
     mockRecents = [];
     render(<LogSheet />);
     expect(screen.getByText('Nothing here yet.')).toBeTruthy();
+  });
+
+  it('shows search results after the debounce and hides the tabs', () => {
+    jest.useFakeTimers();
+    try {
+      mockSearch = [{ id: 'food-9', name: 'Oatmeal', brand: null, qualityTier: 'reference', energyPer100g: 70 }];
+      render(<LogSheet />);
+      fireEvent.changeText(screen.getByLabelText('Search foods'), 'oat');
+      expect(screen.queryByText(/Oatmeal/)).toBeNull();
+      act(() => {
+        jest.advanceTimersByTime(150);
+      });
+      expect(screen.getByText(/Oatmeal/)).toBeTruthy();
+      expect(screen.queryByRole('radio', { name: 'Frequent' })).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('says no foods match when a search finds nothing', () => {
+    jest.useFakeTimers();
+    try {
+      render(<LogSheet />);
+      fireEvent.changeText(screen.getByLabelText('Search foods'), 'zzz');
+      act(() => {
+        jest.advanceTimersByTime(150);
+      });
+      expect(screen.getByText('No foods match that search.')).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('does not search for a single character and keeps the tab list', () => {
+    jest.useFakeTimers();
+    try {
+      mockSearch = [{ id: 'food-9', name: 'Oatmeal', brand: null, qualityTier: 'reference', energyPer100g: 70 }];
+      render(<LogSheet />);
+      fireEvent.changeText(screen.getByLabelText('Search foods'), 'o');
+      act(() => {
+        jest.advanceTimersByTime(150);
+      });
+      expect(screen.queryByText(/Oatmeal/)).toBeNull();
+      expect(screen.getByText(/Oats/)).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('configures the search box for typing food names', () => {
