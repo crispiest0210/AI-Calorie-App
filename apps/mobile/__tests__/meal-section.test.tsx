@@ -63,6 +63,14 @@ describe('MealSection', () => {
     expect(onOpenEntry).toHaveBeenCalledWith('e1');
   });
 
+  it('lists several entries and routes each press to its own id', () => {
+    const { onOpenEntry } = setup([entry, { ...entry, id: 'e2', foodName: 'Milk' }], '800');
+    fireEvent.press(screen.getByText('Milk'));
+    expect(onOpenEntry).toHaveBeenLastCalledWith('e2');
+    fireEvent.press(screen.getByText('Oats'));
+    expect(onOpenEntry).toHaveBeenLastCalledWith('e1');
+  });
+
   it('still offers to add yesterday\'s meal when the slot already has entries', () => {
     const { onCopyYesterday } = setup([entry], '800');
     fireEvent.press(screen.getByLabelText('Add Lunch from yesterday'));
