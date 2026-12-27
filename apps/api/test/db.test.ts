@@ -3,6 +3,21 @@ import { createPool, withService, withUser } from '../src/db';
 import { remember, replay } from '../src/idempotency';
 import { startHarness, USER_A, USER_B, type Harness } from './harness';
 
+describe('date columns', () => {
+  let h: Harness;
+  beforeAll(async () => {
+    h = await startHarness();
+  });
+  afterAll(async () => {
+    await h.stop();
+  });
+
+  it('come back as YYYY-MM-DD text, not a time-zone-dependent Date', async () => {
+    const { rows } = await h.pool.query(`select '2026-03-01'::date as d`);
+    expect(rows[0].d).toBe('2026-03-01');
+  });
+});
+
 describe('withUser', () => {
   let h: Harness;
   beforeAll(async () => {

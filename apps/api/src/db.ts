@@ -13,6 +13,9 @@ pg.types.setTypeParser(1700, (value: string) => value);
 // int8 (server_rev) comes back as a string for the same reason; we want numbers
 // small enough to be exact, so parse it deliberately.
 pg.types.setTypeParser(20, (value: string) => Number(value));
+// date is a calendar day, not an instant. The default parser builds a local-midnight
+// Date, and `toISOString()` on it shifts the day on any server east of UTC.
+pg.types.setTypeParser(1082, (value: string) => value);
 
 export interface DbConfig {
   connectionString: string;

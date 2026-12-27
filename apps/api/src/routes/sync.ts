@@ -227,7 +227,7 @@ async function readRow(sql: Sql, table: SyncedTable, id: string): Promise<(SyncR
       serverRev: r.server_rev,
       row: {
         id: r.id,
-        localDate: typeof r.local_date === 'string' ? r.local_date : r.local_date.toISOString().slice(0, 10),
+        localDate: r.local_date,
         loggedAt: r.logged_at.getTime(),
         tzOffsetMin: r.tz_offset_min,
         mealSlot: r.meal_slot,
@@ -257,7 +257,7 @@ async function readRow(sql: Sql, table: SyncedTable, id: string): Promise<(SyncR
       serverRev: r.server_rev,
       row: {
         id: r.id,
-        localDate: typeof r.local_date === 'string' ? r.local_date : r.local_date.toISOString().slice(0, 10),
+        localDate: r.local_date,
         loggedAt: r.logged_at.getTime(),
         amountMl: r.amount_ml,
         updatedAt: r.updated_at.getTime(),
@@ -291,7 +291,7 @@ async function readRow(sql: Sql, table: SyncedTable, id: string): Promise<(SyncR
       serverRev: r.server_rev,
       row: {
         id: r.id,
-        effectiveFrom: typeof r.effective_from === 'string' ? r.effective_from : r.effective_from.toISOString().slice(0, 10),
+        effectiveFrom: r.effective_from,
         waterTargetMl: r.water_target_ml,
         targets: r.targets,
         updatedAt: r.updated_at.getTime(),
