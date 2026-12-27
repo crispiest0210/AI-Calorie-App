@@ -4,10 +4,11 @@
  * rather than leave the app on the loading fallback forever.
  */
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null };
+const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null, downloadError: undefined as unknown };
+let mockChangeListener: ((event: { databaseFilePath?: string }) => void) | null = null;
 const mockCopy = jest.fn();
 const mockMove = jest.fn();
 const mockCreateDirectory = jest.fn();
@@ -15,11 +16,14 @@ const mockCloseSync = jest.fn();
 
 jest.mock('expo-sqlite', () => ({
   openDatabaseSync: () => ({ execSync: jest.fn(), getAllSync: jest.fn(() => []), closeSync: mockCloseSync }),
-  addDatabaseChangeListener: () => ({ remove: jest.fn() }),
+  addDatabaseChangeListener: (listener: (event: { databaseFilePath?: string }) => void) => {
+    mockChangeListener = listener;
+    return { remove: jest.fn() };
+  },
 }));
 
 jest.mock('expo-asset', () => ({
-  Asset: { fromModule: () => ({ downloadAsync: jest.fn().mockResolvedValue(undefined), get localUri() { return mockState.localUri; } }) },
+  Asset: { fromModule: () => ({ downloadAsync: jest.fn(() => (mockState.downloadError === undefined ? Promise.resolve() : Promise.reject(mockState.downloadError))), get localUri() { return mockState.localUri; } }) },
 }));
 
 jest.mock('expo-file-system', () => ({
@@ -186,5 +190,50 @@ describe('database hooks outside the provider', () => {
       return null;
     }
     expect(() => render(<Query />)).toThrow('useDbQuery must be used inside DatabaseProvider');
+  });
+});
+
+describe('DatabaseProvider change events', () => {
+  beforeEach(() => {
+    mockState.targetExists = true;
+    mockState.localUri = 'file:///bundle/catalog.sqlite';
+    mockState.downloadError = undefined;
+    mockChangeListener = null;
+  });
+
+  it('re-reads on a change to its own file or an unnamed one, and ignores another database', async () => {
+    const read = jest.fn(() => 1);
+    function Query() {
+      useDbQuery(read);
+      return <Text testID="ready">ready</Text>;
+    }
+    render(
+      <DatabaseProvider fallback={<Text>loading</Text>}>
+        <Query />
+      </DatabaseProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('ready')).toBeTruthy());
+    expect(read).toHaveBeenCalledTimes(1);
+
+    act(() => mockChangeListener!({ databaseFilePath: '/data/other.db' }));
+    expect(read).toHaveBeenCalledTimes(1);
+    act(() => mockChangeListener!({ databaseFilePath: '/data/SQLite/nutrition.db' }));
+    expect(read).toHaveBeenCalledTimes(2);
+    act(() => mockChangeListener!({}));
+    expect(read).toHaveBeenCalledTimes(3);
+  });
+
+  it('wraps a non-Error failure so the error fallback always gets an Error', async () => {
+    mockState.targetExists = false;
+    mockState.downloadError = 'disk full';
+    render(
+      <DatabaseProvider
+        fallback={<Text>loading</Text>}
+        errorFallback={(error) => <Text testID="error">{`${error instanceof Error}:${error.message}`}</Text>}
+      >
+        <Probe />
+      </DatabaseProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId('error')).toHaveTextContent('true:disk full'));
   });
 });
