@@ -68,6 +68,14 @@ describe('serializeRow', () => {
     expect(serializeRow(db, 'food', id)).toMatchObject({ row: { id, updatedAt: 0 } });
   });
 
+  it('ships a preset with no update time as updatedAt 0', () => {
+    const { db, sqlite } = freshDb();
+    water.ensureDefaultPresets(db);
+    const preset = water.presets(db)[0]!;
+    sqlite.prepare('update water_preset set updated_at = null where id = ?').run(preset.id);
+    expect(serializeRow(db, 'water_preset', preset.id)).toMatchObject({ row: { id: preset.id, updatedAt: 0 } });
+  });
+
   it('shapes water and log entries, parsing stored nutrient JSON', () => {
     const { db } = freshDb();
     const waterId = water.addWater(db, 250, new Date('2026-03-01T12:00:00Z'));

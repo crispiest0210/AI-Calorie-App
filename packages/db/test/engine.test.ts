@@ -59,6 +59,19 @@ describe('push', () => {
     expect(outbox.pendingCount(db)).toBe(0);
   });
 
+  it('sends one change for a row queued twice, but clears every queued record', async () => {
+    const { db } = freshDb();
+    const id = water.addWater(db, 250);
+    water.deleteWater(db, id);
+    expect(outbox.pendingCount(db)).toBe(2);
+
+    const transport = fakeTransport();
+    expect(await push(db, transport)).toBe(1);
+    const [request] = transport.push.mock.calls[0] as [PushRequest, string];
+    expect(request.changes.filter((c) => c.row.id === id)).toHaveLength(1);
+    expect(outbox.pendingCount(db)).toBe(0);
+  });
+
   it('does nothing when the outbox is empty', async () => {
     const { db } = freshDb();
     const transport = fakeTransport();
