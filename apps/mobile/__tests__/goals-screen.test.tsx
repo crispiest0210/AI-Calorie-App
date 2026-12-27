@@ -124,6 +124,16 @@ describe('GoalsScreen', () => {
     expect(mockSaveGoals).not.toHaveBeenCalled();
   });
 
+  it('names a half-typed fiber or sodium value and uses the singular for one', () => {
+    render(<GoalsScreen />);
+    fireEvent.changeText(screen.getByLabelText('Fiber, at least'), '.');
+    expect(screen.getByText(/Check the fiber value/)).toBeTruthy();
+    fireEvent.changeText(screen.getByLabelText('Sodium, at most'), '.');
+    expect(screen.getByText(/Check the fiber, sodium values/)).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    expect(mockSaveGoals).not.toHaveBeenCalled();
+  });
+
   it('explains a macro over 100% of energy and stays on the screen', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new ValidationError('targets', 'macros exceed 100 percent of energy');
