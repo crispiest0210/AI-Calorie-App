@@ -240,6 +240,17 @@ describe('recipes', () => {
     expect(outbox.pendingCount(db)).toBe(queued);
   });
 
+  it('does not rename, re-serve or queue a deleted recipe', () => {
+    const { db, rice, id } = kitchen();
+    recipes.addIngredient(db, id, rice, '100');
+    foods.softDeleteFood(db, id);
+    const queued = outbox.pendingCount(db);
+    recipes.updateRecipe(db, id, { name: 'Revived', servings: '9' });
+    expect(outbox.pendingCount(db)).toBe(queued);
+    expect(db.select().from(food).where(eq(food.id, id)).get()!.name).toBe('Chicken and rice');
+    expect(db.select().from(recipeMeta).where(eq(recipeMeta.foodId, id)).get()!.servings).toBe('2');
+  });
+
   it('does not queue a sync op when updating or removing an ingredient of a deleted recipe', () => {
     const { db, rice, id } = kitchen();
     const ingredientId = recipes.addIngredient(db, id, rice, '100');
