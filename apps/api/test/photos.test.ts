@@ -179,6 +179,17 @@ describe('running a resolved analysis', () => {
     const { rows } = await h.pool.query('select status from photo_analysis where id = $1', [ANALYSIS]);
     expect(rows[0].status).toBe('confirmed');
   });
+
+  it('is refused for an abandoned draft too', async () => {
+    await seedAnalysis();
+    await run(analyzerSaying(MODEL_SAID));
+    await withUser(h.pool, USER_A, (sql) => photos.resolveAnalysis(sql, USER_A, ANALYSIS, 'abandoned'));
+    const analyzer = analyzerSaying(MODEL_SAID);
+    await expect(run(analyzer)).rejects.toMatchObject({ code: 'validation_failed' });
+    expect(analyzer.analyzeMealImage).not.toHaveBeenCalled();
+    const { rows } = await h.pool.query('select status from photo_analysis where id = $1', [ANALYSIS]);
+    expect(rows[0].status).toBe('abandoned');
+  });
 });
 
 describe('running an analysis that is already analyzed', () => {
