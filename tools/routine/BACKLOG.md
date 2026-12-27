@@ -27,7 +27,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: packages/db/src/repositories/outbox.ts: branch 22 is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/sync/apply.ts: branch 117 is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/sync/engine.ts: branch 133 is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
-- [ ] test: apps/api/src/db.ts: branch 54 (rollback failure inside withUser) is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/api/src/idempotency.ts: branch 33 is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/api/src/retention.ts: branch 79 is uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/api/src/routes/sync.ts: branches 224, 239, 254, 271 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.

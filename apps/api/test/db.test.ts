@@ -61,6 +61,25 @@ describe('withUser', () => {
     expect(await withUser(h.pool, USER_A, (sql) => replay(sql, USER_A, 'rolled-back'))).toBeNull();
   });
 
+  it('rethrows the original error and still releases when the rollback itself fails', async () => {
+    const release = vi.fn();
+    const client = {
+      query: vi.fn(async (sql: string) => {
+        if (sql === 'rollback') throw new Error('connection lost');
+        return { rows: [] };
+      }),
+      release,
+    };
+    const pool = { connect: async () => client } as unknown as Parameters<typeof withUser>[0];
+    await expect(
+      withUser(pool, USER_A, async () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(client.query).toHaveBeenCalledWith('rollback');
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+
   it('releases the connection after success and after failure', async () => {
     const before = h.pool.totalCount;
     await withUser(h.pool, USER_A, async () => undefined);
