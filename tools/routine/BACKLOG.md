@@ -24,7 +24,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: branches 31, 61 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/src/components/MealSection.tsx: branches 21, 77 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/src/components/NumberField.tsx: branches 53, 97 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
-- [ ] test: apps/mobile/src/sync/provider.tsx: branches 42, 134 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/repositories/foods.ts: branch 300 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 
 ## Blocked

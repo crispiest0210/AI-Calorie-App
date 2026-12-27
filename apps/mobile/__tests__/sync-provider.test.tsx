@@ -237,3 +237,11 @@ describe('SyncProvider', () => {
     mockPendingCount.mockImplementation(() => 3);
   });
 });
+
+describe('useSync outside the provider', () => {
+  it('throws a descriptive error', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<Probe />)).toThrow('useSync must be used inside SyncProvider');
+    jest.restoreAllMocks();
+  });
+});
