@@ -26,6 +26,9 @@ jest.mock('react-native-gesture-handler', () => ({
   ...jest.requireActual('react-native-gesture-handler'),
   GestureDetector: ({ children }: { children: React.ReactNode }) => children,
 }));
+jest.mock('@/sync/provider', () => ({
+  useSync: () => ({ state: 'idle', pending: 0, message: null, lastSyncedAt: null, syncNow: jest.fn() }),
+}));
 jest.mock('@/db/provider', () => ({
   useDb: () => ({ marker: 'db' }),
   useDbQuery: (read: (db: unknown) => unknown) => read({ marker: 'db' }),
@@ -70,14 +73,21 @@ const oats: EntryView = {
   note: null,
 };
 
-function snapshot(entries: EntryView[]) {
+const goalProfile = {
+  id: 'g1',
+  effectiveFrom: '2000-01-01',
+  waterTargetMl: 2000,
+  targets: [{ nutrientCode: 'energy_kcal', kind: 'target', value: '2000', basis: 'absolute' }],
+} as unknown as Parameters<typeof progressForProfile>[1];
+
+function snapshot(entries: EntryView[], goals: typeof goalProfile = null) {
   const totals = dayTotals(entries);
   return {
     date: '2026-10-17',
     entries,
     totals,
-    goals: null,
-    progress: progressForProfile(totals.total, null),
+    goals,
+    progress: progressForProfile(totals.total, goals),
     water: waterProgress(0, null),
     waterEntries: [],
   };
@@ -88,11 +98,11 @@ const metrics = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-function renderDay(entries: EntryView[]) {
-  mockReadDay.mockReturnValue(snapshot(entries));
+function renderDay(entries: EntryView[], goals: typeof goalProfile = null, showDateNav = false) {
+  mockReadDay.mockReturnValue(snapshot(entries, goals));
   return render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <DayView date="2026-10-17" showDateNav={false} />
+      <DayView date="2026-10-17" showDateNav={showDateNav} />
     </SafeAreaProvider>,
   );
 }
@@ -107,6 +117,19 @@ describe('DayView', () => {
     renderDay([]);
     fireEvent.press(screen.getByText('Set your goals'));
     expect(mockPush).toHaveBeenCalledWith('/goals');
+  });
+
+  it('hides the goals shortcut once goals are set', () => {
+    renderDay([], goalProfile);
+    expect(screen.queryByText('Set your goals')).toBeNull();
+  });
+
+  it('shows the day navigation only when asked to', () => {
+    const { unmount } = renderDay([]);
+    expect(screen.queryByLabelText('Previous day')).toBeNull();
+    unmount();
+    renderDay([], null, true);
+    expect(screen.getByLabelText('Previous day')).toBeTruthy();
   });
 
   it('opens the log sheet for the remembered meal from the Log button', () => {
