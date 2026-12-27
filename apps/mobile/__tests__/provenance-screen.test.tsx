@@ -159,6 +159,14 @@ describe('ProvenanceScreen', () => {
     expect(screen.getByLabelText(/per 100 grams, imputed$/)).toBeTruthy();
   });
 
+  it('shows a dash for each record field the catalog does not know', () => {
+    mockFood = makeFood({ sourceRef: null, qualityTier: null, sourceReleaseId: null });
+    mockRelease = null;
+    render(<ProvenanceScreen />);
+    expect(screen.getByText('Record')).toBeTruthy();
+    expect(screen.getAllByText('—')).toHaveLength(5);
+  });
+
   it('shows the food category when the catalog has one and hides the row otherwise', () => {
     const { unmount } = render(<ProvenanceScreen />);
     expect(screen.getByText('Cereals')).toBeTruthy();
