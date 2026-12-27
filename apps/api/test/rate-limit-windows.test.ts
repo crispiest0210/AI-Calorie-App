@@ -55,4 +55,16 @@ describe('RateLimiter', () => {
     expect(() => limiter.check('u2', 'barcode')).not.toThrow();
     expect(() => limiter.check('u1', 'search')).not.toThrow();
   });
+
+  it('drops expired windows once the map is large, but keeps live ones', () => {
+    const { limiter, advance } = limiterAt();
+    for (let i = 0; i < 1000; i++) limiter.check(`old-${i}`, 'search');
+    advance(LIMITS.search.windowMs / 2);
+    limiter.check('live', 'search');
+    advance(LIMITS.search.windowMs / 2 + 1);
+    const windows = (limiter as unknown as { windows: Map<string, unknown> }).windows;
+    expect(windows.size).toBe(1001);
+    limiter.check('new', 'search');
+    expect([...windows.keys()].sort()).toEqual(['search:live', 'search:new']);
+  });
 });
