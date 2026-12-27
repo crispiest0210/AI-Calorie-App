@@ -180,6 +180,15 @@ describe('recipes', () => {
     expect(recipes.readRecipe(db, id)!.ingredients[0]!.grams).toBe('200');
   });
 
+  it('changes only the fields in the patch', () => {
+    const { db, id } = kitchen();
+    recipes.updateRecipe(db, id, { totalCookedGrams: '500' });
+    recipes.updateRecipe(db, id, { name: 'Renamed' });
+    expect(recipes.readRecipe(db, id)).toMatchObject({ name: 'Renamed', servings: '2', totalCookedGrams: '500' });
+    recipes.updateRecipe(db, id, { servings: '4' });
+    expect(recipes.readRecipe(db, id)).toMatchObject({ name: 'Renamed', servings: '4', totalCookedGrams: '500' });
+  });
+
   it('reads no recipe for an unknown id or a food that is not a recipe', () => {
     const { db, rice } = kitchen();
     expect(recipes.readRecipe(db, 'no-such-recipe')).toBeNull();
