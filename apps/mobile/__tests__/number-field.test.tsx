@@ -42,6 +42,13 @@ describe('NumberField', () => {
     expect(onChange).toHaveBeenLastCalledWith('30', '30');
   });
 
+  it('ignores an accessibility action it does not define', () => {
+    const onChange = jest.fn();
+    render(<NumberField value="40" onChange={onChange} label="Amount" />);
+    fireEvent(screen.getByLabelText('Amount'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('calls onSubmit when the keyboard submits, and only then wires the Done key', () => {
     const onSubmit = jest.fn();
     const { rerender } = render(<NumberField value="40" onChange={jest.fn()} label="Amount" onSubmit={onSubmit} />);
