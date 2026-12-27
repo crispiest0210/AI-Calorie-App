@@ -19,6 +19,7 @@ let mockQueued = 0;
 let mockCursor = 0;
 let mockLastSyncedAt: number | null = null;
 let mockSyncMessage: string | null = null;
+let mockSyncState = 'idle';
 
 jest.mock('@/db/provider', () => ({
   useDbQuery: (read: (db: unknown) => unknown) =>
@@ -35,7 +36,7 @@ jest.mock('@/auth/provider', () => ({
   useSession: () => ({ session: mockSession, signOut: mockSignOut, getAccessToken: mockGetAccessToken }),
 }));
 jest.mock('@/sync/provider', () => ({
-  useSync: () => ({ state: 'idle', pending: mockQueued, message: mockSyncMessage, lastSyncedAt: mockLastSyncedAt, syncNow: mockSyncNow }),
+  useSync: () => ({ state: mockSyncState, pending: mockQueued, message: mockSyncMessage, lastSyncedAt: mockLastSyncedAt, syncNow: mockSyncNow }),
 }));
 jest.mock('@/config', () => ({
   get accountsEnabled() {
@@ -74,6 +75,7 @@ describe('SettingsScreen', () => {
     mockCursor = 0;
     mockLastSyncedAt = null;
     mockSyncMessage = null;
+    mockSyncState = 'idle';
     alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     fetchMock = jest.fn();
     (globalThis as { fetch: unknown }).fetch = fetchMock;
@@ -140,6 +142,14 @@ describe('SettingsScreen', () => {
     mockSyncMessage = 'Server unreachable';
     render(<SettingsScreen />);
     expect(screen.getByText('Server unreachable')).toBeTruthy();
+  });
+
+  it('labels the sync button "Syncing…" while a sync is running', () => {
+    mockSession = signedIn;
+    mockSyncState = 'syncing';
+    render(<SettingsScreen />);
+    expect(screen.getAllByRole('button', { name: 'Syncing…' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull();
   });
 
   it('falls back to the user id when the account has no email', () => {
