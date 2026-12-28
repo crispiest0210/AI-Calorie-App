@@ -194,6 +194,23 @@ describe('AmountScreen', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/provenance', params: { foodId: 'food-1' } });
   });
 
+  it('converts back to servings with the serving that was picked, not the first one', () => {
+    mockFood = makeFood({
+      portions: [
+        { id: 'p1', label: '1 cup', gramWeight: '40', source: 'source' },
+        { id: 'p2', label: '1 tbsp', gramWeight: '15', source: 'source' },
+      ],
+    });
+    render(<AmountScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: '1 tbsp · 15 g' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'grams' }));
+    expect(screen.getByLabelText('Amount').props.value).toBe('15');
+    fireEvent.press(screen.getByRole('radio', { name: 'servings' }));
+    expect(screen.getByLabelText('Amount').props.value).toBe('1');
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ portionId: 'p2', grams: '15' });
+  });
+
   it('resolves grams from the serving that is picked', () => {
     mockFood = makeFood({
       portions: [
