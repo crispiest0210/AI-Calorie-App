@@ -44,6 +44,14 @@ describe('matchLabel', () => {
     expect(first!.score).toBeGreaterThan(0);
   });
 
+  it('stops widening the query once 25 candidates are collected', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ id: `f${i}`, name: `Rice ${i}`, quality_tier: 'lab' }));
+    const { sql, needles } = catalog({ 'grilled chicken breast': many });
+    await matchLabel(sql, 'Grilled Chicken Breast', undefined);
+    expect(matchQueries('Grilled Chicken Breast').length).toBeGreaterThan(1);
+    expect(needles).toEqual(['grilled chicken breast']);
+  });
+
   it('honours the limit', async () => {
     const { sql } = catalog({ rice: [rice, brownRice] });
     expect(await matchLabel(sql, 'rice', undefined, 1)).toHaveLength(1);

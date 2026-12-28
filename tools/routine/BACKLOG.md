@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/routes/matching.ts: the `seen.size >= 25` early break (line 28) is uncovered. Insert 30 catalog foods that match one label and check at most 25 candidates are considered. Test: apps/api/test/matching.test.ts.
 - [ ] test: apps/api/src/routes/photos.ts: branches 51 and 91 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/photos.test.ts.
 - [ ] test: apps/api/src/vision/claude.ts: branch 129 is uncovered. Read it, then test. Test: apps/api/test/vision.test.ts.
 - [ ] test: apps/api/src/app.ts: branches 86, 93 and 220 are uncovered. Read them, then test. Test: apps/api/test/api.test.ts.
