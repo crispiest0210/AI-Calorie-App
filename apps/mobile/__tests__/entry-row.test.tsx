@@ -7,6 +7,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { EntryView } from '@nt/db';
 import { EntryRow } from '@/components/EntryRow';
 
+const mockReduceMotion = { current: false };
+jest.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => mockReduceMotion.current }));
+
 // The swipe wiring needs reanimated's native event hooks, which jest-expo does
 // not provide; the row's rendering and handlers are what is under test here.
 const mockGesture: { current: { handlers: Record<string, (event?: unknown) => void> } | null } = { current: null };
@@ -101,6 +104,15 @@ describe('EntryRow', () => {
     const onDelete = jest.fn();
     render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={onDelete} />);
     swipe(-200);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('still deletes on a swipe past the threshold when Reduce Motion is on', () => {
+    mockReduceMotion.current = true;
+    const onDelete = jest.fn();
+    render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={onDelete} />);
+    swipe(-200);
+    mockReduceMotion.current = false;
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 

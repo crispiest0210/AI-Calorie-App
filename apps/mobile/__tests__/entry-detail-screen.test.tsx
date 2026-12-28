@@ -206,6 +206,13 @@ describe('EntryDetailScreen', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/provenance', params: { entryId: 'e1' } });
   });
 
+  it('shows no source badge for a food entry that has no quality tier', () => {
+    mockEntry = makeEntry({ qualityTier: null });
+    render(<EntryDetailScreen />);
+    expect(screen.getByText('Oats')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Data source/ })).toBeNull();
+  });
+
   it('changes the meal slot', () => {
     render(<EntryDetailScreen />);
     fireEvent.press(screen.getByText('Dinner'));

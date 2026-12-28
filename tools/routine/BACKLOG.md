@@ -8,8 +8,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 ## Ready
 
 - [ ] docs: README.md "Status": the AUD paragraph is one block of about 30 lines. Turn it into a table (finding, state, what is left) without changing any claim.
-- [ ] test: apps/mobile/app/entry/[id].tsx: branches 85, 121 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
-- [ ] test: apps/mobile/src/components/EntryRow.tsx: branches 31, 61 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/repositories/foods.ts: branch 300 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/app/amount.tsx: branches 124, 179-180, 189, 203 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/repositories/recipes.ts: branches 76, 118, 237, 301 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
