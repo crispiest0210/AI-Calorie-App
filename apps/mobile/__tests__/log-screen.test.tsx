@@ -18,6 +18,7 @@ let mockLast: unknown = null;
 let mockDetail: unknown = null;
 let mockRecents: unknown[] = [];
 let mockMine: unknown[] = [];
+let mockFrequents: unknown[] = [];
 let mockCategoryFoods: unknown[] = [];
 let mockSearch: unknown[] = [];
 
@@ -59,7 +60,7 @@ jest.mock('@nt/db', () => ({
     MIN_SEARCH_LENGTH: 2,
     searchFoods: () => mockSearch,
     recentFoods: () => mockRecents,
-    frequentFoods: () => [],
+    frequentFoods: () => mockFrequents,
     myFoods: () => mockMine,
     mealCategories: () => [{ category: 'Pasta', count: 1, featured: true }],
     foodsInCategory: () => mockCategoryFoods,
@@ -95,6 +96,7 @@ describe('LogSheet', () => {
     mockDetail = null;
     mockRecents = [oats];
     mockMine = [];
+    mockFrequents = [];
     mockCategoryFoods = [];
     mockSearch = [];
   });
@@ -188,6 +190,17 @@ describe('LogSheet', () => {
       { marker: 'db' },
       expect.objectContaining({ portionId: 'p1', gramsProvenance: 'portion' }),
     );
+  });
+
+  it('lists frequent foods without the tap-to-repeat hint that Recent shows', () => {
+    const rice = { id: 'food-2', name: 'Rice', brand: null, qualityTier: 'reference', energyPer100g: 130 };
+    mockFrequents = [rice];
+    render(<LogSheet />);
+    expect(screen.getByText('tap to repeat')).toBeTruthy();
+    fireEvent.press(screen.getByRole('radio', { name: 'Frequent' }));
+    expect(screen.getByRole('button', { name: /^Rice/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Oats/ })).toBeNull();
+    expect(screen.queryByText('tap to repeat')).toBeNull();
   });
 
   it('prompts to pick a kind of meal on the empty Meals tab', () => {
