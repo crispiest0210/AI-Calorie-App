@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import { customFoodFromLabel, dayTotals, localDateOf, totalOf } from '@nt/core';
 import { readDay } from '../src/day';
-import { waterPreset } from '../src/schema';
+import { foodPortion, waterPreset } from '../src/schema';
 import * as entries from '../src/repositories/entries';
 import * as foods from '../src/repositories/foods';
 import * as goalsRepo from '../src/repositories/goals';
@@ -463,6 +463,16 @@ describe('logging', () => {
     const id = logRice(db, rice, '150');
     entries.updateEntry(db, id, { note: 'x' });
     expect(entries.entryById(db, id)).toMatchObject({ grams: '150', mealSlot: 'lunch', amountUnit: 'g' });
+  });
+
+  it('edits the portion of an entry and re-queues it', () => {
+    const { db, rice } = seeded();
+    const id = logRice(db, rice, '150');
+    const queued = outbox.pendingCount(db);
+    db.insert(foodPortion).values({ id: 'portion-x', foodId: rice, label: '1 cup', gramWeight: '195', source: 'fdc' }).run();
+    entries.updateEntry(db, id, { portionId: 'portion-x' });
+    expect(entries.entryById(db, id)).toMatchObject({ portionId: 'portion-x' });
+    expect(outbox.pendingCount(db)).toBeGreaterThan(queued);
   });
 
   it('edits the unit and provenance of an entry and re-queues it', () => {
