@@ -8,9 +8,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 ## Ready
 
 - [ ] docs: README.md "Status": the AUD paragraph is one block of about 30 lines. Turn it into a table (finding, state, what is left) without changing any claim.
-- [ ] test: apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172, 190 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
-- [ ] test: apps/mobile/src/components/DayView.tsx: branch 63 (`entry?.foodName ?? 'entry'` fallback when the deleted id is not in day.entries) is uncovered. Test: day-view.test.tsx.
-- [ ] test: apps/mobile/app/photo-review.tsx: branches 63, 87, 223 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/app/entry/[id].tsx: branches 85, 121 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: branches 31, 61 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.
 - [ ] test: packages/db/src/repositories/foods.ts: branch 300 are uncovered per gaps.sh. Read them (some may already be covered by older tests; delete the line if so), then test. Test: the file's existing test.

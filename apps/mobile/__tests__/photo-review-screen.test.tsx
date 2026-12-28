@@ -202,6 +202,23 @@ describe('PhotoReviewScreen', () => {
     expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ grams: '150', gramsProvenance: 'ai_adjusted' });
   });
 
+  it('stamps entries at a valid time when no date param was passed', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm and log' }));
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    expect(Number.isNaN((mockLogFood.mock.calls[0]![1].at as Date).getTime())).toBe(false);
+  });
+
+  it('treats a cleared amount as 0 g instead of keeping the old figure', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    render();
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText('Amount (estimated)'), '');
+    });
+    expect(screen.getByText('0 cal')).toBeTruthy();
+  });
+
   it('logs to lunch when the meal slot param is not a real slot', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockParams = { ...mockParams, mealSlot: 'brunch' };
