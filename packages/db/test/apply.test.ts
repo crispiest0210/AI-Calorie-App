@@ -42,6 +42,16 @@ describe('applyRow', () => {
     expect(targets[0]).toMatchObject({ nutrientCode: 'energy_kcal', value: '1800' });
   });
 
+  it('stores a target that omits its unused value fields as null', () => {
+    const { db } = freshDb();
+    const profile = { id: ID, effectiveFrom: '2026-03-01', waterTargetMl: null, updatedAt: 1, deletedAt: null };
+    const minFiber = { nutrientCode: 'fiber_g', kind: 'min' as const, valueLow: '25', basis: 'absolute' as const };
+    apply(db, { table: 'goal_profile', row: { ...profile, targets: [minFiber] } as never }, 1);
+    expect(db.select().from(goalTarget).where(eq(goalTarget.goalProfileId, ID)).get()).toMatchObject({
+      nutrientCode: 'fiber_g', value: null, valueLow: '25', valueHigh: null,
+    });
+  });
+
   it('replaces a food’s nutrients and portions and points it at the user release', () => {
     const { db } = freshDb();
     const food = (nutrients: { nutrientCode: string; amountPer100g: string; derivation: string }[], portions: { id: string; label: string; gramWeight: string; source: string; position: number }[]) =>
