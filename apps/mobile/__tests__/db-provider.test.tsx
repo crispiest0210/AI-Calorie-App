@@ -7,10 +7,11 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-const mockState = { targetExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null, downloadError: undefined as unknown };
+const mockState = { targetExists: false, partialExists: false, localUri: 'file:///bundle/catalog.sqlite' as string | null, downloadError: undefined as unknown };
 let mockChangeListener: ((event: { databaseFilePath?: string }) => void) | null = null;
 const mockCopy = jest.fn();
 const mockMove = jest.fn();
+const mockDelete = jest.fn();
 const mockCreateDirectory = jest.fn();
 const mockCloseSync = jest.fn();
 
@@ -40,13 +41,15 @@ jest.mock('expo-file-system', () => ({
       this.name = name;
     }
     get exists() {
-      // Only the final database can already exist; a leftover `.partial` never does here.
-      return this.name === 'nutrition.db' && mockState.targetExists;
+      // A leftover `.partial` exists only when a test says a cut-short copy was left behind.
+      return this.name === 'nutrition.db' ? mockState.targetExists : this.name === 'nutrition.db.partial' && mockState.partialExists;
     }
     copy(target: { name?: string }) {
       mockCopy(target.name);
     }
-    delete() {}
+    delete() {
+      mockDelete(this.name);
+    }
     move(target: { name?: string }) {
       mockMove(this.name, target.name);
     }
@@ -84,6 +87,8 @@ function renderProvider() {
 describe('DatabaseProvider first launch', () => {
   beforeEach(() => {
     mockState.targetExists = false;
+    mockState.partialExists = false;
+    mockDelete.mockClear();
     mockState.localUri = 'file:///bundle/catalog.sqlite';
     mockCopy.mockClear();
     mockMove.mockClear();
@@ -98,6 +103,20 @@ describe('DatabaseProvider first launch', () => {
     // The catalog lands under a temporary name and is renamed only once complete.
     expect(mockCopy).toHaveBeenCalledWith('nutrition.db.partial');
     expect(mockMove).toHaveBeenCalledWith('nutrition.db.partial', 'nutrition.db');
+  });
+
+  it('discards a leftover partial copy before copying again', async () => {
+    mockState.partialExists = true;
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('db')).toBeTruthy());
+    expect(mockDelete).toHaveBeenCalledWith('nutrition.db.partial');
+    expect(mockMove).toHaveBeenCalledWith('nutrition.db.partial', 'nutrition.db');
+  });
+
+  it('does not touch the partial file when there is none', async () => {
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('db')).toBeTruthy());
+    expect(mockDelete).not.toHaveBeenCalled();
   });
 
   it('does not overwrite an existing database file', async () => {
