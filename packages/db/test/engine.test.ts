@@ -205,6 +205,23 @@ describe('pull', () => {
     expect(transport.pull.mock.calls.map((c: unknown[]) => c[0])).toEqual([12, 0]);
   });
 
+  it('applies pulled rows and counts them', async () => {
+    const { db } = freshDb();
+    const row = { id: '55555555-5555-4555-8555-555555555555', localDate: '2026-03-01', loggedAt: 1000, amountMl: 250, updatedAt: 5, deletedAt: null };
+    const transport = fakeTransport({
+      pull: vi.fn(async () => ({ changes: [{ table: 'water_entry', row, serverRev: 7 }], nextCursor: 7, hasMore: false }) as PullResponse),
+    });
+    expect(await pull(db, transport, options)).toEqual({ pulled: 1, cursor: 7, reset: false });
+    expect(db.select().from(waterEntry).all()).toMatchObject([{ id: row.id, amountMl: 250, serverRev: 7 }]);
+  });
+
+  it('defaults to 50 pages when maxPages is not given', async () => {
+    const { db } = freshDb();
+    const transport = fakeTransport({ pull: vi.fn(async () => ({ changes: [], nextCursor: 1, hasMore: true })) });
+    await pull(db, transport, options);
+    expect(transport.pull).toHaveBeenCalledTimes(50);
+  });
+
   it('rethrows an expired cursor when already at zero, and other errors', async () => {
     const { db } = freshDb();
     const expired = fakeTransport({ pull: vi.fn(async () => { throw new SyncError('cursor_expired', 'x', 410); }) });
