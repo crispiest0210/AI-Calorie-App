@@ -7,8 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/db.ts: the rollback `.catch(() => undefined)` (line 54) is uncovered. Make `rollback` itself fail and check the original error is the one thrown. Test: apps/api/test/db.test.ts.
-- [ ] test: apps/api/src/retention.ts: the default `SWEEP_INTERVAL_MS` (line 79) is never used by a test. Use fake timers and a stub pool, advance 15 minutes and check a second sweep ran. Test: apps/api/test/retention.test.ts.
 - [ ] test: apps/api/src/routes/matching.ts: the `seen.size >= 25` early break (line 28) is uncovered. Insert 30 catalog foods that match one label and check at most 25 candidates are considered. Test: apps/api/test/matching.test.ts.
 - [ ] test: apps/api/src/routes/photos.ts: branches 51 and 91 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/photos.test.ts.
 - [ ] test: apps/api/src/vision/claude.ts: branch 129 is uncovered. Read it, then test. Test: apps/api/test/vision.test.ts.

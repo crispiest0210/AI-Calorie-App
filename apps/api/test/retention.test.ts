@@ -4,11 +4,11 @@
  * with an in-memory object store standing in for the bucket — so "deleted"
  * means the object is gone, not only that a column says so.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelResult } from '@nt/core';
 import type { Pool } from 'pg';
 import { withService } from '../src/db';
-import { runRetentionSweep, startRetentionSweeper, SWEEP_BATCH_SIZE } from '../src/retention';
+import { runRetentionSweep, startRetentionSweeper, SWEEP_BATCH_SIZE, SWEEP_INTERVAL_MS } from '../src/retention';
 import { RETENTION_HOURS, ABANDON_AFTER_HOURS } from '../src/routes/photos';
 import { MemoryImageStore } from '../src/storage';
 import type { MealImageAnalyzer } from '../src/vision/adapter';
@@ -197,6 +197,29 @@ describe('the scheduled sweep', () => {
     stop();
     expect(attempts).toBeGreaterThan(1);
     expect(errors[0]).toMatchObject({ message: 'database unreachable' });
+  });
+
+  it('sweeps again after the default interval when none is given', async () => {
+    vi.useFakeTimers();
+    try {
+      let attempts = 0;
+      const brokenPool = {
+        connect: async () => {
+          attempts += 1;
+          throw new Error('database unreachable');
+        },
+      } as unknown as Pool;
+      const stop = startRetentionSweeper(brokenPool, store, { onError: () => undefined });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(attempts).toBe(1);
+      await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS - 1);
+      expect(attempts).toBe(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(attempts).toBe(2);
+      stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('never starts a sweep while the previous one is still running', async () => {
