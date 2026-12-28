@@ -394,22 +394,35 @@ live vision model. CI on `main` is green as of 2026-12-01.
   2026-10-20 (findings AUD-001 to AUD-036, work packages WP-1 to WP-12, a
   go/no-go checklist). It predates about 300 commits, so some findings are
   fixed (the API entry point, storage and retention sweeper, number-entry
-  crashes, the core coverage gate). Spot checks on 2026-11-24 found these
-  still open: AUD-001 is now fixed (the stored idempotency key is bound to its batch). AUD-008's
-  water chip and one-tap re-log now write to the viewed day; the post-midnight
-  day advance now moves a viewer sitting on yesterday's "today" to the new day, on tab focus and when the app returns to the foreground. AUD-033 (tracked `catalog.sqlite-shm`/`-wal`)
-  is now fixed. AUD-006 is fixed (a per-user advisory lock orders sync pushes), and AUD-027 is fixed
-  (the camera permission text now covers barcode scans and uploaded meal photos). AUD-010 is fixed (History averages and the
-  energy chart skip days that don't report a nutrient instead of counting it as zero), and AUD-034 is fixed (a blank goals
-  field means no goal, not a zero target). AUD-011 is fixed (a food used by a recipe can't be deleted, and a recipe
-  can't contain itself or form an ingredient cycle). AUD-021 is fixed (JWT verification accepts only
-  HS256). AUD-020 is fixed (the account export includes photo analyses and their items; images
-  are still not exported). AUD-022 is fixed (a user's custom food is never cached under its
-  barcode). AUD-015's "Search for this food" is fixed (the picker hands the chosen food back to the
-photo review screen instead of adding it to a recipe), and AUD-032's destructive seed command is fixed
-(`pnpm catalog:seed` writes to a temp path, not the shipped catalog). AUD-029 is fixed (unhandled API errors are
-logged as name, message and stack only, so request data and credentials stay out of the logs; request bodies over 1 MiB get a 413, search text is capped, and non-uuid path ids get a 4xx instead of a 500; setting `MIN_APP_VERSION` makes the API answer older apps with a 426; Sentry, backups, tombstone purges and durable rate limits are still missing). AUD-035 is partly fixed (the barcode scanner no longer re-hits the API
-every frame after a failed lookup, the past-day screen refuses an invalid date, history rows say "over target" in text, swipe-delete has an accessible `delete` action, the Amount keyboard's Done key adds the entry, the energy ring text shrinks to fit, the scanner has a torch toggle, deleting from the entry screen or removing a water entry offers Undo, and copy-from-yesterday is also offered on meals that already have entries; still open: units and photo-retention settings and "change food" on the entry screen). AUD-023 is partly fixed (the photo analysis call no longer retries inside the SDK, and `/run` on an already analyzed photo returns the stored draft instead of re-calling the model; the model call still runs inside a DB transaction). AUD-018 is fixed (a stored photo over 5 MB is refused before it is sent to the model). AUD-007 is fixed (number fields accept "," as the decimal separator and refuse malformed text, repositories reject negative or garbage numbers, `readDay` skips unreadable rows instead of throwing, and a route-level error boundary shows a retry screen). AUD-026 is fixed (a failed upload or offline fetch shows an error instead of a stuck "Uploading…", the PUT result is checked, photos are sized by their long edge, confirm is guarded against double-taps, and retry reuses the prepared photo unless it was judged not to be food). AUD-014 is mostly fixed (a failed migration rolls back, and a database that cannot be opened shows an error screen with a retry; the export escape hatch is still missing). AUD-019 is partly fixed (account deletion now clears every user-scoped table, including photo analyses and quota, and removes stored photos first, and a test fails if a migration adds a table the deletion misses; the Supabase auth user is still not deleted, and the re-auth check now reads the token's `amr` sign-in time, falling back to `iat` only when Supabase sends none). AUD-013 is partly fixed (the first-launch catalog copy goes to a temporary file and is renamed only when complete, so an interrupted copy is no longer taken for a finished database; there is still no catalog update path for existing installs). AUD-028 is mostly fixed (the core coverage gate passes at 100%, `pnpm/action-setup` reads the pinned `packageManager` instead of a separate `version:`, and CI on `main` is green; the wall-clock search-latency gate still runs in PR CI rather than a pinned benchmark job). Other findings have not been re-checked.
+  crashes, the core coverage gate). Spot checks on 2026-11-24 found these still open or since fixed:
+
+| Finding | State | What is left |
+| --- | --- | --- |
+| AUD-001 | fixed | Nothing: the stored idempotency key is bound to its batch. |
+| AUD-006 | fixed | Nothing: a per-user advisory lock orders sync pushes. |
+| AUD-007 | fixed | Nothing: number fields accept "," as the decimal separator and refuse malformed text, repositories reject negative or garbage numbers, `readDay` skips unreadable rows instead of throwing, and a route-level error boundary shows a retry screen. |
+| AUD-008 | fixed (water chip, one-tap re-log, day advance) | Nothing: the water chip and one-tap re-log write to the viewed day; the post-midnight day advance moves a viewer sitting on yesterday's "today" to the new day, on tab focus and when the app returns to the foreground. |
+| AUD-010 | fixed | Nothing: History averages and the energy chart skip days that don't report a nutrient instead of counting it as zero. |
+| AUD-011 | fixed | Nothing: a food used by a recipe can't be deleted, and a recipe can't contain itself or form an ingredient cycle. |
+| AUD-013 | partly fixed | The first-launch catalog copy goes to a temporary file and is renamed only when complete, so an interrupted copy is no longer taken for a finished database. There is still no catalog update path for existing installs. |
+| AUD-014 | mostly fixed | A failed migration rolls back, and a database that cannot be opened shows an error screen with a retry. The export escape hatch is still missing. |
+| AUD-015 | "Search for this food" fixed | The picker hands the chosen food back to the photo review screen instead of adding it to a recipe. |
+| AUD-018 | fixed | Nothing: a stored photo over 5 MB is refused before it is sent to the model. |
+| AUD-019 | partly fixed | Account deletion now clears every user-scoped table, including photo analyses and quota, and removes stored photos first, and a test fails if a migration adds a table the deletion misses. The Supabase auth user is still not deleted. The re-auth check now reads the token's `amr` sign-in time, falling back to `iat` only when Supabase sends none. |
+| AUD-020 | fixed | The account export includes photo analyses and their items; images are still not exported. |
+| AUD-021 | fixed | Nothing: JWT verification accepts only HS256. |
+| AUD-022 | fixed | Nothing: a user's custom food is never cached under its barcode. |
+| AUD-023 | partly fixed | The photo analysis call no longer retries inside the SDK, and `/run` on an already analyzed photo returns the stored draft instead of re-calling the model. The model call still runs inside a DB transaction. |
+| AUD-026 | fixed | Nothing: a failed upload or offline fetch shows an error instead of a stuck "Uploading…", the PUT result is checked, photos are sized by their long edge, confirm is guarded against double-taps, and retry reuses the prepared photo unless it was judged not to be food. |
+| AUD-027 | fixed | Nothing: the camera permission text now covers barcode scans and uploaded meal photos. |
+| AUD-028 | mostly fixed | The core coverage gate passes at 100%, `pnpm/action-setup` reads the pinned `packageManager` instead of a separate `version:`, and CI on `main` is green. The wall-clock search-latency gate still runs in PR CI rather than a pinned benchmark job. |
+| AUD-029 | fixed, with gaps | Unhandled API errors are logged as name, message and stack only, so request data and credentials stay out of the logs; request bodies over 1 MiB get a 413, search text is capped, and non-uuid path ids get a 4xx instead of a 500; setting `MIN_APP_VERSION` makes the API answer older apps with a 426. Sentry, backups, tombstone purges and durable rate limits are still missing. |
+| AUD-032 | fixed | Nothing: the destructive seed command is fixed; `pnpm catalog:seed` writes to a temp path, not the shipped catalog. |
+| AUD-033 | fixed | Nothing: the tracked `catalog.sqlite-shm`/`-wal` files are fixed. |
+| AUD-034 | fixed | Nothing: a blank goals field means no goal, not a zero target. |
+| AUD-035 | partly fixed | The barcode scanner no longer re-hits the API every frame after a failed lookup, the past-day screen refuses an invalid date, history rows say "over target" in text, swipe-delete has an accessible `delete` action, the Amount keyboard's Done key adds the entry, the energy ring text shrinks to fit, the scanner has a torch toggle, deleting from the entry screen or removing a water entry offers Undo, and copy-from-yesterday is also offered on meals that already have entries. Still open: units and photo-retention settings and "change food" on the entry screen. |
+
+Other findings have not been re-checked.
 
 Next steps, in priority order:
 
