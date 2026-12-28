@@ -311,6 +311,16 @@ describe('recipes', () => {
     expect(view.totalCookedGrams).toBeNull();
   });
 
+  it('reads a recipe with no meta row as 1 serving and no cooked weight', () => {
+    const { db, rice, id } = kitchen();
+    recipes.addIngredient(db, id, rice, '200');
+    db.delete(recipeMeta).where(eq(recipeMeta.foodId, id)).run();
+    const view = recipes.readRecipe(db, id)!;
+    expect(view.servings).toBe('1');
+    expect(view.totalCookedGrams).toBeNull();
+    expect(view.computed).not.toBeNull();
+  });
+
   it('skips an ingredient whose stored grams are unreadable instead of failing the recipe', () => {
     const { db, rice, chicken, id } = kitchen();
     const bad = recipes.addIngredient(db, id, rice, '200');

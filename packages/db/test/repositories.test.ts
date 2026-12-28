@@ -199,6 +199,18 @@ describe('food detail', () => {
     expect(foods.foodDetail(db, id)!.portions).toEqual([{ id: 'portion-0', label: '1 bar', gramWeight: '50', source: 'user' }]);
   });
 
+  it('syncs custom foods by default but not catalog kinds', () => {
+    const { db } = freshDb();
+    const { food } = customFoodFromLabel({ name: 'Protein bar', basis: 'per_serving', servingGrams: 50, servingLabel: '1 bar', values: { energy_kcal: '200' } });
+    expect(outbox.pendingCount(db)).toBe(0);
+    const custom = db.transaction((tx) => insertFood(tx, food, { sourceReleaseId: RELEASE_ID }));
+    expect(outbox.pending(db).map((o) => o.rowId)).toEqual([custom]);
+    expect(foods.foodDetail(db, custom)).not.toBeNull();
+    const generic = db.transaction((tx) => insertFood(tx, { ...food, kind: 'generic' }, { sourceReleaseId: RELEASE_ID }));
+    expect(outbox.pendingCount(db)).toBe(1);
+    expect(outbox.pending(db).map((o) => o.rowId)).not.toContain(generic);
+  });
+
   it('drops a portion whose stored gram weight is unreadable and warns without the value', () => {
     const { db, sqlite } = freshDb();
     const { food } = customFoodFromLabel({ name: 'Protein bar', basis: 'per_serving', servingGrams: 50, servingLabel: '1 bar', values: { energy_kcal: '200' } });
