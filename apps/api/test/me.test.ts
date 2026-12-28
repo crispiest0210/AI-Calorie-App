@@ -215,6 +215,22 @@ describe('DELETE /v1/me', () => {
     expect(images.objects.has(path)).toBe(false);
   });
 
+  it('refuses to delete an account with stored photos when photo storage is not configured', async () => {
+    const bare = await startHarness();
+    try {
+      const id = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd3';
+      await withUser(bare.pool, USER_A, (sql) =>
+        sql.query(`insert into photo_analysis (id, user_id, status, storage_path) values ($1,$2,'analyzed',$3)`, [id, USER_A, `${USER_A}/${id}.jpg`]),
+      );
+      const response = await bare.request(USER_A, '/v1/me', { method: 'DELETE' });
+      expect(response.status).toBe(502);
+      expect(((await response.json()) as { code: string }).code).toBe('upstream_unavailable');
+      expect((await bare.pool.query('select 1 from photo_analysis where id = $1', [id])).rowCount).toBe(1);
+    } finally {
+      await bare.stop();
+    }
+  });
+
   it('refuses a token older than the re-auth window and deletes nothing', async () => {
     await addEntry(USER_A, ENTRY_A, 'Rice', null);
     const staleIat = Math.floor(Date.now() / 1000) - REAUTH_WINDOW_SECONDS - 60;
