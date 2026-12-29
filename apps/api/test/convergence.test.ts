@@ -287,6 +287,27 @@ describe('two devices', () => {
     expect(detail.qualityTier).toBe('computed');
   });
 
+  it('carries a recipe cooked weight across, and the per-100 g that follows from it', async () => {
+    const phone = newDevice();
+    const tablet = newDevice();
+
+    const recipeId = recipes.createRecipe(phone, {
+      name: 'Chicken and rice',
+      servings: '2',
+      totalCookedGrams: '400',
+      sourceReleaseId: USER_RELEASE,
+    });
+    recipes.addIngredient(phone, recipeId, RICE_ID, '200');
+    recipes.addIngredient(phone, recipeId, CHICKEN_ID, '300');
+
+    await syncDevice(phone, USER_A);
+    await syncDevice(tablet, USER_A);
+
+    expect(recipes.readRecipe(tablet, recipeId)!.totalCookedGrams).toBe('400');
+    // 753 kcal over the 400 g it cooked down to
+    expect(foodsRepo.foodDetail(tablet, recipeId)!.nutrientsPer100g.energy_kcal).toBe('188.25');
+  });
+
   it('carries an edited recipe back the other way', async () => {
     const phone = newDevice();
     const tablet = newDevice();
