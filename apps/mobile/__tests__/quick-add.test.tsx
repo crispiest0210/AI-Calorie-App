@@ -104,6 +104,27 @@ describe('QuickAddScreen', () => {
     expect((mockLogQuickAdd.mock.calls[0]![1] as { mealSlot: string }).mealSlot).toBe('snack');
   });
 
+  it('passes the typed name and every filled macro to the log', () => {
+    render(<QuickAddScreen />);
+    typeInto('Name (optional)', 'Cafeteria lunch');
+    typeInto('Energy', '650');
+    typeInto('Protein (optional)', '30');
+    typeInto('Carbs (optional)', '70');
+    typeInto('Fat (optional)', '20');
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    const input = mockLogQuickAdd.mock.calls[0]![1] as { label: string; nutrients: Record<string, unknown> };
+    expect(input.label).toBe('Cafeteria lunch');
+    expect(Object.keys(input.nutrients).sort()).toEqual(['carb_g', 'energy_kcal', 'fat_g', 'protein_g']);
+  });
+
+  it('does not log when Add is pressed while the amounts are not saveable', () => {
+    render(<QuickAddScreen />);
+    typeInto('Energy', '0');
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    expect(mockLogQuickAdd).not.toHaveBeenCalled();
+    expect(mockDismissAll).not.toHaveBeenCalled();
+  });
+
   it('stamps a past date at noon local time', () => {
     mockParams = { date: '2020-03-04' };
     render(<QuickAddScreen />);
