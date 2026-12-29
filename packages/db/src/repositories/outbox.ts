@@ -19,7 +19,7 @@ export function pending(db: Writer, limit = 200) {
 }
 
 export function pendingCount(db: Writer): number {
-  return db.select({ n: count() }).from(outbox).get()?.n ?? 0;
+  return db.select({ n: count() }).from(outbox).get()!.n; // an aggregate query always returns one row
 }
 
 export function clear(db: Writer, seqs: readonly number[]): void {
