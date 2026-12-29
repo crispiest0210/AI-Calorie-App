@@ -297,7 +297,7 @@ export function listRecipes(db: Db): FoodDetail[] {
     .all()
     .flatMap((row) => {
       if (row.deletedAt !== null) return [];
-      const detail = foodDetail(db, row.id);
-      return detail === null ? [] : [detail];
+      // The row was just read, so its detail exists.
+      return [foodDetail(db, row.id)!];
     });
 }
