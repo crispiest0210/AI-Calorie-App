@@ -108,6 +108,29 @@ describe('CustomFoodScreen', () => {
     });
   });
 
+  it('stores the trimmed brand and the typed serving label', () => {
+    render(<CustomFoodScreen />);
+    typeInto('Name', '  Granola ');
+    typeInto('Brand (optional)', '  Acme ');
+    typeInto('Serving weight', '40');
+    typeInto('Serving name (optional)', '1 bar');
+    typeInto('Energy', '200');
+    fireEvent.press(saveButton());
+    const food = mockCreateCustomFood.mock.calls[0]![1];
+    expect(food.name).toBe('Granola');
+    expect(food.brand).toBe('Acme');
+    expect(food.portions).toEqual([expect.objectContaining({ label: '1 bar', gramWeight: '40' })]);
+  });
+
+  it('does not save when Save is pressed with the name missing', () => {
+    render(<CustomFoodScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));
+    typeInto('Energy', '480');
+    fireEvent.press(saveButton());
+    expect(mockCreateCustomFood).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('refuses implausible values instead of storing them', () => {
     render(<CustomFoodScreen />);
     fireEvent.press(screen.getByRole('radio', { name: 'Per 100 g' }));
