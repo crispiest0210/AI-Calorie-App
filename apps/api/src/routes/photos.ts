@@ -48,7 +48,7 @@ export async function checkQuota(sql: Sql, userId: string, today: string): Promi
      returning used`,
     [userId, today],
   );
-  if ((rows[0]?.used ?? 0) > DAILY_ANALYSIS_LIMIT) {
+  if (rows[0]!.used > DAILY_ANALYSIS_LIMIT) {
     throw new ApiError('rate_limited', `at most ${DAILY_ANALYSIS_LIMIT} photo analyses a day`);
   }
 }

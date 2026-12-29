@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/routes/photos.ts: branches 51 and 91 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/photos.test.ts.
 - [ ] test: apps/api/src/vision/claude.ts: branch 129 is uncovered. Read it, then test. Test: apps/api/test/vision.test.ts.
 - [ ] test(mobile): apps/mobile/app/quick-add.tsx: branches 44, 46 and 51 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/goals.tsx: branches 97 and 100 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
@@ -15,6 +14,21 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test(mobile): apps/mobile/app/custom-food.tsx: branch 69 is uncovered. Read it, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/src/components/DayView.tsx: branches 48 and 63 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172 and 190 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
+- [ ] test: apps/api/src/routes/sync.ts: branches 224, 239, 254, 271, 288, 304 and 323 are uncovered (null-row and nullable-column paths in readRow). Read them, then test or delete the line if unreachable. Test: apps/api/test/sync-pull.test.ts.
+- [ ] test: apps/api/src/app.ts: branches 86, 93 and 220 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/api.test.ts.
+- [ ] test: apps/api/src/idempotency.ts: branch 33 (`rowCount ?? 0`) is uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/idempotency.test.ts.
+- [ ] test: packages/db/src/repositories/recipes.ts: branches 118 and 237 are uncovered. Read them, then test or delete the line if unreachable. Test: packages/db/test.
+- [ ] test(mobile): apps/mobile/app/amount.tsx: branches 124, 179-180, 189 and 203 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/src/db/provider.tsx: lines 55-56 and branches 93, 97 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/log.tsx: lines 190 and 199 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/photo.tsx: branch 50 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/recipes.tsx: branch 26 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/scan.tsx: line 181 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/water.tsx: branch 95 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/(tabs)/settings.tsx: line 166 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/entry/[id].tsx: branch 85 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/recipe/[id].tsx: branch 199 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/src/auth/session.ts: branch 64 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 
 ## Blocked
 
