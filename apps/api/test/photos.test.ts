@@ -349,6 +349,26 @@ describe('running through the API surface', () => {
     expect(analyzer.analyzeMealImage).not.toHaveBeenCalled();
   });
 
+  it('runs an analysis over the API and returns the draft', async () => {
+    const analyzer = analyzerSaying(MODEL_SAID);
+    const images = new MemoryImageStore();
+    images.put(PATH_A, IMAGE.bytes);
+    const app = createApp({ pool: h.pool, auth: AUTH, analyzer, images });
+    const token = await h.tokenFor(USER_A);
+    const res = await app.request(`/v1/photo-analyses/${ANALYSIS}/run`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    expect(res.status).toBe(200);
+    expect(await json<{ analysisId: string; status: string; items: unknown[] }>(res)).toMatchObject({
+      analysisId: ANALYSIS,
+      status: 'analyzed',
+      items: [expect.anything(), expect.anything()],
+    });
+    expect(analyzer.analyzeMealImage).toHaveBeenCalledTimes(1);
+  });
+
   it('returns the pending draft for the owner over the API', async () => {
     const res = await h.request(USER_A, `/v1/photo-analyses/${ANALYSIS}`);
     expect(res.status).toBe(200);
