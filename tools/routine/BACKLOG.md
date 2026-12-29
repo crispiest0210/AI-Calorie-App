@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test(mobile): apps/mobile/app/goals.tsx: branches 97 and 100 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/src/components/DayView.tsx: branches 48 and 63 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172 and 190 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test: apps/api/src/routes/sync.ts: branches 224, 239, 254, 271, 288, 304 and 323 are uncovered (null-row and nullable-column paths in readRow). Read them, then test or delete the line if unreachable. Test: apps/api/test/sync-pull.test.ts.

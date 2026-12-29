@@ -191,6 +191,18 @@ describe('GoalsScreen', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
+  it('shows no percentage warning and saves no macros when every macro is blank', () => {
+    render(<GoalsScreen />);
+    for (const label of ['Protein', 'Carbs', 'Fat']) fireEvent.changeText(screen.getByLabelText(label), '');
+    expect(screen.queryByText(/Percentages add up to/)).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    const codes = saved().targets.map((t) => t.nutrientCode);
+    expect(codes).not.toContain('protein_g');
+    expect(codes).not.toContain('carb_g');
+    expect(codes).not.toContain('fat_g');
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a generic message for any other validation failure', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new ValidationError('water', 'is out of range');
