@@ -202,6 +202,12 @@ describe('DayView', () => {
     expect(screen.getByText(/1 entry/)).toBeTruthy();
   });
 
+  it('shows 0 of the target, not a blank, when the logged entry reports no energy', () => {
+    renderDay([{ ...oats, nutrientsPer100g: { protein_g: '10' } }], goalProfile);
+    expect(screen.getByText('Oats')).toBeTruthy();
+    expect(screen.getByLabelText('Energy: 0 of 2,000 cal, 2,000 remaining')).toBeTruthy();
+  });
+
   it('opens an entry for editing by its id', () => {
     renderDay([oats]);
     fireEvent.press(screen.getByText('Oats'));
