@@ -86,6 +86,18 @@ describe('sync pull paging', () => {
     expect(done).toEqual({ changes: [], nextCursor: second.nextCursor, hasMore: false });
   });
 
+  it('returns a null preset label and a deletion time as stored', async () => {
+    const preset = {
+      table: 'water_preset' as const,
+      row: { id: '44444444-4444-4444-8444-0000000000bb', updatedAt: 1_789_000_000_010, deletedAt: null, label: null, amountMl: 200, position: 1 },
+    };
+    const gone = { ...waterRow(7), row: { ...waterRow(7).row, deletedAt: 1_789_000_000_020, updatedAt: 1_789_000_000_020 } };
+    await withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes: [preset, gone] }));
+    const page = await withUser(h.pool, USER_A, (sql) => pull(sql, USER_A, 0));
+    expect(page.changes.find((c) => c.table === 'water_preset')!.row).toMatchObject({ label: null, deletedAt: null, amountMl: 200 });
+    expect(page.changes.find((c) => c.table === 'water_entry')!.row).toMatchObject({ deletedAt: 1_789_000_000_020 });
+  });
+
   it('refuses a cursor older than the purge watermark, but always lets a full re-pull from zero through', async () => {
     await withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes: [waterRow(1)] }));
     await withService(h.pool, (sql) =>
