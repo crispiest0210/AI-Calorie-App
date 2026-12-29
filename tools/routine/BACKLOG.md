@@ -9,7 +9,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 - [ ] test(mobile): apps/mobile/app/quick-add.tsx: branches 44, 46 and 51 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/goals.tsx: branches 97 and 100 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
-- [ ] test(mobile): apps/mobile/app/photo-review.tsx: branches 63 and 87 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/custom-food.tsx: branch 69 is uncovered. Read it, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/src/components/DayView.tsx: branches 48 and 63 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172 and 190 are uncovered. Read them, then test. Test: apps/mobile/__tests__.

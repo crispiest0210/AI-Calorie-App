@@ -237,6 +237,16 @@ describe('PhotoReviewScreen', () => {
     expect(Number.isNaN((mockLogFood.mock.calls[0]![1].at as Date).getTime())).toBe(false);
   });
 
+  it('stamps entries on the day being viewed when the date param is a real past date', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    mockParams = { ...mockParams, date: '2020-03-04' };
+    render();
+    fireEvent.press(screen.getByRole('button', { name: 'Confirm and log' }));
+    await waitFor(() => expect(mockDismissAll).toHaveBeenCalled());
+    const at = mockLogFood.mock.calls[0]![1].at as Date;
+    expect([at.getFullYear(), at.getMonth() + 1, at.getDate()]).toEqual([2020, 3, 4]);
+  });
+
   it('still dismisses when fetching the access token throws after logging', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockGetAccessToken.mockRejectedValue(new Error('keychain locked'));
