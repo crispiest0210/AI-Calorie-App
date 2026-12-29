@@ -10,7 +10,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/api/src/routes/photos.ts: branches 51 and 91 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/photos.test.ts.
 - [ ] test: apps/api/src/vision/claude.ts: branch 129 is uncovered. Read it, then test. Test: apps/api/test/vision.test.ts.
 - [ ] test: apps/api/src/app.ts: branches 86, 93 and 220 are uncovered. Read them, then test. Test: apps/api/test/api.test.ts.
-- [ ] test: apps/api/src/storage.ts: branch 48 (`options.fetch ?? fetch`) uses the global fetch in no test. Stub globalThis.fetch and check the store calls it. Test: apps/api/test/storage.test.ts.
 - [ ] test: packages/db/src/repositories/outbox.ts: `pendingCount` fallback `?? 0` (line 22) is uncovered. Probably unreachable; check, then delete the line or test.
 - [ ] test: packages/db/src/repositories/recipes.ts: branches 118, 237 and 301 are uncovered. Read them, then test. Test: packages/db/test/recipes.test.ts.
 - [ ] test(mobile): apps/mobile/app/quick-add.tsx: branches 44, 46 and 51 are uncovered. Read them, then test. Test: apps/mobile/__tests__.

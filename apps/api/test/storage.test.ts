@@ -1,5 +1,5 @@
 /** The Supabase Storage adapter, against a recorded fake of its REST API. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MAX_IMAGE_BYTES, MemoryImageStore, SUPABASE_UPLOAD_URL_TTL_MS, SupabaseImageStore } from '../src/storage';
 
 interface Call {
@@ -28,6 +28,18 @@ const OPTIONS = { url: 'https://proj.supabase.co/', serviceKey: 'service-key', b
 const PATH = 'user-1/analysis-1.jpg';
 
 describe('SupabaseImageStore', () => {
+  it('falls back to the global fetch when none is injected', async () => {
+    const { calls, fetch } = fakeFetch(() => Response.json({ url: '/object/upload/sign/meal-photos/user-1/analysis-1.jpg?token=t' }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      await new SupabaseImageStore(OPTIONS).createUploadUrl(PATH);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.method).toBe('POST');
+  });
+
   it('asks for a signed upload URL with the service key and returns an absolute one', async () => {
     const { calls, fetch } = fakeFetch(() => Response.json({ url: '/object/upload/sign/meal-photos/user-1/analysis-1.jpg?token=t' }));
     const before = Date.now();
