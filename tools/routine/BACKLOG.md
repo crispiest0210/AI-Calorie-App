@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/vision/claude.ts: branch 129 is uncovered. Read it, then test. Test: apps/api/test/vision.test.ts.
 - [ ] test(mobile): apps/mobile/app/quick-add.tsx: branches 44, 46 and 51 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/goals.tsx: branches 97 and 100 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/photo-review.tsx: branches 63 and 87 are uncovered. Read them, then test. Test: apps/mobile/__tests__.

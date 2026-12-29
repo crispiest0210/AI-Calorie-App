@@ -126,7 +126,7 @@ export class ClaudeMealImageAnalyzer implements MealImageAnalyzer {
 
     const parsed = modelResult.safeParse(raw);
     if (!parsed.success) {
-      throw new AnalysisError('schema', parsed.error.issues[0]?.message ?? 'response did not validate', raw);
+      throw new AnalysisError('schema', parsed.error.issues[0]!.message, raw);
     }
     if (!parsed.data.is_food) {
       throw new AnalysisError('not_food', 'this photo does not appear to show food', raw);
