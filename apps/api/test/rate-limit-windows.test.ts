@@ -67,4 +67,17 @@ describe('RateLimiter', () => {
     limiter.check('new', 'search');
     expect([...windows.keys()].sort()).toEqual(['search:live', 'search:new']);
   });
+
+  it('words the 429 message in seconds for a window that is not a minute', () => {
+    const limits = LIMITS as unknown as Record<string, { limit: number; windowMs: number }>;
+    const saved = { ...limits.barcode! };
+    limits.barcode!.windowMs = 10_000;
+    try {
+      const { limiter } = limiterAt();
+      for (let i = 0; i < LIMITS.barcode.limit; i++) limiter.check('u1', 'barcode');
+      expect(rejection(() => limiter.check('u1', 'barcode')).detail).toBe('limit of 30 per 10 seconds reached');
+    } finally {
+      Object.assign(limits.barcode!, saved);
+    }
+  });
 });
