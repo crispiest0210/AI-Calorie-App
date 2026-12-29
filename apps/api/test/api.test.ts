@@ -220,6 +220,12 @@ describe('barcode', () => {
     }
   });
 
+  it('remembers a miss even when no upstream is configured', async () => {
+    expect((await h.request(USER_A, '/v1/foods/barcode/9876543210987')).status).toBe(404);
+    const { rows } = await h.pool.query('select not_found from barcode_cache');
+    expect(rows).toEqual([{ not_found: true }]);
+  });
+
   it('rejects something that is not a barcode', async () => {
     expect((await h.request(USER_A, '/v1/foods/barcode/abc')).status).toBe(422);
   });
