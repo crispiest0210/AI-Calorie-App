@@ -145,6 +145,15 @@ describe('ScanScreen', () => {
     expect(screen.queryByText(/Barcodes have at least 8 digits/)).toBeNull();
   });
 
+  it('looks up a typed barcode from the camera screen too', async () => {
+    mockFetch.mockResolvedValueOnce({ status: 404, ok: false });
+    render();
+    fireEvent.changeText(screen.getByLabelText('Or type the barcode number'), '12345678');
+    await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Look it up' })));
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/No product for that barcode/)).toBeTruthy();
+  });
+
   it('shows the lookup result for a typed barcode when the camera is not allowed', async () => {
     mockPermission = { granted: false };
     mockFetch.mockResolvedValueOnce({ status: 404, ok: false });
