@@ -241,6 +241,17 @@ describe('PhotoScreen', () => {
     });
   });
 
+  it('ignores a second press while the first photo is still being processed', async () => {
+    let release: (shot: { uri: string }) => void = () => {};
+    mockTakePicture.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    render();
+    const button = screen.getByRole('button', { name: 'Analyse this meal' });
+    await act(async () => fireEvent.press(button));
+    await act(async () => fireEvent.press(button));
+    expect(mockTakePicture).toHaveBeenCalledTimes(1);
+    await act(async () => release({ uri: 'file:///raw.jpg' }));
+  });
+
   it('re-enables the button when no picture comes back so the photo can be retried', async () => {
     mockTakePicture.mockResolvedValueOnce(undefined);
     render();
