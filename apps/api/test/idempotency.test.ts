@@ -56,6 +56,15 @@ describe('idempotency store', () => {
     expect(await withUser(h.pool, USER_A, (sql) => replay(sql, USER_A, 'k'))).toEqual({ v: 2 });
   });
 
+  it('purges nothing and reports 0 when no key is past the window', async () => {
+    await withUser(h.pool, USER_A, (sql) => remember(sql, USER_A, 'fresh', { ok: 1 }));
+    await withService(h.pool, async (sql) => {
+      expect(await purgeExpired(sql)).toBe(0);
+      const { rows } = await sql.query('select key from idempotency_key');
+      expect(rows).toEqual([{ key: 'fresh' }]);
+    });
+  });
+
   it('purges only keys past the replay window', async () => {
     await withUser(h.pool, USER_A, async (sql) => {
       await remember(sql, USER_A, 'old', { ok: 1 });
