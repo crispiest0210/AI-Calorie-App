@@ -111,6 +111,17 @@ describe('Goals', () => {
     expect(profile.targets.find((t) => t.nutrientCode === 'energy_kcal')?.value).toBe('2100');
   });
 
+  it('saves a blank energy or macro as no target instead of zero', () => {
+    show(<GoalsScreen />);
+    type('Energy target', '');
+    type('Protein', '');
+    fireEvent.press(screen.getByLabelText('Save goals'));
+    const codes = goals.goalsForDate(mockDb, TODAY)!.targets.map((t) => t.nutrientCode);
+    expect(codes).not.toContain('energy_kcal');
+    expect(codes).not.toContain('protein_g');
+    expect(codes).toContain('carb_g');
+  });
+
   it('keeps a goal left blank blank the next time', () => {
     show(<GoalsScreen />);
     type('Fiber, at least', '');
