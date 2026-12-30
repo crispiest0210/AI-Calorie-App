@@ -184,4 +184,16 @@ describe('RecipeScreen', () => {
     expect(mockBack).not.toHaveBeenCalled();
     alert.mockRestore();
   });
+
+  it('does not hide an unexpected delete failure behind the in-use message', () => {
+    mockSoftDeleteFood.mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    render(<RecipeScreen />);
+    expect(() => fireEvent.press(screen.getByRole('button', { name: 'Delete recipe' }))).toThrow('disk full');
+    expect(alert).not.toHaveBeenCalled();
+    expect(mockBack).not.toHaveBeenCalled();
+    alert.mockRestore();
+  });
 });
