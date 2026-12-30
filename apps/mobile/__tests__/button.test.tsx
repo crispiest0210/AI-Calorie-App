@@ -30,6 +30,14 @@ describe('Button', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  it('dims while disabled', () => {
+    const { rerender } = render(<Button label="Save" onPress={() => {}} />);
+    const opacity = () => StyleSheet.flatten(screen.getByRole('button', { name: 'Save' }).props.style).opacity;
+    expect(opacity()).toBe(1);
+    rerender(<Button label="Save" disabled onPress={() => {}} />);
+    expect(opacity()).toBe(0.45);
+  });
+
   it('is enabled by default', () => {
     render(<Button label="Save" onPress={() => {}} />);
     expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState).toEqual({ disabled: false });
