@@ -7,9 +7,8 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172 and 190 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
+- [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 100 and 172 are unreachable `?? 0` fallbacks (reportedTotal is non-null there) and 46 needs a day with energy but a missing nutrient. Read them, then simplify or test. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/amount.tsx: branches 124, 179-180, 189 and 203 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test(mobile): apps/mobile/app/log.tsx: lines 190 and 199 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/photo.tsx: branch 50 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/scan.tsx: line 181 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/water.tsx: branch 95 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.

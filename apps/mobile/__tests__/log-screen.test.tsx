@@ -44,13 +44,22 @@ jest.mock('@shopify/flash-list', () => {
       data,
       renderItem,
       ListEmptyComponent,
+      keyExtractor,
+      ItemSeparatorComponent,
     }: {
       data: { id: string }[];
+      keyExtractor: (item: { id: string }) => string;
+      ItemSeparatorComponent: () => React.ReactElement;
       renderItem: (info: { item: { id: string }; index: number }) => React.ReactNode;
       ListEmptyComponent: React.ReactNode;
     }) => (
       <View>
-        {data.length === 0 ? ListEmptyComponent : data.map((item, index) => <View key={item.id}>{renderItem({ item, index })}</View>)}
+        {data.length === 0 ? ListEmptyComponent : data.map((item, index) => (
+          <View key={keyExtractor(item)}>
+            {index > 0 && <View testID="separator">{ItemSeparatorComponent()}</View>}
+            {renderItem({ item, index })}
+          </View>
+        ))}
       </View>
     ),
   };
@@ -99,6 +108,14 @@ describe('LogSheet', () => {
     mockFrequents = [];
     mockCategoryFoods = [];
     mockSearch = [];
+  });
+
+  it('separates listed foods and keys each row by its id', () => {
+    const rice = { id: 'food-2', name: 'Rice', brand: null, qualityTier: 'reference', energyPer100g: 130 };
+    mockRecents = [oats, rice];
+    render(<LogSheet />);
+    expect(screen.getAllByTestId('separator')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /^Rice/ })).toBeTruthy();
   });
 
   it('shows the empty state when the selected tab has nothing', () => {
