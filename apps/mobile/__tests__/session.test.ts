@@ -28,6 +28,15 @@ describe('isExpired', () => {
     expect(isExpired(session, (2_000 - 60) * 1000)).toBe(true);
     expect(isExpired(session, 3_000 * 1000)).toBe(true);
   });
+
+  it('reads the current clock when no time is given', () => {
+    const now = jest.spyOn(Date, 'now');
+    now.mockReturnValue((2_000 - 61) * 1000);
+    expect(isExpired(session)).toBe(false);
+    now.mockReturnValue((2_000 - 60) * 1000);
+    expect(isExpired(session)).toBe(true);
+    now.mockRestore();
+  });
 });
 
 describe('loadSession', () => {
