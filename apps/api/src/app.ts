@@ -90,7 +90,6 @@ export function createApp(deps: AppDeps) {
   app.get('/v1/health', (c) => c.json({ status: 'ok' }));
 
   app.use('/v1/*', async (c, next) => {
-    if (c.req.path === '/v1/health') return next();
     const declared = Number(c.req.header('content-length') ?? 0);
     if (declared > MAX_BODY_BYTES) throw new ApiError('payload_too_large', `bodies are limited to ${MAX_BODY_BYTES} bytes`);
     const appVersion = c.req.header('x-app-version');
