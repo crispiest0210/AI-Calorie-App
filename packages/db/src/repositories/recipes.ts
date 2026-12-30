@@ -234,7 +234,6 @@ export function updateRecipe(
  * deleted recipe's tombstone) must not queue a sync op.
  */
 function hasIngredient(tx: Writer, recipeId: string, ingredientId: string): boolean {
-  if (!isLiveRecipe(tx, recipeId)) return false;
   return !!tx
     .select({ id: recipeIngredient.id })
     .from(recipeIngredient)
