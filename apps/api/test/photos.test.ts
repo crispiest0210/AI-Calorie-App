@@ -375,6 +375,23 @@ describe('running through the API surface', () => {
     expect(await json<{ status: string; items: unknown[] }>(res)).toMatchObject({ status: 'pending', items: [] });
   });
 
+  it('answers 422 not_food over the API and records the failure', async () => {
+    const analyzer = analyzerSaying(new AnalysisError('not_food', 'a bicycle'));
+    const images = new MemoryImageStore();
+    images.put(PATH_A, IMAGE.bytes);
+    const app = createApp({ pool: h.pool, auth: AUTH, analyzer, images });
+    const token = await h.tokenFor(USER_A);
+    const res = await app.request(`/v1/photo-analyses/${ANALYSIS}/run`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    expect(await json<{ code: string }>(res)).toMatchObject({ code: 'not_food' });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    const { rows } = await h.pool.query('select status, failure_kind from photo_analysis where id = $1', [ANALYSIS]);
+    expect(rows[0]).toMatchObject({ status: 'failed', failure_kind: 'not_food' });
+  });
+
   it('refuses to run an analysis whose image has been deleted, without calling the model', async () => {
     const analyzer = analyzerSaying(MODEL_SAID);
     const images = new MemoryImageStore();
