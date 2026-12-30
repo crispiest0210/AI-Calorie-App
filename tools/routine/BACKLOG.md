@@ -8,9 +8,8 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 ## Ready
 
 - [ ] test(mobile): apps/mobile/app/(tabs)/history.tsx: branches 46, 100, 172 and 190 are uncovered. Read them, then test. Test: apps/mobile/__tests__.
-- [ ] test: apps/api/src/app.ts: branches 86, 93 and 220 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test/api.test.ts.
+- [ ] test: apps/api/src/app.ts: branches 93 and 220 are uncovered (86 is unreachable: Hono wraps non-Error throws into Error). Read them, then test or delete the line if unreachable. Test: apps/api/test/api.test.ts.
 - [ ] test(mobile): apps/mobile/app/amount.tsx: branches 124, 179-180, 189 and 203 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test(mobile): apps/mobile/src/db/provider.tsx: lines 55-56 and branches 93, 97 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/log.tsx: lines 190 and 199 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/photo.tsx: branch 50 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test(mobile): apps/mobile/app/recipes.tsx: branch 26 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.

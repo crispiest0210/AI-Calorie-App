@@ -170,6 +170,47 @@ describe('DatabaseProvider open failure', () => {
   });
 });
 
+describe('DatabaseProvider unmounted before the open finishes', () => {
+  beforeEach(() => {
+    mockState.targetExists = false;
+    mockState.localUri = 'file:///bundle/catalog.sqlite';
+    mockState.downloadError = undefined;
+    mockCloseSync.mockClear();
+    (runMigrations as jest.Mock).mockClear();
+  });
+
+  it('does not open the database after unmount', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const view = renderProvider();
+    view.unmount();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(runMigrations).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it('ignores a failure that arrives after unmount', async () => {
+    mockState.downloadError = new Error('late failure');
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const onError = jest.fn();
+    const view = render(
+      <DatabaseProvider fallback={<Text>loading</Text>} errorFallback={(error) => <Text>{onError(error.message)}</Text>}>
+        <Probe />
+      </DatabaseProvider>,
+    );
+    view.unmount();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(onError).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+    mockState.downloadError = undefined;
+  });
+});
+
 describe('DatabaseProvider retry', () => {
   it('retries from the start after a failed open and then shows the children', async () => {
     mockState.localUri = null;
