@@ -95,11 +95,14 @@ export default function HistoryScreen() {
    * blank days invents a fast, and a missing nutrient is not a zero.
    */
   const macroAverage = (code: NutrientCode): { value: number; target: number | null } | null => {
-    const reporting = loggedDays.filter((day) => reportedTotal(day, code) !== null);
+    const reporting = loggedDays.flatMap((day) => {
+      const reported = reportedTotal(day, code);
+      return reported === null ? [] : [{ day, reported }];
+    });
     if (reporting.length === 0) return null;
-    const total = reporting.reduce((sum, day) => sum + (reportedTotal(day, code) ?? 0), 0);
+    const total = reporting.reduce((sum, { reported }) => sum + reported, 0);
     const targets = reporting
-      .map((day) => resolveProfile(day.profile).find((t) => t.nutrientCode === code)?.value)
+      .map(({ day }) => resolveProfile(day.profile).find((t) => t.nutrientCode === code)?.value)
       .filter((v): v is string => v != null)
       .map(Number.parseFloat);
     return {
@@ -169,7 +172,7 @@ export default function HistoryScreen() {
           const over = day.energy?.ratio != null && day.energy.ratio > 1;
           // Missing is not zero: a day whose entries carry no energy shows "—", not "0".
           const energy = reportedTotal(day, 'energy_kcal');
-          const energyText = energy === null ? null : formatEnergy(day.totals.total.values.energy_kcal ?? '0');
+          const energyText = energy === null ? null : formatEnergy(String(energy));
           return (
             <Pressable
               key={day.date}
