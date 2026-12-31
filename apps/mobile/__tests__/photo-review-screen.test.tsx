@@ -219,6 +219,18 @@ describe('PhotoReviewScreen', () => {
     expect(screen.getByText('0 cal')).toBeTruthy();
   });
 
+  it('keeps an edited amount when a picked food replaces the match afterwards', async () => {
+    setDraft([draftItem('i1', 'rice')]);
+    render();
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText('Amount (estimated)'), '150');
+    });
+    act(() => useUiStore.getState().setPhotoPick({ itemId: 'i1', foodId: 'picked-food' }));
+    expect(screen.getByText('Food picked-food')).toBeTruthy();
+    expect(screen.getByDisplayValue('150')).toBeTruthy();
+    expect(screen.getByText('300 cal')).toBeTruthy();
+  });
+
   it('logs to lunch when the meal slot param is not a real slot', async () => {
     setDraft([draftItem('i1', 'rice')]);
     mockParams = { ...mockParams, mealSlot: 'brunch' };
