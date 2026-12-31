@@ -108,6 +108,13 @@ describe('SettingsScreen', () => {
     expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();
   });
 
+  it('syncs when the sync badge is tapped', () => {
+    mockSession = signedIn;
+    render(<SettingsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Synced' }));
+    expect(mockSyncNow).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the account, sync cursor and sign-out when signed in', () => {
     mockSession = signedIn;
     mockCursor = 42;
