@@ -152,6 +152,22 @@ describe('DatabaseProvider first launch', () => {
   });
 });
 
+describe('DatabaseProvider raw adapter', () => {
+  it('hands the migration runner working execute and select functions', async () => {
+    mockState.targetExists = true;
+    mockState.localUri = 'file:///bundle/catalog.sqlite';
+    let seen: { execute: (sql: string) => void; select: (sql: string) => unknown[] } | undefined;
+    (runMigrations as jest.Mock).mockImplementationOnce((raw) => {
+      seen = raw;
+      raw.execute('select 1');
+      expect(raw.select('select 1')).toEqual([]);
+    });
+    renderProvider();
+    await waitFor(() => expect(screen.getByTestId('db')).toBeTruthy());
+    expect(seen).toBeDefined();
+  });
+});
+
 describe('DatabaseProvider open failure', () => {
   it('closes the half-opened database and shows the error fallback when a migration fails', async () => {
     mockCloseSync.mockClear();
