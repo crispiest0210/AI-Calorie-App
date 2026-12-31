@@ -211,6 +211,21 @@ describe('AmountScreen', () => {
     expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ portionId: 'p2', grams: '15' });
   });
 
+  it('re-opens on the serving that was logged last, not the first one', () => {
+    mockFood = makeFood({
+      portions: [
+        { id: 'p1', label: '1 cup', gramWeight: '40', source: 'source' },
+        { id: 'p2', label: '1 tbsp', gramWeight: '15', source: 'source' },
+      ],
+    });
+    mockLast = { amountValue: '2', amountUnit: 'portion', portionId: 'p2', grams: '30' };
+    render(<AmountScreen />);
+    expect(screen.getByRole('radio', { name: '1 tbsp · 15 g' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('radio', { name: '1 cup · 40 g' }).props.accessibilityState.selected).toBe(false);
+    fireEvent.press(screen.getByRole('button', { name: 'Add to log' }));
+    expect(mockLogFood.mock.calls[0]![1]).toMatchObject({ portionId: 'p2', grams: '30', amountValue: '2' });
+  });
+
   it('resolves grams from the serving that is picked', () => {
     mockFood = makeFood({
       portions: [
