@@ -2,7 +2,8 @@
  * EnergyRing's visible captions: the remaining/over/no-target line and the
  * "incomplete" marker appear only when they apply (spec 5.5).
  */
-import { render, screen } from '@testing-library/react-native';
+import { AccessibilityInfo } from 'react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import { EnergyRing } from '@/components/EnergyRing';
 
 describe('EnergyRing captions', () => {
@@ -34,5 +35,14 @@ describe('EnergyRing captions', () => {
     expect(headline.props.numberOfLines).toBe(1);
     expect(headline.props.adjustsFontSizeToFit).toBe(true);
     expect(screen.getByText('10,245 cal over').props.adjustsFontSizeToFit).toBe(true);
+  });
+
+  it('still renders its captions when Reduce Motion is on', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    render(<EnergyRing consumed="1420" target="2100" remaining="680" ratio={0.676} incomplete={false} />);
+    await act(async () => undefined);
+    expect(screen.getByText('1,420')).toBeTruthy();
+    expect(screen.getByText('680 cal left')).toBeTruthy();
+    jest.restoreAllMocks();
   });
 });
