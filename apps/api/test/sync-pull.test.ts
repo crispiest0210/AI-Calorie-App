@@ -110,4 +110,35 @@ describe('sync pull paging', () => {
     const full = await withUser(h.pool, USER_A, (sql) => pull(sql, USER_A, 0));
     expect(full.changes).toHaveLength(1);
   });
+
+  it('returns a custom food with its density, portions and recipe totals as stored', async () => {
+    const food = {
+      table: 'food' as const,
+      row: {
+        id: '44444444-4444-4444-8444-0000000000f1',
+        updatedAt: 1_789_000_000_030,
+        deletedAt: null,
+        kind: 'custom' as const,
+        name: 'Broth',
+        brand: null,
+        gtin: null,
+        sourceRef: 'user',
+        qualityTier: 'user' as const,
+        densityGPerMl: '1.05',
+        nutrients: [{ nutrientCode: 'energy_kcal' as const, amountPer100g: '12.5', derivation: 'reported' as const }],
+        portions: [{ id: '44444444-4444-4444-8444-0000000000f2', label: 'cup', gramWeight: '250', source: 'user' as const, position: 0 }],
+        recipe: { servings: '2', totalCookedGrams: '500', ingredients: [] },
+      },
+    };
+    await withUser(h.pool, USER_A, (sql) => push(sql, USER_A, { changes: [food] }));
+    const page = await withUser(h.pool, USER_A, (sql) => pull(sql, USER_A, 0));
+    expect(page.changes).toHaveLength(1);
+    expect(page.changes[0]!.row).toMatchObject({
+      name: 'Broth',
+      densityGPerMl: '1.05',
+      nutrients: [{ nutrientCode: 'energy_kcal', amountPer100g: '12.5' }],
+      portions: [{ label: 'cup', gramWeight: '250', position: 0 }],
+      recipe: { servings: '2', totalCookedGrams: '500', ingredients: [] },
+    });
+  });
 });
