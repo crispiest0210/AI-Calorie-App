@@ -27,7 +27,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/mobile/app/photo.tsx: branch 50 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/water.tsx: branch 95 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/entry/[id].tsx: branch 85 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/src/components/Button.tsx: branch 40 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: branch 61 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/FoodRow.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/MacroBars.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.

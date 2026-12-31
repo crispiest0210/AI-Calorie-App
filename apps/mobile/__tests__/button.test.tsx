@@ -38,6 +38,16 @@ describe('Button', () => {
     expect(opacity()).toBe(0.45);
   });
 
+  it('draws a border only on the secondary variant', () => {
+    const { rerender } = render(<Button label="Save" variant="secondary" onPress={() => {}} />);
+    const style = () => StyleSheet.flatten(screen.getByRole('button', { name: 'Save' }).props.style);
+    expect(style().borderWidth).toBe(1);
+    rerender(<Button label="Save" variant="ghost" onPress={() => {}} />);
+    expect(style()).toMatchObject({ borderWidth: 0, backgroundColor: 'transparent' });
+    rerender(<Button label="Save" onPress={() => {}} />);
+    expect(style().borderWidth).toBe(0);
+  });
+
   it('is enabled by default', () => {
     render(<Button label="Save" onPress={() => {}} />);
     expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState).toEqual({ disabled: false });
