@@ -58,6 +58,8 @@ describe('CustomFoodScreen', () => {
     typeInto('Name', 'Granola');
     typeInto('Energy', '200');
     expect(saveButton().props.accessibilityState?.disabled).toBe(true);
+    // A serving weight that is merely missing is not yet an error to show.
+    expect(screen.queryByRole('alert')).toBeNull();
     typeInto('Serving weight', '40');
     expect(saveButton().props.accessibilityState?.disabled).toBeFalsy();
   });

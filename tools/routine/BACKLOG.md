@@ -9,8 +9,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 - [ ] test(mobile): apps/mobile/app/amount.tsx: branches 124, 179-180, 189 and 203 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/api/src/routes/sync.ts: branches 224, 239, 254, 271, 288, 304 and 323 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test.
-- [ ] test: apps/api/src/routes/photos.ts: branch 91 (already-resolved analysis) are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test.
-- [ ] test: apps/mobile/app/custom-food.tsx: branch 69 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/photo-review.tsx: branch 63 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/recipes.tsx: branch 26 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/(tabs)/settings.tsx: line 166 are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
