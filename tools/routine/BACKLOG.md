@@ -17,6 +17,7 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/mobile/app/quick-add.tsx: branches 44, 46 and 51 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/(tabs)/history.tsx: branches 46 and 193 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/DayView.tsx: branches 48 and 63 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/api/src/app.ts: the String(error) branch of onError is uncovered; a thrown string from fetchBarcode comes back as "Unknown Error" (not 500 text), so check how the harness/route wraps it first. Test: apps/api/test.
 - [ ] test: apps/api/src/db.ts: branch 54 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
 - [ ] test: apps/api/src/idempotency.ts: branch 33 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
 - [ ] test: apps/api/src/routes/photos.ts: branch 91 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.

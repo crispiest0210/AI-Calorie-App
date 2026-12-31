@@ -41,6 +41,13 @@ describe('MacroBars', () => {
     expect(screen.getByLabelText('Fat: 60 of 50 g, over target')).toBeTruthy();
   });
 
+  it('never draws a bar wider than the track, and draws none without a target', () => {
+    render(<MacroBars totals={totals} progress={[goal('fat_g', '60', '30')]} />);
+    const json = JSON.stringify(screen.toJSON());
+    expect(json).toContain('"width":"100%"');
+    expect(json).toContain('"width":"0%"');
+  });
+
   it('falls back to 0 when a macro is absent from the totals', () => {
     render(<MacroBars totals={{ values: {}, incomplete: [] }} progress={[]} />);
     expect(screen.getByLabelText('Protein: 0 g, no target set')).toBeTruthy();
