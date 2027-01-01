@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/api/src/server.ts: env wiring lines 16-58 are uncovered; extract only if tiny, else test required() are uncovered. Read them, then test or delete the line if unreachable. Test: apps/api/test.
 - [ ] test: packages/db/src/repositories/recipes.ts: re-check remaining uncovered branches with the coverage report are uncovered. Read them, then test or delete the line if unreachable. Test: packages/db/test.
 - [ ] test: apps/mobile/app/scan.tsx: re-check line 181 neighbours for error paths are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/DayView.tsx: branches 48 and 63 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
