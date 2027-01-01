@@ -47,6 +47,13 @@ describe('MealSection', () => {
     expect(screen.getByText('800 cal')).toBeTruthy();
   });
 
+  it('reads 0 calories when the logged entries report no energy', () => {
+    const handlers = { onAdd: jest.fn(), onCopyYesterday: jest.fn(), onOpenEntry: jest.fn(), onDeleteEntry: jest.fn() };
+    render(<MealSection slot="lunch" entries={[entry]} totals={sumNutrients([{ protein_g: '10' }])} {...handlers} />);
+    expect(screen.getByLabelText('Lunch, 0 calories')).toBeTruthy();
+    expect(screen.getByText('0 cal')).toBeTruthy();
+  });
+
   it('shows the empty state with add and copy-from-yesterday shortcuts', () => {
     const { onAdd, onCopyYesterday } = setup([]);
     expect(screen.getByText('Nothing logged yet.')).toBeTruthy();

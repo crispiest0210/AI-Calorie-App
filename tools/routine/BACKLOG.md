@@ -7,7 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: packages/db/src/repositories/recipes.ts: re-check remaining uncovered branches with the coverage report are uncovered. Read them, then test or delete the line if unreachable. Test: packages/db/test.
 - [ ] test: apps/mobile/app/scan.tsx: re-check line 181 neighbours for error paths are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/DayView.tsx: branches 48 and 63 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/photo.tsx: branch 50 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
@@ -15,7 +14,23 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: apps/mobile/app/entry/[id].tsx: branch 85 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/EntryRow.tsx: branch 61 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/FoodRow.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/src/components/MealSection.tsx: branch 21 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/api/src/routes/sync.ts: branches 224,239,254,271,288,304 (readRow returns null for a missing row in each table) uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/mobile/app/quick-add.tsx: branches 44,46,51 (the hint text for half-typed, zero energy, and missing energy) uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/app/amount.tsx: branches 124,179-180,189,203 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/app/(tabs)/history.tsx: branches 46,193 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/api/src/server.ts: branches 44,47,56-57 (PORT and photo-analysis warning) uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/api/src/app.ts: branch 86 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/api/src/db.ts: branch 54 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/api/src/idempotency.ts: branch 33 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/api/src/routes/photos.ts: branch 91 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
+- [ ] test: apps/mobile/app/custom-food.tsx: branch 69 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/app/goals.tsx: branch 97 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/app/photo-review.tsx: branch 63 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/app/recipes.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/src/components/Button.tsx: branch 40 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/src/components/MacroBars.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/src/components/NumberField.tsx: branch 53 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
+- [ ] test: apps/mobile/src/components/TrendChart.tsx: branch 38 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 
 ## Blocked
 
