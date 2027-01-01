@@ -10,7 +10,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 - [ ] test: packages/db/src/repositories/recipes.ts: re-check remaining uncovered branches with the coverage report are uncovered. Read them, then test or delete the line if unreachable. Test: packages/db/test.
 - [ ] test: apps/mobile/app/scan.tsx: re-check line 181 neighbours for error paths are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/src/components/DayView.tsx: branches 48 and 63 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/app/goals.tsx: branch 97 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/photo.tsx: branch 50 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/water.tsx: branch 95 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/entry/[id].tsx: branch 85 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.

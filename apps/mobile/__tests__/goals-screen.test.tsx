@@ -176,6 +176,13 @@ describe('GoalsScreen', () => {
     ]);
   });
 
+  it('seeds the water target from the saved goals and saves it unchanged', () => {
+    mockCurrent = { waterTargetMl: 1800, targets: [] };
+    render(<GoalsScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Save goals' }));
+    expect(saved().waterTargetMl).toBe(1800);
+  });
+
   it('does not hide an unexpected save failure behind the validation message', () => {
     mockSaveGoals.mockImplementationOnce(() => {
       throw new Error('disk full');
