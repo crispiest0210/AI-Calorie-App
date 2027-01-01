@@ -110,6 +110,18 @@ describe('CustomFoodScreen', () => {
     });
   });
 
+  it('stores every typed nutrient and skips the ones left blank', () => {
+    render(<CustomFoodScreen />);
+    typeInto('Name', 'Bar');
+    typeInto('Serving weight', '100');
+    typeInto('Energy', '300');
+    typeInto('Protein (optional)', '10');
+    typeInto('Sodium (optional)', '200');
+    fireEvent.press(saveButton());
+    const food = mockCreateCustomFood.mock.calls[0]![1];
+    expect(food.nutrients.map((n: { code: string }) => n.code).sort()).toEqual(['energy_kcal', 'protein_g', 'sodium_mg']);
+  });
+
   it('stores the trimmed brand and the typed serving label', () => {
     render(<CustomFoodScreen />);
     typeInto('Name', '  Granola ');
