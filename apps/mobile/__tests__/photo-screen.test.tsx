@@ -96,6 +96,17 @@ describe('PhotoScreen', () => {
     expect(mockReplace).toHaveBeenCalledWith('/log');
   });
 
+  it('clears the progress line and stays put when the camera returns no picture', async () => {
+    mockTakePicture.mockResolvedValueOnce(undefined);
+    render();
+    await analyse();
+    expect(screen.queryByText('Preparing the photo…')).toBeNull();
+    expect(mockManipulate).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Analyse this meal' }).props.accessibilityState?.disabled).toBeFalsy();
+  });
+
   it('asks for sign-in without calling the API when there is no access token', async () => {
     mockGetAccessToken.mockResolvedValue(null);
     render();
