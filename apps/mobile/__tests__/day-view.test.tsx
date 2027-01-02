@@ -124,6 +124,13 @@ describe('DayView', () => {
     expect(screen.queryByText('Set your goals')).toBeNull();
   });
 
+  it('renders a day whose goals have no energy target without a calorie target', () => {
+    const noEnergy = { ...goalProfile, targets: [] } as unknown as typeof goalProfile;
+    renderDay([oats], noEnergy);
+    expect(screen.getByText('Oats')).toBeTruthy();
+    expect(screen.queryByText('Set your goals')).toBeNull();
+  });
+
   it('shows the day navigation only when asked to', () => {
     const { unmount } = renderDay([]);
     expect(screen.queryByLabelText('Previous day')).toBeNull();
