@@ -3,6 +3,7 @@
  * energy when known, an AI-estimated amount keeps its badge, a food with no
  * snapshot shows a dash, and tap / the delete accessibility action reach their handlers.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { EntryView } from '@nt/db';
 import { EntryRow } from '@/components/EntryRow';
@@ -85,6 +86,15 @@ describe('EntryRow', () => {
     fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('tints the row while it is pressed', () => {
+    render(<EntryRow entry={entry} onPress={jest.fn()} onDelete={jest.fn()} />);
+    const row = screen.getByRole('button');
+    const bg = () => StyleSheet.flatten(row.props.style).backgroundColor;
+    const idle = bg();
+    fireEvent(row, 'responderGrant', { nativeEvent: { touches: [], changedTouches: [], target: 1, timestamp: 0 }, currentTarget: 1, persist: () => {} });
+    expect(bg()).not.toBe(idle);
   });
 
   it('ignores accessibility actions other than the delete action', () => {

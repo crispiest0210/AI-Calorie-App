@@ -3,6 +3,7 @@
  * unknown, the visible energy falls back to a dash, the subtitle is optional,
  * and tap / long-press reach their handlers.
  */
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { FoodSummary } from '@nt/db';
 import { FoodRow } from '@/components/FoodRow';
@@ -40,5 +41,14 @@ describe('FoodRow', () => {
     fireEvent(row, 'longPress');
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('tints the row while it is pressed', () => {
+    render(<FoodRow food={food} onPress={jest.fn()} />);
+    const row = screen.getByRole('button');
+    const bg = () => StyleSheet.flatten(row.props.style).backgroundColor;
+    const idle = bg();
+    fireEvent(row, 'responderGrant', { nativeEvent: { touches: [], changedTouches: [], target: 1, timestamp: 0 }, currentTarget: 1, persist: () => {} });
+    expect(bg()).not.toBe(idle);
   });
 });

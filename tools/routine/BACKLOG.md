@@ -7,11 +7,6 @@ Format: `- [ ] type: file: problem. Fix. Test: where.`
 
 ## Ready
 
-- [ ] test: apps/mobile/app/scan.tsx: re-check line 181 neighbours for error paths are uncovered. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/app/water.tsx: branch 95 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/app/entry/[id].tsx: branch 85 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/src/components/EntryRow.tsx: branch 61 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
-- [ ] test: apps/mobile/src/components/FoodRow.tsx: branch 26 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/api/src/routes/sync.ts: branches 224,239,254,271,288,304 (readRow returns null for a missing row in each table) uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/api/test.
 - [ ] test: apps/mobile/app/quick-add.tsx: branches 44,46,51 (the hint text for half-typed, zero energy, and missing energy) uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
 - [ ] test: apps/mobile/app/amount.tsx: branches 124,179-180,189,203 uncovered in the coverage report. Read them, then test or delete the line if unreachable. Test: apps/mobile/__tests__.
