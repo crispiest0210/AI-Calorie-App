@@ -85,6 +85,20 @@ describe('server entrypoint', () => {
     expect(serve).not.toHaveBeenCalled();
   });
 
+  it('wires the analyzer and warns when ANTHROPIC_API_KEY is set without photo storage', async () => {
+    await boot({ ANTHROPIC_API_KEY: 'k' });
+    expect(vi.mocked(console.warn).mock.calls[0]![0]).toContain('photo analysis disabled');
+    expect(createApp.mock.calls[0]![0]).toHaveProperty('analyzer');
+    expect(createApp.mock.calls[0]![0]).not.toHaveProperty('images');
+  });
+
+  it('does not warn about analysis when storage is configured too', async () => {
+    await boot({ ANTHROPIC_API_KEY: 'k', SUPABASE_URL: 'https://p.example.com', SUPABASE_SERVICE_ROLE_KEY: 'k' });
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(createApp.mock.calls[0]![0]).toHaveProperty('analyzer');
+    expect(createApp.mock.calls[0]![0]).toHaveProperty('images');
+  });
+
   it('rejects a malformed MIN_APP_VERSION at startup', async () => {
     await expect(boot({ MIN_APP_VERSION: 'new' })).rejects.toThrow('MIN_APP_VERSION');
   });
